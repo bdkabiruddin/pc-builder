@@ -25,7 +25,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -42,7 +41,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
       - run: npm ci
       # Starts a throwaway PostgreSQL 17 server inside the job (embedded-postgres: no Docker, no
       # system install), migrates, seeds twice (second run must change nothing) and runs the
@@ -59,7 +57,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
       - run: npm ci
       # Installs Chromium plus its system libraries (apt via the runner's passwordless sudo).
       - run: npx playwright install --with-deps chromium
