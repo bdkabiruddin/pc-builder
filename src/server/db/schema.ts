@@ -1,0 +1,382 @@
+import { sql } from "drizzle-orm";
+import {
+  bigint,
+  boolean,
+  check,
+  customType,
+  date,
+  index,
+  integer,
+  numeric,
+  pgEnum,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import type { SpecSheet } from "@/domain/hardware/spec-sheet";
+
+/**
+ * Database schema. See docs/DATABASE_SCHEMA.md for the rationale behind each table.
+ * Enum value lists are duplicated literally here (rather than imported from the domain) so that a
+ * domain change can never silently alter the database: changing an enum requires a migration.
+ */
+
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+};
+
+/**
+ * JSONB with an exact round trip. Both node-postgres and PGlite already decode JSONB, and drizzle's
+ * built-in jsonb type then JSON.parse()s string values a second time, which turns the string "2280"
+ * into the number 2280. This type passes decoded values through untouched.
+ */
+function jsonbExact<T>(name: string) {
+  return customType<{ data: T; driverData: unknown }>({
+    dataType() {
+      return "jsonb";
+    },
+    toDriver(value: T): string {
+      return JSON.stringify(value);
+    },
+    fromDriver(value: unknown): T {
+      return value as T;
+    },
+  })(name);
+}
+
+const tsvector = customType<{ data: string }>({
+  dataType() {
+    return "tsvector";
+  },
+});
+
+export const sourceKindEnum = pgEnum("source_kind", [
+  "manufacturer",
+  "retailer",
+  "review",
+  "community",
+  "import",
+  "curated_seed",
+  "estimate",
+]);
+export const verificationEnum = pgEnum("verification_state", [
+  "verified",
+  "unverified",
+  "disputed",
+]);
+export const confidenceEnum = pgEnum("confidence_level", ["low", "medium", "high"]);
+export const specValueStatusEnum = pgEnum("spec_value_status", [
+  "selected",
+  "candidate",
+  "superseded",
+  "rejected",
+]);
+export const lifecycleEnum = pgEnum("product_lifecycle", [
+  "announced",
+  "active",
+  "end_of_life",
+  "discontinued",
+]);
+export const recordStatusEnum = pgEnum("record_status", ["draft", "published", "archived"]);
+export const priceKindEnum = pgEnum("price_kind", ["live", "feed", "manual", "msrp", "estimated"]);
+export const availabilityEnum = pgEnum("availability", [
+  "in_stock",
+  "limited",
+  "preorder",
+  "out_of_stock",
+  "unknown",
+]);
+export const severityEnum = pgEnum("rule_severity", ["critical", "major", "minor", "info"]);
+
+// ─── Catalog ────────────────────────────────────────────────────────────────
+
+/** Mirror of the code-defined category registry (src/domain/hardware/categories.ts). */
+export const categories = pgTable("categories", {
+  code: text("code").primaryKey(),
+  label: text("label").notNull(),
+  pluralLabel: text("plural_label").notNull(),
+  slug: text("slug").notNull().unique(),
+  groupName: text("group_name").notNull(),
+  description: text("description").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+  updatedAt: timestamps.updatedAt,
+});
+
+/** Mirror of the code-defined attribute registry, for referential integrity of spec values. */
+export const attributeDefinitions = pgTable(
+  "attribute_definitions",
+  {
+    key: text("key").primaryKey(),
+    categoryCode: text("category_code")
+      .notNull()
+      .references(() => categories.code, { onDelete: "restrict" }),
+    label: text("label").notNull(),
+    unit: text("unit"),
+    filterKind: text("filter_kind").notNull(),
+    isCritical: boolean("is_critical").notNull(),
+    description: text("description"),
+    sortOrder: integer("sort_order").notNull(),
+    deprecatedAt: timestamp("deprecated_at", { withTimezone: true, mode: "date" }),
+    updatedAt: timestamps.updatedAt,
+  },
+  (table) => [index("attribute_definitions_category_idx").on(table.categoryCode)],
+);
+
+export const manufacturers = pgTable("manufacturers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull().unique(),
+  websiteUrl: text("website_url"),
+  ...timestamps,
+});
+
+/** Where a piece of data came from. Referenced by spec values and price observations. */
+export const dataSources = pgTable("data_sources", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: sourceKindEnum("kind").notNull(),
+  name: text("name").notNull(),
+  publisher: text("publisher"),
+  url: text("url"),
+  retrievedAt: timestamp("retrieved_at", { withTimezone: true, mode: "date" }),
+  notes: text("notes"),
+  createdAt: timestamps.createdAt,
+});
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    categoryCode: text("category_code")
+      .notNull()
+      .references(() => categories.code, { onDelete: "restrict" }),
+    manufacturerId: uuid("manufacturer_id")
+      .notNull()
+      .references(() => manufacturers.id, { onDelete: "restrict" }),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    modelNumber: text("model_number"),
+    productLine: text("product_line"),
+    generation: text("generation"),
+    releaseDate: date("release_date", { mode: "string" }),
+    lifecycle: lifecycleEnum("lifecycle").notNull().default("active"),
+    recordStatus: recordStatusEnum("record_status").notNull().default("published"),
+    description: text("description"),
+    manufacturerUrl: text("manufacturer_url"),
+    documentationUrl: text("documentation_url"),
+    /** Projection of selected spec values (maintained by SpecService; never written directly). */
+    specs: jsonbExact<SpecSheet>("specs")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    /** Share of applicable critical attributes that are known (0–1). */
+    completeness: numeric("completeness", { precision: 4, scale: 3, mode: "number" })
+      .notNull()
+      .default(0),
+    /** Share of known critical attributes that are verified (0–1). */
+    verifiedShare: numeric("verified_share", { precision: 4, scale: 3, mode: "number" })
+      .notNull()
+      .default(0),
+    searchText: text("search_text").notNull().default(""),
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`to_tsvector('simple', search_text)`,
+    ),
+    ...timestamps,
+  },
+  (table) => [
+    index("products_category_status_idx").on(table.categoryCode, table.recordStatus),
+    index("products_manufacturer_idx").on(table.manufacturerId),
+    index("products_specs_gin_idx").using("gin", table.specs),
+    index("products_search_gin_idx").using("gin", table.searchVector),
+    uniqueIndex("products_manufacturer_model_uq")
+      .on(table.manufacturerId, table.modelNumber)
+      .where(sql`${table.modelNumber} is not null`),
+    check("products_completeness_range", sql`${table.completeness} between 0 and 1`),
+    check("products_verified_share_range", sql`${table.verifiedShare} between 0 and 1`),
+  ],
+);
+
+export const productImages = pgTable(
+  "product_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    alt: text("alt").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    license: text("license"),
+    sourceUrl: text("source_url"),
+    createdAt: timestamps.createdAt,
+  },
+  (table) => [index("product_images_product_idx").on(table.productId)],
+);
+
+export const productIdentifiers = pgTable(
+  "product_identifiers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    scheme: text("scheme").notNull(),
+    value: text("value").notNull(),
+  },
+  (table) => [
+    uniqueIndex("product_identifiers_scheme_value_uq").on(table.scheme, table.value),
+    index("product_identifiers_product_idx").on(table.productId),
+    check(
+      "product_identifiers_scheme_valid",
+      sql`${table.scheme} in ('ean', 'upc', 'mpn', 'sku', 'asin')`,
+    ),
+  ],
+);
+
+/**
+ * One row per recorded value of one attribute of one product. Values are never updated in place:
+ * a new value supersedes the old one, preserving history and provenance.
+ */
+export const specValues = pgTable(
+  "spec_values",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    attributeKey: text("attribute_key")
+      .notNull()
+      .references(() => attributeDefinitions.key, { onDelete: "restrict" }),
+    value: jsonbExact<unknown>("value").notNull(),
+    status: specValueStatusEnum("status").notNull(),
+    confidence: confidenceEnum("confidence").notNull(),
+    verification: verificationEnum("verification").notNull(),
+    sourceId: uuid("source_id").references(() => dataSources.id, { onDelete: "restrict" }),
+    sourceUrl: text("source_url"),
+    note: text("note"),
+    recordedAt: timestamp("recorded_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    recordedBy: text("recorded_by").notNull(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true, mode: "date" }),
+    reviewedBy: text("reviewed_by"),
+    supersededAt: timestamp("superseded_at", { withTimezone: true, mode: "date" }),
+  },
+  (table) => [
+    uniqueIndex("spec_values_one_selected_uq")
+      .on(table.productId, table.attributeKey)
+      .where(sql`${table.status} = 'selected'`),
+    index("spec_values_product_attribute_idx").on(table.productId, table.attributeKey),
+    index("spec_values_attribute_idx").on(table.attributeKey),
+    check(
+      "spec_values_superseded_consistent",
+      sql`(${table.status} = 'superseded') = (${table.supersededAt} is not null)`,
+    ),
+  ],
+);
+
+// ─── Pricing ────────────────────────────────────────────────────────────────
+
+export const currencies = pgTable(
+  "currencies",
+  {
+    code: text("code").primaryKey(),
+    name: text("name").notNull(),
+    minorUnits: smallint("minor_units").notNull(),
+  },
+  (table) => [
+    check("currencies_code_format", sql`${table.code} ~ '^[A-Z]{3}$'`),
+    check("currencies_minor_units_range", sql`${table.minorUnits} between 0 and 4`),
+  ],
+);
+
+export const regions = pgTable("regions", {
+  code: text("code").primaryKey(),
+  name: text("name").notNull(),
+  defaultCurrency: text("default_currency")
+    .notNull()
+    .references(() => currencies.code, { onDelete: "restrict" }),
+});
+
+export const retailers = pgTable("retailers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  websiteUrl: text("website_url"),
+  regionCode: text("region_code")
+    .notNull()
+    .references(() => regions.code, { onDelete: "restrict" }),
+  isActive: boolean("is_active").notNull().default(true),
+  ...timestamps,
+});
+
+/** Append-only price history. The current price is derived by query, never stored. */
+export const priceObservations = pgTable(
+  "price_observations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    retailerId: uuid("retailer_id").references(() => retailers.id, { onDelete: "restrict" }),
+    regionCode: text("region_code").references(() => regions.code, { onDelete: "restrict" }),
+    currencyCode: text("currency_code")
+      .notNull()
+      .references(() => currencies.code, { onDelete: "restrict" }),
+    amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+    kind: priceKindEnum("kind").notNull(),
+    availability: availabilityEnum("availability").notNull().default("unknown"),
+    url: text("url"),
+    observedAt: timestamp("observed_at", { withTimezone: true, mode: "date" }).notNull(),
+    sourceId: uuid("source_id").references(() => dataSources.id, { onDelete: "restrict" }),
+    createdAt: timestamps.createdAt,
+  },
+  (table) => [
+    index("price_observations_lookup_idx").on(
+      table.productId,
+      table.currencyCode,
+      table.observedAt.desc(),
+    ),
+    check("price_observations_amount_positive", sql`${table.amountMinor} > 0`),
+    check(
+      "price_observations_offer_has_retailer",
+      sql`${table.kind} in ('msrp', 'estimated') or ${table.retailerId} is not null`,
+    ),
+  ],
+);
+
+// ─── Compatibility administration ──────────────────────────────────────────
+
+export const compatibilityRuleSettings = pgTable("compatibility_rule_settings", {
+  ruleId: text("rule_id").primaryKey(),
+  enabled: boolean("enabled").notNull().default(true),
+  severity: severityEnum("severity"),
+  params: jsonbExact<Record<string, number>>("params")
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  note: text("note"),
+  updatedAt: timestamps.updatedAt,
+  updatedBy: text("updated_by").notNull(),
+});
+
+// ─── Audit ─────────────────────────────────────────────────────────────────
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    actor: text("actor").notNull(),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    before: jsonbExact<unknown>("before"),
+    after: jsonbExact<unknown>("after"),
+    createdAt: timestamps.createdAt,
+  },
+  (table) => [
+    index("audit_log_entity_idx").on(table.entityType, table.entityId),
+    index("audit_log_created_idx").on(table.createdAt),
+  ],
+);

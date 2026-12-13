@@ -1,0 +1,204 @@
+{
+  "manufacturers": [
+    { "slug": "nvidia", "name": "NVIDIA", "websiteUrl": "https://www.nvidia.com" },
+    { "slug": "amd", "name": "AMD", "websiteUrl": "https://www.amd.com" },
+    { "slug": "intel", "name": "Intel", "websiteUrl": "https://www.intel.com" }
+  ],
+  "products": [
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 5090 Founders Edition",
+      "productLine": "GeForce RTX 50",
+      "generation": "Blackwell",
+      "releaseDate": "2025-01-30",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 5090",
+        "gpu.architecture": "Blackwell",
+        "gpu.vram_gb": 32,
+        "gpu.vram_type": "GDDR7",
+        "gpu.memory_bus_bits": 512,
+        "gpu.shader_units": 21760,
+        "gpu.board_power_w": 575,
+        "gpu.recommended_psu_w": 1000,
+        "gpu.length_mm": 304,
+        "gpu.height_mm": 137,
+        "gpu.slot_width": 2,
+        "gpu.pcie_gen": 5,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 0,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 1,
+        "gpu.power_adapter_included": true,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "2.1b", "count": 3 },
+          { "type": "HDMI", "version": "2.1b", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 1999, "currency": "USD", "date": "2025-01-30" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 5070 Founders Edition",
+      "productLine": "GeForce RTX 50",
+      "generation": "Blackwell",
+      "releaseDate": "2025-03-05",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 5070",
+        "gpu.architecture": "Blackwell",
+        "gpu.vram_gb": 12,
+        "gpu.vram_type": "GDDR7",
+        "gpu.memory_bus_bits": 192,
+        "gpu.shader_units": 6144,
+        "gpu.board_power_w": 250,
+        "gpu.recommended_psu_w": 650,
+        "gpu.slot_width": 2,
+        "gpu.pcie_gen": 5,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 0,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 1,
+        "gpu.power_adapter_included": true,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "2.1b", "count": 3 },
+          { "type": "HDMI", "version": "2.1b", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 549, "currency": "USD", "date": "2025-03-05" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 4090 Founders Edition",
+      "productLine": "GeForce RTX 40",
+      "generation": "Ada Lovelace",
+      "releaseDate": "2022-10-12",
+      "lifecycle": "end_of_life",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 4090",
+        "gpu.architecture": "Ada Lovelace",
+        "gpu.vram_gb": 24,
+        "gpu.vram_type": "GDDR6X",
+        "gpu.memory_bus_bits": 384,
+        "gpu.shader_units": 16384,
+        "gpu.boost_clock_mhz": 2520,
+        "gpu.board_power_w": 450,
+        "gpu.recommended_psu_w": 850,
+        "gpu.length_mm": 304,
+        "gpu.height_mm": 137,
+        "gpu.slot_width": 3,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 0,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 1,
+        "gpu.power_adapter_included": true,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "1.4a", "count": 3 },
+          { "type": "HDMI", "version": "2.1", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 1599, "currency": "USD", "date": "2022-10-12" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 4070 Founders Edition",
+      "productLine": "GeForce RTX 40",
+      "generation": "Ada Lovelace",
+      "releaseDate": "2023-04-13",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 4070",
+        "gpu.architecture": "Ada Lovelace",
+        "gpu.vram_gb": 12,
+        "gpu.vram_type": "GDDR6X",
+        "gpu.memory_bus_bits": 192,
+        "gpu.shader_units": 5888,
+        "gpu.boost_clock_mhz": 2475,
+        "gpu.board_power_w": 200,
+        "gpu.recommended_psu_w": 650,
+        "gpu.length_mm": 244,
+        "gpu.height_mm": 112,
+        "gpu.slot_width": 2,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 0,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 1,
+        "gpu.power_adapter_included": true,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "1.4a", "count": 3 },
+          { "type": "HDMI", "version": "2.1", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 599, "currency": "USD", "date": "2023-04-13" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "amd",
+      "name": "Radeon RX 7800 XT (reference)",
+      "productLine": "Radeon RX 7000",
+      "generation": "RDNA 3",
+      "releaseDate": "2023-09-06",
+      "specs": {
+        "gpu.chip_vendor": "AMD",
+        "gpu.chip": "Radeon RX 7800 XT",
+        "gpu.architecture": "RDNA 3",
+        "gpu.vram_gb": 16,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 256,
+        "gpu.shader_units": 3840,
+        "gpu.boost_clock_mhz": 2430,
+        "gpu.board_power_w": 263,
+        "gpu.recommended_psu_w": 700,
+        "gpu.length_mm": 267,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 2,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 0,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "2.1", "count": 2 },
+          { "type": "HDMI", "version": "2.1", "count": 1 },
+          { "type": "USB-C", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 499, "currency": "USD", "date": "2023-09-06" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "intel",
+      "name": "Arc B580 Limited Edition",
+      "productLine": "Arc B-Series",
+      "generation": "Battlemage",
+      "releaseDate": "2024-12-13",
+      "specs": {
+        "gpu.chip_vendor": "Intel",
+        "gpu.chip": "Arc B580",
+        "gpu.architecture": "Xe2 (Battlemage)",
+        "gpu.vram_gb": 12,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 192,
+        "gpu.boost_clock_mhz": 2670,
+        "gpu.board_power_w": 190,
+        "gpu.length_mm": 272,
+        "gpu.slot_width": 2,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 8,
+        "gpu.pcie_8pin_count": 1,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 0,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "2.1", "count": 3 },
+          { "type": "HDMI", "version": "2.1a", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 249, "currency": "USD", "date": "2024-12-13" }
+    }
+  ]
+}

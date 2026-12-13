@@ -1,0 +1,99 @@
+{
+  "manufacturers": [
+    { "slug": "microsoft", "name": "Microsoft", "websiteUrl": "https://www.microsoft.com" },
+    { "slug": "canonical", "name": "Canonical", "websiteUrl": "https://ubuntu.com" },
+    { "slug": "dell", "name": "Dell", "websiteUrl": "https://www.dell.com" },
+    { "slug": "lg", "name": "LG", "websiteUrl": "https://www.lg.com" },
+    { "slug": "logitech", "name": "Logitech", "websiteUrl": "https://www.logitechg.com" }
+  ],
+  "products": [
+    {
+      "category": "os",
+      "manufacturer": "microsoft",
+      "name": "Windows 11 Home",
+      "productLine": "Windows 11",
+      "specs": {
+        "os.family": "Windows",
+        "os.edition": "Home",
+        "os.isa": "x86-64",
+        "os.min_memory_gb": 4,
+        "os.min_storage_gb": 64,
+        "os.requires_tpm2": true,
+        "os.license": "Retail"
+      },
+      "msrp": { "amount": 139, "currency": "USD", "date": "2021-10-05" }
+    },
+    {
+      "category": "os",
+      "manufacturer": "microsoft",
+      "name": "Windows 11 Pro",
+      "productLine": "Windows 11",
+      "specs": {
+        "os.family": "Windows",
+        "os.edition": "Pro",
+        "os.isa": "x86-64",
+        "os.min_memory_gb": 4,
+        "os.min_storage_gb": 64,
+        "os.requires_tpm2": true,
+        "os.license": "Retail"
+      },
+      "msrp": { "amount": 199, "currency": "USD", "date": "2021-10-05" }
+    },
+    {
+      "category": "os",
+      "manufacturer": "canonical",
+      "name": "Ubuntu Desktop 24.04 LTS",
+      "productLine": "Ubuntu",
+      "releaseDate": "2024-04-25",
+      "specs": {
+        "os.family": "Linux",
+        "os.edition": "Desktop LTS",
+        "os.isa": "x86-64",
+        "os.license": "Free (open source)"
+      }
+    },
+    {
+      "category": "monitor",
+      "manufacturer": "dell",
+      "name": "S2721DGF",
+      "modelNumber": "S2721DGF",
+      "productLine": "S Series",
+      "specs": {
+        "monitor.size_in": 27,
+        "monitor.width_px": 2560,
+        "monitor.height_px": 1440,
+        "monitor.refresh_hz": 165,
+        "monitor.panel_type": "IPS",
+        "monitor.inputs": [
+          { "type": "DisplayPort", "version": "1.4", "count": 1 },
+          { "type": "HDMI", "version": "2.0", "count": 2 }
+        ]
+      }
+    },
+    {
+      "category": "monitor",
+      "manufacturer": "lg",
+      "name": "UltraGear 27GR95QE-B",
+      "modelNumber": "27GR95QE-B",
+      "productLine": "UltraGear",
+      "specs": {
+        "monitor.size_in": 27,
+        "monitor.width_px": 2560,
+        "monitor.height_px": 1440,
+        "monitor.refresh_hz": 240,
+        "monitor.panel_type": "OLED",
+        "monitor.inputs": [
+          { "type": "DisplayPort", "version": "1.4", "count": 1 },
+          { "type": "HDMI", "version": "2.1", "count": 2 }
+        ]
+      }
+    },
+    {
+      "category": "mouse",
+      "manufacturer": "logitech",
+      "name": "PRO X SUPERLIGHT 2",
+      "productLine": "PRO",
+      "specs": { "mouse.connection": "wireless", "mouse.weight_g": 60 }
+    }
+  ]
+}

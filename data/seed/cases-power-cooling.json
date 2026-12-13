@@ -1,0 +1,241 @@
+{
+  "manufacturers": [
+    { "slug": "corsair", "name": "Corsair", "websiteUrl": "https://www.corsair.com" },
+    {
+      "slug": "fractal-design",
+      "name": "Fractal Design",
+      "websiteUrl": "https://www.fractal-design.com"
+    },
+    {
+      "slug": "cooler-master",
+      "name": "Cooler Master",
+      "websiteUrl": "https://www.coolermaster.com"
+    },
+    { "slug": "lian-li", "name": "Lian Li", "websiteUrl": "https://lian-li.com" },
+    { "slug": "seasonic", "name": "Seasonic", "websiteUrl": "https://seasonic.com" },
+    { "slug": "be-quiet", "name": "be quiet!", "websiteUrl": "https://www.bequiet.com" },
+    { "slug": "noctua", "name": "Noctua", "websiteUrl": "https://noctua.at" },
+    {
+      "slug": "thermalright",
+      "name": "Thermalright",
+      "websiteUrl": "https://www.thermalright.com"
+    },
+    { "slug": "deepcool", "name": "DeepCool", "websiteUrl": "https://www.deepcool.com" },
+    { "slug": "arctic", "name": "ARCTIC", "websiteUrl": "https://www.arctic.de" }
+  ],
+  "products": [
+    {
+      "category": "case",
+      "manufacturer": "corsair",
+      "name": "4000D AIRFLOW",
+      "productLine": "4000 Series",
+      "specs": {
+        "case.size_class": "Mid tower",
+        "case.motherboard_form_factors": ["ATX", "Micro-ATX", "Mini-ITX"],
+        "case.gpu_max_length_mm": 360,
+        "case.cpu_cooler_max_height_mm": 170,
+        "case.expansion_slots": 7,
+        "case.psu_form_factors": ["ATX"],
+        "case.psu_max_length_mm": 180,
+        "case.radiator_support": { "front": [240, 280, 360], "top": [240, 280], "rear": [120] },
+        "case.included_fan_count": 2,
+        "case.drive_bays_35": 2,
+        "case.drive_bays_25": 2,
+        "case.front_usb_c_count": 1,
+        "case.front_usb3_count": 1
+      }
+    },
+    {
+      "category": "case",
+      "manufacturer": "fractal-design",
+      "name": "North",
+      "productLine": "North",
+      "specs": {
+        "case.size_class": "Mid tower",
+        "case.motherboard_form_factors": ["ATX", "Micro-ATX", "Mini-ITX"],
+        "case.gpu_max_length_mm": 355,
+        "case.cpu_cooler_max_height_mm": 170,
+        "case.expansion_slots": 7,
+        "case.psu_form_factors": ["ATX"],
+        "case.included_fan_count": 2,
+        "case.front_usb_c_count": 1,
+        "case.front_usb3_count": 2
+      }
+    },
+    {
+      "category": "case",
+      "manufacturer": "lian-li",
+      "name": "O11 Dynamic EVO",
+      "productLine": "O11",
+      "specs": {
+        "case.size_class": "Mid tower",
+        "case.motherboard_form_factors": ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"],
+        "case.cpu_cooler_max_height_mm": 167,
+        "case.psu_form_factors": ["ATX"],
+        "case.included_fan_count": 0,
+        "case.radiator_support": { "side": [360], "top": [360], "bottom": [360] }
+      }
+    },
+    {
+      "category": "case",
+      "manufacturer": "cooler-master",
+      "name": "MasterBox NR200P",
+      "productLine": "NR200",
+      "specs": {
+        "case.size_class": "Small form factor",
+        "case.motherboard_form_factors": ["Mini-ITX", "Mini-DTX"],
+        "case.gpu_max_length_mm": 330,
+        "case.cpu_cooler_max_height_mm": 155,
+        "case.expansion_slots": 3,
+        "case.psu_form_factors": ["SFX", "SFX-L"],
+        "case.included_fan_count": 2,
+        "case.front_usb_c_count": 0,
+        "case.front_usb3_count": 2
+      }
+    },
+    {
+      "category": "psu",
+      "manufacturer": "corsair",
+      "name": "RM850x (2021) 850W",
+      "modelNumber": "CP-9020200-NA",
+      "productLine": "RMx",
+      "specs": {
+        "psu.wattage_w": 850,
+        "psu.form_factor": "ATX",
+        "psu.efficiency": "80 PLUS Gold",
+        "psu.modular": "full",
+        "psu.length_mm": 160,
+        "psu.12v_2x6_count": 0,
+        "psu.warranty_years": 10
+      }
+    },
+    {
+      "category": "psu",
+      "manufacturer": "be-quiet",
+      "name": "Pure Power 12 M 850W",
+      "productLine": "Pure Power",
+      "specs": {
+        "psu.wattage_w": 850,
+        "psu.form_factor": "ATX",
+        "psu.efficiency": "80 PLUS Gold",
+        "psu.modular": "full",
+        "psu.atx_version": "3.0",
+        "psu.12v_2x6_count": 1
+      }
+    },
+    {
+      "category": "psu",
+      "manufacturer": "seasonic",
+      "name": "FOCUS GX-750",
+      "productLine": "FOCUS",
+      "specs": {
+        "psu.wattage_w": 750,
+        "psu.form_factor": "ATX",
+        "psu.efficiency": "80 PLUS Gold",
+        "psu.modular": "full",
+        "psu.warranty_years": 10
+      }
+    },
+    {
+      "category": "psu",
+      "manufacturer": "corsair",
+      "name": "SF750 (2018) 750W",
+      "modelNumber": "CP-9020186-NA",
+      "productLine": "SF",
+      "specs": {
+        "psu.wattage_w": 750,
+        "psu.form_factor": "SFX",
+        "psu.efficiency": "80 PLUS Platinum",
+        "psu.modular": "full",
+        "psu.length_mm": 100,
+        "psu.12v_2x6_count": 0
+      }
+    },
+    {
+      "category": "cpu_cooler",
+      "manufacturer": "noctua",
+      "name": "NH-D15",
+      "productLine": "NH-D15",
+      "specs": {
+        "cooler.type": "air",
+        "cooler.height_mm": 165,
+        "cooler.fan_count": 2,
+        "cooler.fan_size_mm": 140,
+        "cooler.sockets": ["AM4", "AM5"]
+      }
+    },
+    {
+      "category": "cpu_cooler",
+      "manufacturer": "thermalright",
+      "name": "Peerless Assassin 120 SE",
+      "productLine": "Peerless Assassin",
+      "specs": {
+        "cooler.type": "air",
+        "cooler.height_mm": 155,
+        "cooler.fan_count": 2,
+        "cooler.fan_size_mm": 120,
+        "cooler.sockets": ["AM4", "AM5", "LGA1700"]
+      }
+    },
+    {
+      "category": "cpu_cooler",
+      "manufacturer": "deepcool",
+      "name": "AK400",
+      "productLine": "AK",
+      "specs": {
+        "cooler.type": "air",
+        "cooler.height_mm": 155,
+        "cooler.fan_count": 1,
+        "cooler.fan_size_mm": 120,
+        "cooler.sockets": ["AM4", "AM5", "LGA1700"]
+      }
+    },
+    {
+      "category": "cpu_cooler",
+      "manufacturer": "arctic",
+      "name": "Liquid Freezer III 360",
+      "productLine": "Liquid Freezer III",
+      "specs": {
+        "cooler.type": "liquid",
+        "cooler.radiator_mm": 360,
+        "cooler.radiator_thickness_mm": 38,
+        "cooler.fan_count": 3,
+        "cooler.fan_size_mm": 120,
+        "cooler.sockets": ["AM4", "AM5", "LGA1700", "LGA1851"]
+      }
+    },
+    {
+      "category": "cpu_cooler",
+      "manufacturer": "arctic",
+      "name": "Liquid Freezer III 240",
+      "productLine": "Liquid Freezer III",
+      "specs": {
+        "cooler.type": "liquid",
+        "cooler.radiator_mm": 240,
+        "cooler.radiator_thickness_mm": 38,
+        "cooler.fan_count": 2,
+        "cooler.fan_size_mm": 120,
+        "cooler.sockets": ["AM4", "AM5", "LGA1700", "LGA1851"]
+      }
+    },
+    {
+      "category": "case_fan",
+      "manufacturer": "noctua",
+      "name": "NF-A12x25 PWM",
+      "productLine": "NF-A12x25",
+      "specs": {
+        "fan.size_mm": 120,
+        "fan.pack_count": 1,
+        "fan.connector": "4-pin PWM",
+        "fan.max_rpm": 2000
+      }
+    },
+    {
+      "category": "case_fan",
+      "manufacturer": "arctic",
+      "name": "P12 PWM PST",
+      "productLine": "P12",
+      "specs": { "fan.size_mm": 120, "fan.pack_count": 1, "fan.connector": "4-pin PWM" }
+    }
+  ]
+}

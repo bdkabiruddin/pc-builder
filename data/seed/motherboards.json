@@ -1,0 +1,170 @@
+{
+  "manufacturers": [
+    { "slug": "asus", "name": "ASUS", "websiteUrl": "https://www.asus.com" },
+    { "slug": "msi", "name": "MSI", "websiteUrl": "https://www.msi.com" },
+    { "slug": "gigabyte", "name": "Gigabyte", "websiteUrl": "https://www.gigabyte.com" }
+  ],
+  "products": [
+    {
+      "category": "motherboard",
+      "manufacturer": "msi",
+      "name": "MAG B650 TOMAHAWK WIFI",
+      "productLine": "MAG",
+      "generation": "AM5 B650",
+      "releaseDate": "2022-10-10",
+      "specs": {
+        "motherboard.socket": "AM5",
+        "motherboard.chipset": "B650",
+        "motherboard.form_factor": "ATX",
+        "motherboard.cpu_support": [
+          { "family": "Ryzen 7000" },
+          { "family": "Ryzen 8000", "biosRequirementUnknown": true },
+          { "family": "Ryzen 9000", "biosRequirementUnknown": true }
+        ],
+        "motherboard.bios_flashback": true,
+        "motherboard.memory_type": "DDR5",
+        "motherboard.memory_form_factor": "DIMM",
+        "motherboard.memory_slots": 4,
+        "motherboard.sata_ports": 6,
+        "motherboard.back_connect": false,
+        "motherboard.display_outputs": [
+          { "type": "HDMI", "count": 1 },
+          { "type": "DisplayPort", "count": 1 }
+        ],
+        "motherboard.wifi": "Wi-Fi 6E",
+        "motherboard.lan": "2.5GbE"
+      }
+    },
+    {
+      "category": "motherboard",
+      "manufacturer": "asus",
+      "name": "ROG STRIX B650-A GAMING WIFI",
+      "productLine": "ROG Strix",
+      "generation": "AM5 B650",
+      "releaseDate": "2022-10-10",
+      "specs": {
+        "motherboard.socket": "AM5",
+        "motherboard.chipset": "B650",
+        "motherboard.form_factor": "ATX",
+        "motherboard.cpu_support": [
+          { "family": "Ryzen 7000" },
+          { "family": "Ryzen 8000", "biosRequirementUnknown": true },
+          { "family": "Ryzen 9000", "biosRequirementUnknown": true }
+        ],
+        "motherboard.bios_flashback": true,
+        "motherboard.memory_type": "DDR5",
+        "motherboard.memory_form_factor": "DIMM",
+        "motherboard.memory_slots": 4,
+        "motherboard.sata_ports": 4,
+        "motherboard.back_connect": false,
+        "motherboard.display_outputs": [
+          { "type": "HDMI", "count": 1 },
+          { "type": "DisplayPort", "count": 1 }
+        ],
+        "motherboard.wifi": "Wi-Fi 6E",
+        "motherboard.lan": "2.5GbE"
+      }
+    },
+    {
+      "category": "motherboard",
+      "manufacturer": "msi",
+      "name": "MAG B550 TOMAHAWK",
+      "productLine": "MAG",
+      "generation": "AM4 B550",
+      "releaseDate": "2020-06-16",
+      "specs": {
+        "motherboard.socket": "AM4",
+        "motherboard.chipset": "B550",
+        "motherboard.form_factor": "ATX",
+        "motherboard.cpu_support": [
+          { "family": "Ryzen 3000" },
+          { "family": "Ryzen 5000", "biosRequirementUnknown": true }
+        ],
+        "motherboard.bios_flashback": true,
+        "motherboard.memory_type": "DDR4",
+        "motherboard.memory_form_factor": "DIMM",
+        "motherboard.memory_slots": 4,
+        "motherboard.memory_max_gb": 128,
+        "motherboard.sata_ports": 6,
+        "motherboard.back_connect": false,
+        "motherboard.display_outputs": [
+          { "type": "HDMI", "count": 1 },
+          { "type": "DisplayPort", "count": 1 }
+        ],
+        "motherboard.lan": "2.5GbE + 1GbE"
+      }
+    },
+    {
+      "category": "motherboard",
+      "manufacturer": "msi",
+      "name": "MAG Z790 TOMAHAWK WIFI",
+      "productLine": "MAG",
+      "generation": "LGA1700 Z790",
+      "releaseDate": "2022-10-20",
+      "specs": {
+        "motherboard.socket": "LGA1700",
+        "motherboard.chipset": "Z790",
+        "motherboard.form_factor": "ATX",
+        "motherboard.cpu_support": [
+          { "family": "Core 12th Gen" },
+          { "family": "Core 13th Gen" },
+          { "family": "Core 14th Gen", "biosRequirementUnknown": true }
+        ],
+        "motherboard.bios_flashback": true,
+        "motherboard.memory_type": "DDR5",
+        "motherboard.memory_form_factor": "DIMM",
+        "motherboard.memory_slots": 4,
+        "motherboard.back_connect": false,
+        "motherboard.display_outputs": [
+          { "type": "HDMI", "count": 1 },
+          { "type": "DisplayPort", "count": 1 }
+        ],
+        "motherboard.wifi": "Wi-Fi 7",
+        "motherboard.lan": "2.5GbE"
+      }
+    },
+    {
+      "category": "motherboard",
+      "manufacturer": "msi",
+      "name": "PRO B760M-A WIFI",
+      "productLine": "PRO",
+      "generation": "LGA1700 B760",
+      "releaseDate": "2023-01-03",
+      "specs": {
+        "motherboard.socket": "LGA1700",
+        "motherboard.chipset": "B760",
+        "motherboard.form_factor": "Micro-ATX",
+        "motherboard.cpu_support": [
+          { "family": "Core 12th Gen" },
+          { "family": "Core 13th Gen" },
+          { "family": "Core 14th Gen", "biosRequirementUnknown": true }
+        ],
+        "motherboard.memory_type": "DDR5",
+        "motherboard.memory_form_factor": "DIMM",
+        "motherboard.memory_slots": 4,
+        "motherboard.back_connect": false,
+        "motherboard.wifi": "Wi-Fi 6E",
+        "motherboard.lan": "2.5GbE"
+      }
+    },
+    {
+      "category": "motherboard",
+      "manufacturer": "gigabyte",
+      "name": "Z890 AORUS ELITE WIFI7",
+      "productLine": "AORUS",
+      "generation": "LGA1851 Z890",
+      "releaseDate": "2024-10-24",
+      "specs": {
+        "motherboard.socket": "LGA1851",
+        "motherboard.chipset": "Z890",
+        "motherboard.form_factor": "ATX",
+        "motherboard.cpu_support": [{ "family": "Core Ultra 200S" }],
+        "motherboard.memory_type": "DDR5",
+        "motherboard.memory_form_factor": "DIMM",
+        "motherboard.memory_slots": 4,
+        "motherboard.back_connect": false,
+        "motherboard.wifi": "Wi-Fi 7"
+      }
+    }
+  ]
+}

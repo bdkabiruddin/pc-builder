@@ -1,0 +1,218 @@
+{
+  "manufacturers": [
+    { "slug": "corsair", "name": "Corsair", "websiteUrl": "https://www.corsair.com" },
+    { "slug": "g-skill", "name": "G.Skill", "websiteUrl": "https://www.gskill.com" },
+    { "slug": "samsung", "name": "Samsung", "websiteUrl": "https://semiconductor.samsung.com" },
+    {
+      "slug": "western-digital",
+      "name": "Western Digital",
+      "websiteUrl": "https://www.westerndigital.com"
+    },
+    { "slug": "crucial", "name": "Crucial", "websiteUrl": "https://www.crucial.com" },
+    { "slug": "seagate", "name": "Seagate", "websiteUrl": "https://www.seagate.com" }
+  ],
+  "products": [
+    {
+      "category": "memory",
+      "manufacturer": "corsair",
+      "name": "Vengeance DDR5-6000 32GB (2x16GB) CL30",
+      "modelNumber": "CMK32GX5M2B6000C30",
+      "productLine": "Vengeance",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 6000,
+        "memory.cas_latency": 30,
+        "memory.voltage_v": 1.4,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP"
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "corsair",
+      "name": "Vengeance DDR5-6000 64GB (2x32GB) CL30",
+      "modelNumber": "CMK64GX5M2B6000C30",
+      "productLine": "Vengeance",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 32,
+        "memory.speed_mts": 6000,
+        "memory.cas_latency": 30,
+        "memory.voltage_v": 1.4,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP"
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "g-skill",
+      "name": "Trident Z5 Neo RGB DDR5-6000 32GB (2x16GB) CL30",
+      "modelNumber": "F5-6000J3038F16GX2-TZ5NR",
+      "productLine": "Trident Z5 Neo",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 6000,
+        "memory.cas_latency": 30,
+        "memory.timings": "30-38-38-96",
+        "memory.voltage_v": 1.35,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "EXPO",
+        "memory.rgb": true
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "corsair",
+      "name": "Vengeance LPX DDR4-3200 16GB (2x8GB) CL16",
+      "modelNumber": "CMK16GX4M2B3200C16",
+      "productLine": "Vengeance LPX",
+      "specs": {
+        "memory.type": "DDR4",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 8,
+        "memory.speed_mts": 3200,
+        "memory.cas_latency": 16,
+        "memory.voltage_v": 1.35,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.height_mm": 31
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "990 PRO 2TB",
+      "modelNumber": "MZ-V9P2T0B/AM",
+      "productLine": "990 PRO",
+      "releaseDate": "2022-10-18",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 7450,
+        "storage.write_mbps": 6900,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "western-digital",
+      "name": "WD_BLACK SN850X 2TB",
+      "modelNumber": "WDS200T2X0E",
+      "productLine": "WD_BLACK",
+      "releaseDate": "2022-08-02",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 7300,
+        "storage.write_mbps": 6600,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "crucial",
+      "name": "T705 2TB",
+      "modelNumber": "CT2000T705SSD3",
+      "productLine": "T705",
+      "releaseDate": "2024-03-19",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 5,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 14500,
+        "storage.write_mbps": 12700,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "crucial",
+      "name": "P3 Plus 2TB",
+      "modelNumber": "CT2000P3PSSD8",
+      "productLine": "P3 Plus",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 5000,
+        "storage.write_mbps": 4200,
+        "storage.endurance_tbw": 440,
+        "storage.nand_type": "QLC",
+        "storage.dram_cache": false,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "870 EVO 1TB",
+      "modelNumber": "MZ-77E1T0B/AM",
+      "productLine": "870 EVO",
+      "releaseDate": "2021-01-19",
+      "specs": {
+        "storage.type": "sata-ssd",
+        "storage.form_factor": "2.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 1000,
+        "storage.read_mbps": 560,
+        "storage.write_mbps": 530,
+        "storage.endurance_tbw": 600,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "seagate",
+      "name": "IronWolf 8TB",
+      "modelNumber": "ST8000VN004",
+      "productLine": "IronWolf",
+      "specs": {
+        "storage.type": "hdd",
+        "storage.form_factor": "3.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 8000,
+        "storage.rpm": 7200,
+        "storage.warranty_years": 3
+      }
+    }
+  ]
+}

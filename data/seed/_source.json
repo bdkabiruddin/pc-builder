@@ -1,0 +1,8 @@
+{
+  "kind": "curated_seed",
+  "name": "Curated seed dataset (unverified)",
+  "publisher": "pc-builder maintainers",
+  "notes": "Hand-curated from publicly available manufacturer specifications. Every value is UNVERIFIED and must be checked against current manufacturer documentation before production use (backlog B-01). Specifications the curator was not confident about were deliberately left out and appear as unknown.",
+  "verification": "unverified",
+  "confidence": "medium"
+}
