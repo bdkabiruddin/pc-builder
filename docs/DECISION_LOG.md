@@ -197,3 +197,45 @@ corrupted typed spec values and broke seed idempotency.
 **Decision.** All JSONB columns use `jsonbExact<T>()` (a `customType`), which serializes on write and
 passes decoded values through on read. A regression test covers string values that look like
 numbers.
+
+## D-015 Faceted filtering in SQL with an in-memory reference implementation
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** Users need detailed, specific filters on every specification, in the catalog and in the
+builder's picker, and they must stay fast as the catalog grows.
+
+**Decision.** Filter semantics are defined once in the pure domain (`filters.ts`: parse/serialize URL
+parameters, matching, facet aggregation). The server translates them to SQL over the `products.specs`
+projection (`filtering.ts`), with one aggregate query per facet, each applying every other active
+filter. An integration test asserts that SQL and in-memory results are identical across the seed
+data. Unknown values never match an active filter and are reported as `unknownCount`.
+
+**Consequences.** One URL format serves the catalog form, the picker and the API. Facet queries scale
+with the number of facets (≈ 20–30 per category). If profiling shows the need, add expression
+indexes for hot numeric facets or precompute facet tables. A search engine is not needed at the
+current scale.
+
+## D-016 Cooler mounting families as platform reference data
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** Cooler socket lists lag behind new sockets. LGA1851 keeps LGA1700 cooler mounting, and
+AM5 keeps AM4 mounting, per Intel and AMD. A strict list check reported false incompatibilities.
+
+**Decision.** `cooler.socket` v2 consults `COOLER_MOUNT_FAMILIES`. A socket that shares mounting with
+a listed socket yields **requires attention** ("confirm with the manufacturer"), never compatible.
+Engine version 1.1.0.
+
+## D-017 Compatibility-aware picker with a bounded check
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Decision.** `POST /api/v1/builds/candidates` runs the full engine for every candidate matching the
+filters (up to 400 per request) against the rest of the build. Incompatible candidates can be
+hidden. Unknown ones never are. Findings about the candidate alone (e.g. a CPU without graphics
+before a GPU is chosen) do not mark it incompatible.
+
+**Consequences.** Each engine run takes well under a millisecond, so a request checks hundreds of
+candidates quickly. When more match, the response says so (`truncated`) and the UI asks the user to
+narrow the search.

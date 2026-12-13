@@ -43,20 +43,73 @@ Manufacturers with product counts, optionally limited to a category.
 
 ## `GET /api/v1/products`
 
-| Query              | Type                                          | Default            |
-| ------------------ | --------------------------------------------- | ------------------ |
-| `category`         | category code (`cpu`, `gpu`, …)               | all                |
-| `q`                | text, ≤ 120 chars (prefix full-text search)   | –                  |
-| `manufacturer`     | manufacturer slug                             | –                  |
-| `sort`             | `relevance`, `name`, `newest`, `completeness` | `relevance`        |
-| `page`, `pageSize` | 1–1000, 1–100                                 | 1, 24              |
-| `currency`         | `USD`, `BDT`, `EUR`, `GBP`, `INR`             | `DEFAULT_CURRENCY` |
-| `region`           | ISO region, e.g. `BD`                         | `DEFAULT_REGION`   |
+| Query              | Type                                                                                                    | Default            |
+| ------------------ | ------------------------------------------------------------------------------------------------------- | ------------------ |
+| `category`         | category code (`cpu`, `gpu`, …). Required for specification filters and facets.                         | all                |
+| `q`                | text, ≤ 120 chars (prefix full-text search; letter/digit fragments such as `x3d` or `14600` also match) | –                  |
+| `manufacturer`     | manufacturer slug                                                                                       | –                  |
+| `quality`          | `any`, `complete` (every applicable critical spec known), `verified` (complete and all verified)        | `any`              |
+| `sort`             | `relevance`, `name`, `newest`, `completeness`, or a spec sort `<facetId>.asc` / `<facetId>.desc`        | `relevance`        |
+| `f.<facetId>`      | value filter (repeat for several values = OR); `true`/`false` for yes/no facets                         | –                  |
+| `f.<facetId>.min`  | inclusive lower bound for range facets                                                                  | –                  |
+| `f.<facetId>.max`  | inclusive upper bound for range facets                                                                  | –                  |
+| `facets`           | `1` to include facet counts (with `category`)                                                           | `0`                |
+| `page`, `pageSize` | 1–1000, 1–100                                                                                           | 1, 24              |
+| `currency`         | `USD`, `BDT`, `EUR`, `GBP`, `INR`                                                                       | `DEFAULT_CURRENCY` |
+| `region`           | ISO region, e.g. `BD`                                                                                   | `DEFAULT_REGION`   |
 
-Response: `{ items: ProductListItem[], total, page, pageSize, currency }`. Each item includes the
-`specs` sheet (with provenance per value), `completeness`, `verifiedShare` and `price` (the best
-current price in the currency, with `kind`, `freshness` and `availability`, or `null`).
-Rate limited: `RATE_LIMIT_SEARCH_PER_MINUTE`.
+Facet ids are attribute keys (`gpu.length_mm`, `cooler.sockets`, …) plus derived counts
+(`motherboard.m2_slot_count`, `motherboard.x16_slot_count`, `gpu.output_count`). The list per
+category comes from `GET /api/v1/categories` (`filter` ≠ `none`) and
+`src/domain/hardware/filters.ts`. Different facets combine with AND. **A product whose value is
+unknown never matches an active filter for that facet.** Invalid or unknown filter parameters are
+ignored, not rejected.
+
+Example: `/api/v1/products?category=gpu&f.gpu.chip_vendor=NVIDIA&f.gpu.length_mm.max=300&sort=gpu.vram_gb.desc&facets=1`
+
+Response: `{ items: ProductListItem[], total, page, pageSize, currency, facets? }`. Each item includes
+the `specs` sheet (with provenance per value), `completeness`, `verifiedShare` and `price` (the best
+current price in the currency, with `kind`, `freshness` and `availability`, or `null`). Each facet
+has `options` (value, label, count, selected) or a `range` (min/max of known values), plus
+`knownCount` / `unknownCount`. Counts apply every _other_ active filter. Rate limited:
+`RATE_LIMIT_SEARCH_PER_MINUTE`.
+
+## `GET /api/v1/compare?p=<slug>&p=<slug>`
+
+Side-by-side comparison of 2–4 products from **one** category. Response: `{ products:
+ProductListItem[], comparison: { category, rows[], differingRows } }`. Each row has `key`, `label`,
+`unit`, `cells[]` (display value, verification and confidence, or `null` when unknown), `differs`,
+`better` (`higher`/`lower`/`null`) and `best[]` (column indexes; only for objective attributes and
+never for unknown values). Mixed categories or fewer than two products → 422; unknown slugs → 404.
+
+## `POST /api/v1/builds/candidates`
+
+Parts for one build slot, filtered like the catalog and **checked against the rest of the build**
+by the compatibility engine.
+
+```json
+{
+  "items": [{ "category": "cpu", "productId": "uuid", "quantity": 1 }],
+  "category": "motherboard",
+  "replaceIndex": 1,
+  "q": "b650",
+  "sort": "relevance",
+  "quality": "any",
+  "filters": [["f.motherboard.form_factor", "ATX"]],
+  "onlyCompatible": true,
+  "page": 1,
+  "pageSize": 20,
+  "currency": "USD"
+}
+```
+
+For single-item slots (CPU, motherboard, case, …) a candidate replaces the current part. Each item
+carries `compatibility: { status, reason, issues }`. The status is the worst _interaction_ finding
+involving the candidate: findings about the candidate alone, such as "no display output", are
+ignored here. With `onlyCompatible`, incompatible candidates are dropped and counted in
+`hiddenIncompatible`. Unknown results are never hidden. At most 400 matching candidates are
+checked per request (`truncated: true` when more matched). Facets are included. Rate limited:
+`RATE_LIMIT_SEARCH_PER_MINUTE`.
 
 ## `GET /api/v1/products/{slug}`
 

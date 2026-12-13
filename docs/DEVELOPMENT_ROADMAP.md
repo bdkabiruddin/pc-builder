@@ -27,10 +27,11 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 
 - ✅ Category & attribute registry (15 categories, 186 attributes)
 - ✅ Spec provenance model, append-only history, projection maintenance, completeness score
-- ✅ Catalog import format with whole-file validation; curated seed (53 products, unverified)
+- ✅ Catalog import format with whole-file validation; curated seed (176 products, unverified)
 - ✅ Hardware explorer, category listings (search, manufacturer, sort, currency, pagination), product
   detail with provenance and data quality
-- ⬜ Spec facet filters (B-07)
+- ✅ Spec facet filters with counts, unknown counts, chips, spec sorting and data-quality filter (B-07)
+- ✅ Component comparison (2–4 products, differences, objective "best") and compare tray
 - ⬜ Admin catalog management, verification workflow, conflict resolution (B-05)
 - ⬜ Import UI with dry-run diff and duplicate detection
 
@@ -41,6 +42,7 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 - ✅ Power estimation & PSU recommendation
 - ✅ Build pricing with honest totals and currency switching
 - ✅ Builder UI: picker, live evaluation, findings with evidence, local drafts, share links, print
+- ✅ Picker with catalog filters and per-candidate compatibility (hide incompatible)
 - ⬜ Saved builds (requires 2b), revisions, duplication, public share pages (B-04)
 - ⬜ Export (JSON/CSV/Markdown) (B-09) · build comparison (B-10)
 
@@ -80,7 +82,7 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 | B-04 | P1  | Saved builds with immutable revisions, duplication, public/unlisted share pages                              |                                               |
 | B-05 | P1  | Admin catalog editing, verification workflow, conflict view                                                  | Needed to fix data at scale                   |
 | B-06 | P1  | Admin rule settings UI with history                                                                          | Engine and table already support settings     |
-| B-07 | P1  | Spec facet filters (range/enum from registry `filter` metadata) + expression indexes                         |                                               |
+| B-07 | P1  | Spec facet filters: **done**. Remaining: expression indexes for hot numeric facets once usage is measured    | D-015                                         |
 | B-08 | P1  | Complete motherboard data (slots, M.2 lane sharing, headers, EPS) for seed boards                            | Most "unverified" verdicts come from this gap |
 | B-09 | P2  | Export (JSON/CSV/Markdown)                                                                                   | Print view exists                             |
 | B-10 | P2  | Build comparison view                                                                                        |                                               |
@@ -89,3 +91,5 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 | B-13 | P3  | Standoff/VRM clearance, radiator thickness, vertical GPU mount, RGB ecosystem checks                         | Needs data first                              |
 | B-14 | P2  | Redis-backed rate limiter before running more than one instance                                              | D-006                                         |
 | B-15 | P3  | Nonce/hash-based CSP                                                                                         | Phase 8                                       |
+| B-16 | P2  | Price-range filter and price sort (needs a stored "current best price" projection per currency)              |                                               |
+| B-17 | P2  | Build comparison (two saved builds side by side)                                                             | Requires B-04                                 |

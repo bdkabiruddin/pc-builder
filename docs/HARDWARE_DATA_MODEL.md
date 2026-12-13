@@ -44,6 +44,18 @@ attribute has:
 Closed vocabularies (`values.ts`) prevent silent mismatches: sockets, memory types, form factors,
 PSU form factors, M.2 sizes, display connectors, radiator sizes.
 
+### Filters and comparison metadata
+
+- `filter` drives the catalog and picker facets (`src/domain/hardware/filters.ts`). Facets are built
+  from every attribute whose `filter` is not `none`, plus derived counts over structured values:
+  `motherboard.m2_slot_count`, `motherboard.x16_slot_count` and `gpu.output_count`. The SQL
+  translation (`src/server/catalog/filtering.ts`) is parity-tested against the in-memory
+  semantics on the full seed dataset (`tests/integration/filtering.test.ts`).
+- `better` (`higher` or `lower`) marks attributes where a direction is objectively better, such as
+  cache size, VRAM, read speed or CAS latency. The compare view marks the "best" value only for
+  these attributes. Use-case-dependent attributes (power draw, clocks vs. cores, size) have no
+  `better`.
+
 ### Structured values
 
 | Attribute                                                      | Shape                                                                                                                                                                                                                                  |
@@ -130,6 +142,9 @@ transaction. Products are matched by manufacturer + model number, or by slug whe
 number. A slug collision with a different product is reported as a possible duplicate.
 
 ## 5. Seed dataset policy (D-010)
+
+Current size: **176 products** across all 15 categories (`data/seed/*.json`, including the
+`expansion-*.json` files).
 
 `data/seed/*.json` with the shared source `_source.json`:
 

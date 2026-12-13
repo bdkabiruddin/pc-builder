@@ -8,6 +8,8 @@ const PAGES = [
   "/components/cpus",
   "/products/amd-ryzen-7-9800x3d",
   "/methodology",
+  "/components/gpus?f.gpu.chip_vendor=NVIDIA",
+  "/compare?p=amd-ryzen-7-9800x3d&p=amd-ryzen-7-7800x3d",
 ];
 
 for (const path of PAGES) {

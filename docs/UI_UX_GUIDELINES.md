@@ -59,6 +59,21 @@ use the sans font with `tabular-nums` (the mono comma reads poorly).
 - **Loading:** skeletons that match the final layout (streamed via `<Suspense>`).
 - **Empty states:** explain what to do next (e.g. "Add at least two related parts…").
 
+## Filtering, comparison and picking
+
+- **Facet filters** (`components/catalog/filter-panel.tsx`) are shared by the catalog and the
+  builder's picker. Inputs are named like URL parameters (`f.<facet>`), so the catalog works as a
+  plain GET form without JavaScript. With JavaScript, checkboxes and selects apply at once, and text
+  and number fields after a pause (`catalog-form.tsx`). Each option shows a count (other filters
+  applied) and each facet reports how many products lack data. Key specifications are expanded by
+  default, the rest are collapsed. Active filters appear as removable chips.
+- **Compare:** a "Compare" toggle on listings and product pages fills a tray (max 4, one category),
+  which links to `/compare`. The table keeps the spec column sticky, marks "Best" only for
+  objective attributes, offers "Only differences", and states the shared verification state once.
+- **Picker:** the same filters, plus a compatibility line per part, computed against the rest of
+  the build. Incompatible parts are hidden by default and the hidden count is shown, with a
+  one-click way to show them. "Load more" pages through results.
+
 ## Accessibility checklist
 
 - Skip link to `#main`. Landmarks: banner, nav "Main", main, complementary "Build summary",

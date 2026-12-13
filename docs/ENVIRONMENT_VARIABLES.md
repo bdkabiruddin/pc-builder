@@ -23,4 +23,10 @@ Build-time variable (read by `next.config.ts` during `next build`):
 | ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `HTTPS_ONLY` | `true`  | Production security headers assume HTTPS (HSTS and the CSP `upgrade-insecure-requests`). Build with `HTTPS_ONLY=false` only for plain-HTTP previews such as testing from other devices on a LAN. |
 
+Development-only variable:
+
+| Variable              | Default | Description                                                                                                                                                                                                                     |
+| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEV_ALLOWED_ORIGINS` | –       | Extra hostnames allowed to use `next dev` resources (comma-separated, wildcards per Next.js `allowedDevOrigins`). This machine's own LAN IPv4 addresses are always allowed, so `http://<LAN IP>:3000` works from other devices. |
+
 Planned with authentication (Phase 2b): `AUTH_SECRET`, `AUTH_URL`, `SMTP_URL`, `MAIL_FROM`.

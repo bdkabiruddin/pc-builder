@@ -2,20 +2,20 @@
 
 ## Current state (honest summary)
 
-| Area                     | Status                                                                                                                                                                       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accounts, sessions, RBAC | **Not implemented yet** (Phase 2b, D-012). There are no user accounts, so no personal data is stored.                                                                        |
-| Anonymous drafts         | Stored only in the browser (`localStorage`) or encoded in share links. Nothing is stored server-side.                                                                        |
-| Input validation         | ✅ Zod at every boundary (HTTP bodies and queries, env, imports, spec values, share links)                                                                                   |
-| Output encoding / XSS    | ✅ React escapes all output. The only `dangerouslySetInnerHTML` is the static theme script. No user HTML is ever rendered.                                                   |
-| SQL injection            | ✅ All queries are parameterized through Drizzle. Full-text input is reduced to letters/digits before `to_tsquery`.                                                          |
-| Security headers         | ✅ CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy, COOP; HSTS in production (`next.config.ts`)                                       |
-| Rate limiting            | ✅ Per-client fixed window on search and evaluation endpoints (in-process; Redis-backed version needed for multi-instance, D-006)                                            |
-| Error handling           | ✅ Internal errors are logged with a request id and returned as generic 500s. No stack traces or SQL in responses.                                                           |
-| Logging                  | ✅ Structured JSON (pino) with redaction of password/token/cookie/authorization fields                                                                                       |
-| Secrets                  | ✅ Only via environment variables. `.env*` is git-ignored except `.env.example`. Config is validated at startup.                                                             |
-| Request size limits      | ✅ JSON bodies ≤ 64 KiB; build ≤ 64 items; share links ≤ 8 KiB                                                                                                               |
-| Dependency audit         | `npm audit`: 4 moderate advisories, all in dev-only `drizzle-kit` → `@esbuild-kit` (esbuild dev-server issue). Not shipped to production. Re-check when drizzle-kit updates. |
+| Area                     | Status                                                                                                                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts, sessions, RBAC | **Not implemented yet** (Phase 2b, D-012). There are no user accounts, so no personal data is stored.                                                                                                         |
+| Anonymous drafts         | Stored only in the browser (`localStorage`) or encoded in share links. Nothing is stored server-side.                                                                                                         |
+| Input validation         | ✅ Zod at every boundary (HTTP bodies and queries, env, imports, spec values, share links)                                                                                                                    |
+| Output encoding / XSS    | ✅ React escapes all output. The only `dangerouslySetInnerHTML` is the static theme script. No user HTML is ever rendered.                                                                                    |
+| SQL injection            | ✅ All queries are parameterized through Drizzle. Full-text input is reduced to letters/digits before `to_tsquery`.                                                                                           |
+| Security headers         | ✅ CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy; COOP and HSTS on HTTPS production builds (not on `HTTPS_ONLY=false` previews or in development) (`next.config.ts`) |
+| Rate limiting            | ✅ Per-client fixed window on search and evaluation endpoints (in-process; Redis-backed version needed for multi-instance, D-006)                                                                             |
+| Error handling           | ✅ Internal errors are logged with a request id and returned as generic 500s. No stack traces or SQL in responses.                                                                                            |
+| Logging                  | ✅ Structured JSON (pino) with redaction of password/token/cookie/authorization fields                                                                                                                        |
+| Secrets                  | ✅ Only via environment variables. `.env*` is git-ignored except `.env.example`. Config is validated at startup.                                                                                              |
+| Request size limits      | ✅ JSON bodies ≤ 64 KiB; build ≤ 64 items; share links ≤ 8 KiB                                                                                                                                                |
+| Dependency audit         | `npm audit`: 4 moderate advisories, all in dev-only `drizzle-kit` → `@esbuild-kit` (esbuild dev-server issue). Not shipped to production. Re-check when drizzle-kit updates.                                  |
 
 ## Content Security Policy
 

@@ -45,20 +45,21 @@ The roadmap holds the authoritative status. This table is updated at each milest
 
 ### A. Build configuration
 
-| Feature                                                                                                                     | Priority | Status                                |
-| --------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------- |
-| Slots for CPU, cooler, motherboard, memory, GPU, storage, case, PSU, fans, OS, monitor, keyboard, mouse, audio, accessories | P1       | ✅                                    |
-| Multiple instances (memory kits, storage, GPUs, fans, monitors) with quantities                                             | P1       | ✅                                    |
-| Add / remove / replace components                                                                                           | P1       | ✅                                    |
-| Category-specific picker with search and filters                                                                            | P1       | ✅                                    |
-| Live total price with "N of M items priced" honesty                                                                         | P0       | ✅                                    |
-| Completion percentage and missing required components                                                                       | P1       | ✅                                    |
-| Anonymous draft persisted locally                                                                                           | P1       | ✅                                    |
-| Share draft through URL (no account)                                                                                        | P1       | ✅                                    |
-| Save/load builds to account, revisions, duplicate                                                                           | P1       | ⬜                                    |
-| Public/unlisted share pages for saved builds                                                                                | P1       | ⬜                                    |
-| Export (JSON, CSV, Markdown) and print-friendly summary                                                                     | P2       | 🟡 (print view done; exports planned) |
-| Compare multiple builds                                                                                                     | P2       | ⬜                                    |
+| Feature                                                                                                                     | Priority | Status                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| Slots for CPU, cooler, motherboard, memory, GPU, storage, case, PSU, fans, OS, monitor, keyboard, mouse, audio, accessories | P1       | ✅                                                                                          |
+| Multiple instances (memory kits, storage, GPUs, fans, monitors) with quantities                                             | P1       | ✅                                                                                          |
+| Add / remove / replace components                                                                                           | P1       | ✅                                                                                          |
+| Category-specific picker with search and filters                                                                            | P1       | ✅ (same spec filters as the catalog, per-part compatibility, hide-incompatible, spec sort) |
+| Live total price with "N of M items priced" honesty                                                                         | P0       | ✅                                                                                          |
+| Completion percentage and missing required components                                                                       | P1       | ✅                                                                                          |
+| Anonymous draft persisted locally                                                                                           | P1       | ✅                                                                                          |
+| Share draft through URL (no account)                                                                                        | P1       | ✅                                                                                          |
+| Save/load builds to account, revisions, duplicate                                                                           | P1       | ⬜                                                                                          |
+| Public/unlisted share pages for saved builds                                                                                | P1       | ⬜                                                                                          |
+| Export (JSON, CSV, Markdown) and print-friendly summary                                                                     | P2       | 🟡 (print view done; exports planned)                                                       |
+| Compare 2–4 components side by side (differences, objective "best", provenance)                                             | P1       | ✅                                                                                          |
+| Compare multiple builds                                                                                                     | P2       | ⬜                                                                                          |
 
 ### B. Compatibility engine
 
@@ -82,17 +83,17 @@ The roadmap holds the authoritative status. This table is updated at each milest
 
 ### C. Catalog & data governance
 
-| Feature                                                                      | Priority | Status                                                               |
-| ---------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
-| Category and attribute registry (code-defined, mirrored to DB)               | P0       | ✅                                                                   |
-| Per-attribute provenance, confidence, verification, history                  | P0       | ✅ (schema + service)                                                |
-| Products with manufacturer, model, line, generation, release date, lifecycle | P1       | ✅                                                                   |
-| Full-text search, category and manufacturer filters, spec facets, sort       | P1       | 🟡 (search, category, manufacturer, price sort; spec facets planned) |
-| Product detail with specification provenance badges                          | P1       | ✅                                                                   |
-| Data completeness score per product                                          | P1       | ✅                                                                   |
-| Admin CRUD, verification workflow, conflict resolution                       | P1       | ⬜                                                                   |
-| CSV/JSON bulk import with validation and duplicate detection                 | P1       | 🟡 (JSON seed importer; admin upload planned)                        |
-| Community-submitted candidate values (never overwrite official)              | P2       | ⬜                                                                   |
+| Feature                                                                      | Priority | Status                                                                                                 |
+| ---------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| Category and attribute registry (code-defined, mirrored to DB)               | P0       | ✅                                                                                                     |
+| Per-attribute provenance, confidence, verification, history                  | P0       | ✅ (schema + service)                                                                                  |
+| Products with manufacturer, model, line, generation, release date, lifecycle | P1       | ✅                                                                                                     |
+| Full-text search, category and manufacturer filters, spec facets, sort       | P1       | ✅ (facets with counts and unknown counts, spec sort, data-quality filter; price-range filter planned) |
+| Product detail with specification provenance badges                          | P1       | ✅                                                                                                     |
+| Data completeness score per product                                          | P1       | ✅                                                                                                     |
+| Admin CRUD, verification workflow, conflict resolution                       | P1       | ⬜                                                                                                     |
+| CSV/JSON bulk import with validation and duplicate detection                 | P1       | 🟡 (JSON seed importer; admin upload planned)                                                          |
+| Community-submitted candidate values (never overwrite official)              | P2       | ⬜                                                                                                     |
 
 ### D. Pricing
 
