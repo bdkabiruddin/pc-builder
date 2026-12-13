@@ -1,0 +1,664 @@
+{
+  "manufacturers": [
+    { "slug": "corsair", "name": "Corsair", "websiteUrl": "https://www.corsair.com" },
+    { "slug": "g-skill", "name": "G.Skill", "websiteUrl": "https://www.gskill.com" },
+    { "slug": "kingston", "name": "Kingston", "websiteUrl": "https://www.kingston.com" },
+    { "slug": "crucial", "name": "Crucial", "websiteUrl": "https://www.crucial.com" },
+    { "slug": "samsung", "name": "Samsung", "websiteUrl": "https://semiconductor.samsung.com" },
+    {
+      "slug": "western-digital",
+      "name": "Western Digital",
+      "websiteUrl": "https://www.westerndigital.com"
+    },
+    { "slug": "seagate", "name": "Seagate", "websiteUrl": "https://www.seagate.com" }
+  ],
+  "products": [
+    {
+      "category": "memory",
+      "manufacturer": "g-skill",
+      "name": "Flare X5 DDR5-6000 32GB (2x16GB) CL30",
+      "modelNumber": "F5-6000J3038F16GX2-FX5",
+      "productLine": "Flare X5",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 6000,
+        "memory.cas_latency": 30,
+        "memory.timings": "30-38-38-96",
+        "memory.voltage_v": 1.35,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "EXPO",
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "g-skill",
+      "name": "Trident Z5 RGB DDR5-6400 32GB (2x16GB) CL32",
+      "modelNumber": "F5-6400J3239G16GX2-TZ5RK",
+      "productLine": "Trident Z5 RGB",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 6400,
+        "memory.cas_latency": 32,
+        "memory.timings": "32-39-39-102",
+        "memory.voltage_v": 1.4,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.rgb": true
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "g-skill",
+      "name": "Trident Z5 Neo RGB DDR5-6000 64GB (2x32GB) CL30",
+      "modelNumber": "F5-6000J3040G32GX2-TZ5NR",
+      "productLine": "Trident Z5 Neo",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 32,
+        "memory.speed_mts": 6000,
+        "memory.cas_latency": 30,
+        "memory.voltage_v": 1.4,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "EXPO",
+        "memory.rgb": true
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "corsair",
+      "name": "Vengeance RGB DDR5-6000 32GB (2x16GB) CL36",
+      "modelNumber": "CMH32GX5M2E6000C36",
+      "productLine": "Vengeance RGB",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 6000,
+        "memory.cas_latency": 36,
+        "memory.voltage_v": 1.35,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.rgb": true
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "corsair",
+      "name": "Vengeance DDR5-5600 32GB (2x16GB) CL36",
+      "modelNumber": "CMK32GX5M2B5600C36",
+      "productLine": "Vengeance",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 5600,
+        "memory.cas_latency": 36,
+        "memory.voltage_v": 1.25,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "kingston",
+      "name": "FURY Beast DDR5-5600 32GB (2x16GB) CL40",
+      "modelNumber": "KF556C40BBK2-32",
+      "productLine": "FURY Beast",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 5600,
+        "memory.cas_latency": 40,
+        "memory.voltage_v": 1.25,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "crucial",
+      "name": "DDR5-5600 32GB (2x16GB) CL46",
+      "modelNumber": "CT2K16G56C46U5",
+      "productLine": "Crucial DDR5",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 5600,
+        "memory.cas_latency": 46,
+        "memory.voltage_v": 1.1,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "none",
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "crucial",
+      "name": "DDR5-4800 16GB (2x8GB) CL40",
+      "modelNumber": "CT2K8G48C40U5",
+      "productLine": "Crucial DDR5",
+      "specs": {
+        "memory.type": "DDR5",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 8,
+        "memory.speed_mts": 4800,
+        "memory.cas_latency": 40,
+        "memory.voltage_v": 1.1,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "none",
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "corsair",
+      "name": "Vengeance LPX DDR4-3200 32GB (2x16GB) CL16",
+      "modelNumber": "CMK32GX4M2E3200C16",
+      "productLine": "Vengeance LPX",
+      "specs": {
+        "memory.type": "DDR4",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 3200,
+        "memory.cas_latency": 16,
+        "memory.voltage_v": 1.35,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.height_mm": 31,
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "g-skill",
+      "name": "Ripjaws V DDR4-3600 32GB (2x16GB) CL18",
+      "modelNumber": "F4-3600C18D-32GVK",
+      "productLine": "Ripjaws V",
+      "specs": {
+        "memory.type": "DDR4",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 16,
+        "memory.speed_mts": 3600,
+        "memory.cas_latency": 18,
+        "memory.voltage_v": 1.35,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.height_mm": 42,
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "kingston",
+      "name": "FURY Beast DDR4-3200 16GB (2x8GB) CL16",
+      "modelNumber": "KF432C16BBK2/16",
+      "productLine": "FURY Beast",
+      "specs": {
+        "memory.type": "DDR4",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 8,
+        "memory.speed_mts": 3200,
+        "memory.cas_latency": 16,
+        "memory.voltage_v": 1.35,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "XMP",
+        "memory.rgb": false
+      }
+    },
+    {
+      "category": "memory",
+      "manufacturer": "crucial",
+      "name": "DDR4-3200 16GB (2x8GB) CL22",
+      "modelNumber": "CT2K8G4DFRA32A",
+      "productLine": "Crucial DDR4",
+      "specs": {
+        "memory.type": "DDR4",
+        "memory.form_factor": "DIMM",
+        "memory.module_count": 2,
+        "memory.module_capacity_gb": 8,
+        "memory.speed_mts": 3200,
+        "memory.cas_latency": 22,
+        "memory.voltage_v": 1.2,
+        "memory.ecc": false,
+        "memory.registered": false,
+        "memory.profile": "none",
+        "memory.rgb": false
+      }
+    },
+
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "990 PRO 1TB",
+      "modelNumber": "MZ-V9P1T0B/AM",
+      "productLine": "990 PRO",
+      "releaseDate": "2022-10-18",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 1000,
+        "storage.read_mbps": 7450,
+        "storage.write_mbps": 6900,
+        "storage.endurance_tbw": 600,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "990 PRO 4TB",
+      "modelNumber": "MZ-V9P4T0B/AM",
+      "productLine": "990 PRO",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 4000,
+        "storage.read_mbps": 7450,
+        "storage.write_mbps": 6900,
+        "storage.endurance_tbw": 2400,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "990 EVO Plus 2TB",
+      "modelNumber": "MZ-V9S2T0B/AM",
+      "productLine": "990 EVO Plus",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 7250,
+        "storage.write_mbps": 6300,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": false,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "9100 PRO 2TB",
+      "productLine": "9100 PRO",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 5,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 14700,
+        "storage.write_mbps": 13400,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "980 PRO 2TB",
+      "modelNumber": "MZ-V8P2T0B/AM",
+      "productLine": "980 PRO",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 7000,
+        "storage.write_mbps": 5100,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "western-digital",
+      "name": "WD_BLACK SN850X 1TB",
+      "modelNumber": "WDS100T2X0E",
+      "productLine": "WD_BLACK",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 1000,
+        "storage.read_mbps": 7300,
+        "storage.write_mbps": 6300,
+        "storage.endurance_tbw": 600,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "western-digital",
+      "name": "WD_BLACK SN850X 4TB",
+      "modelNumber": "WDS400T2X0E",
+      "productLine": "WD_BLACK",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 4000,
+        "storage.read_mbps": 7300,
+        "storage.write_mbps": 6600,
+        "storage.endurance_tbw": 2400,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "western-digital",
+      "name": "WD Blue SN580 1TB",
+      "modelNumber": "WDS100T3B0E",
+      "productLine": "WD Blue",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 1000,
+        "storage.read_mbps": 4150,
+        "storage.write_mbps": 4150,
+        "storage.endurance_tbw": 600,
+        "storage.dram_cache": false,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "crucial",
+      "name": "T500 2TB",
+      "modelNumber": "CT2000T500SSD8",
+      "productLine": "T500",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 7400,
+        "storage.write_mbps": 7000,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "crucial",
+      "name": "T700 2TB",
+      "modelNumber": "CT2000T700SSD3",
+      "productLine": "T700",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 5,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 12400,
+        "storage.write_mbps": 11800,
+        "storage.endurance_tbw": 1200,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "crucial",
+      "name": "P3 Plus 1TB",
+      "modelNumber": "CT1000P3PSSD8",
+      "productLine": "P3 Plus",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 1000,
+        "storage.read_mbps": 5000,
+        "storage.write_mbps": 3600,
+        "storage.endurance_tbw": 220,
+        "storage.nand_type": "QLC",
+        "storage.dram_cache": false,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "crucial",
+      "name": "P3 2TB",
+      "modelNumber": "CT2000P3SSD8",
+      "productLine": "P3",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 3,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 3500,
+        "storage.write_mbps": 3000,
+        "storage.endurance_tbw": 440,
+        "storage.nand_type": "QLC",
+        "storage.dram_cache": false,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "kingston",
+      "name": "NV3 1TB",
+      "modelNumber": "SNV3S/1000G",
+      "productLine": "NV3",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 1000,
+        "storage.read_mbps": 6000,
+        "storage.write_mbps": 4000,
+        "storage.endurance_tbw": 320,
+        "storage.dram_cache": false,
+        "storage.warranty_years": 3
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "kingston",
+      "name": "KC3000 2TB",
+      "modelNumber": "SKC3000D/2048G",
+      "productLine": "KC3000",
+      "specs": {
+        "storage.type": "nvme-ssd",
+        "storage.form_factor": "m2",
+        "storage.m2_size": "2280",
+        "storage.interface": "pcie",
+        "storage.pcie_gen": 4,
+        "storage.pcie_lanes": 4,
+        "storage.capacity_gb": 2048,
+        "storage.read_mbps": 7000,
+        "storage.write_mbps": 7000,
+        "storage.endurance_tbw": 1600,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "crucial",
+      "name": "MX500 1TB",
+      "modelNumber": "CT1000MX500SSD1",
+      "productLine": "MX500",
+      "specs": {
+        "storage.type": "sata-ssd",
+        "storage.form_factor": "2.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 1000,
+        "storage.read_mbps": 560,
+        "storage.write_mbps": 510,
+        "storage.endurance_tbw": 360,
+        "storage.nand_type": "TLC",
+        "storage.dram_cache": true,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "samsung",
+      "name": "870 EVO 2TB",
+      "modelNumber": "MZ-77E2T0B/AM",
+      "productLine": "870 EVO",
+      "specs": {
+        "storage.type": "sata-ssd",
+        "storage.form_factor": "2.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 2000,
+        "storage.read_mbps": 560,
+        "storage.write_mbps": 530,
+        "storage.endurance_tbw": 1200,
+        "storage.warranty_years": 5
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "seagate",
+      "name": "BarraCuda 2TB",
+      "modelNumber": "ST2000DM008",
+      "productLine": "BarraCuda",
+      "specs": {
+        "storage.type": "hdd",
+        "storage.form_factor": "3.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 2000,
+        "storage.rpm": 7200,
+        "storage.warranty_years": 2
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "western-digital",
+      "name": "WD Blue 1TB HDD",
+      "modelNumber": "WD10EZEX",
+      "productLine": "WD Blue",
+      "specs": {
+        "storage.type": "hdd",
+        "storage.form_factor": "3.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 1000,
+        "storage.rpm": 7200,
+        "storage.warranty_years": 2
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "western-digital",
+      "name": "WD Red Plus 4TB",
+      "modelNumber": "WD40EFPX",
+      "productLine": "WD Red Plus",
+      "specs": {
+        "storage.type": "hdd",
+        "storage.form_factor": "3.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 4000,
+        "storage.rpm": 5400,
+        "storage.warranty_years": 3
+      }
+    },
+    {
+      "category": "storage",
+      "manufacturer": "seagate",
+      "name": "IronWolf Pro 12TB",
+      "modelNumber": "ST12000NT001",
+      "productLine": "IronWolf Pro",
+      "specs": {
+        "storage.type": "hdd",
+        "storage.form_factor": "3.5in",
+        "storage.interface": "sata",
+        "storage.capacity_gb": 12000,
+        "storage.rpm": 7200,
+        "storage.warranty_years": 5
+      }
+    }
+  ]
+}

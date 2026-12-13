@@ -1,0 +1,153 @@
+{
+  "manufacturers": [
+    { "slug": "aoc", "name": "AOC", "websiteUrl": "https://aoc.com" },
+    { "slug": "lg", "name": "LG", "websiteUrl": "https://www.lg.com" },
+    { "slug": "dell", "name": "Dell", "websiteUrl": "https://www.dell.com" },
+    { "slug": "asus", "name": "ASUS", "websiteUrl": "https://www.asus.com" },
+    { "slug": "logitech", "name": "Logitech", "websiteUrl": "https://www.logitechg.com" },
+    { "slug": "razer", "name": "Razer", "websiteUrl": "https://www.razer.com" },
+    { "slug": "hyperx", "name": "HyperX", "websiteUrl": "https://hyperx.com" },
+    { "slug": "steelseries", "name": "SteelSeries", "websiteUrl": "https://steelseries.com" },
+    { "slug": "sennheiser", "name": "Sennheiser", "websiteUrl": "https://www.sennheiser.com" }
+  ],
+  "products": [
+    {
+      "category": "monitor",
+      "manufacturer": "aoc",
+      "name": "24G2SP",
+      "modelNumber": "24G2SP",
+      "productLine": "G2",
+      "specs": {
+        "monitor.size_in": 23.8,
+        "monitor.width_px": 1920,
+        "monitor.height_px": 1080,
+        "monitor.refresh_hz": 165,
+        "monitor.panel_type": "IPS",
+        "monitor.inputs": [
+          { "type": "HDMI", "version": "1.4", "count": 2 },
+          { "type": "DisplayPort", "version": "1.2", "count": 1 },
+          { "type": "VGA", "count": 1 }
+        ]
+      }
+    },
+    {
+      "category": "monitor",
+      "manufacturer": "lg",
+      "name": "UltraGear 27GP850-B",
+      "modelNumber": "27GP850-B",
+      "productLine": "UltraGear",
+      "specs": {
+        "monitor.size_in": 27,
+        "monitor.width_px": 2560,
+        "monitor.height_px": 1440,
+        "monitor.refresh_hz": 165,
+        "monitor.panel_type": "IPS",
+        "monitor.inputs": [
+          { "type": "HDMI", "version": "2.0", "count": 2 },
+          { "type": "DisplayPort", "version": "1.4", "count": 1 }
+        ]
+      }
+    },
+    {
+      "category": "monitor",
+      "manufacturer": "dell",
+      "name": "UltraSharp U2723QE",
+      "modelNumber": "U2723QE",
+      "productLine": "UltraSharp",
+      "specs": {
+        "monitor.size_in": 27,
+        "monitor.width_px": 3840,
+        "monitor.height_px": 2160,
+        "monitor.refresh_hz": 60,
+        "monitor.panel_type": "IPS",
+        "monitor.inputs": [
+          { "type": "HDMI", "version": "2.0", "count": 1 },
+          { "type": "DisplayPort", "version": "1.4", "count": 1 },
+          { "type": "USB-C", "count": 1 }
+        ]
+      }
+    },
+    {
+      "category": "monitor",
+      "manufacturer": "asus",
+      "name": "ROG Swift PG27AQDM",
+      "modelNumber": "PG27AQDM",
+      "productLine": "ROG Swift",
+      "specs": {
+        "monitor.size_in": 26.5,
+        "monitor.width_px": 2560,
+        "monitor.height_px": 1440,
+        "monitor.refresh_hz": 240,
+        "monitor.panel_type": "OLED",
+        "monitor.inputs": [
+          { "type": "HDMI", "version": "2.0", "count": 2 },
+          { "type": "DisplayPort", "version": "1.4", "count": 1 }
+        ]
+      }
+    },
+    {
+      "category": "keyboard",
+      "manufacturer": "logitech",
+      "name": "G915 TKL LIGHTSPEED",
+      "productLine": "G915",
+      "specs": { "keyboard.connection": "multi", "keyboard.layout": "Tenkeyless" }
+    },
+    {
+      "category": "keyboard",
+      "manufacturer": "logitech",
+      "name": "G213 Prodigy",
+      "productLine": "G213",
+      "specs": {
+        "keyboard.connection": "wired",
+        "keyboard.layout": "Full size",
+        "keyboard.switch_type": "Membrane"
+      }
+    },
+    {
+      "category": "mouse",
+      "manufacturer": "logitech",
+      "name": "G305 LIGHTSPEED",
+      "productLine": "G305",
+      "specs": { "mouse.connection": "wireless", "mouse.max_dpi": 12000, "mouse.weight_g": 99 }
+    },
+    {
+      "category": "mouse",
+      "manufacturer": "logitech",
+      "name": "G502 HERO",
+      "productLine": "G502",
+      "specs": { "mouse.connection": "wired", "mouse.max_dpi": 25600, "mouse.weight_g": 121 }
+    },
+    {
+      "category": "mouse",
+      "manufacturer": "razer",
+      "name": "DeathAdder V3",
+      "productLine": "DeathAdder",
+      "specs": { "mouse.connection": "wired", "mouse.max_dpi": 30000, "mouse.weight_g": 59 }
+    },
+    {
+      "category": "audio",
+      "manufacturer": "hyperx",
+      "name": "Cloud II",
+      "productLine": "Cloud",
+      "specs": { "audio.type": "headset", "audio.connection": "wired", "audio.microphone": true }
+    },
+    {
+      "category": "audio",
+      "manufacturer": "steelseries",
+      "name": "Arctis Nova 7",
+      "productLine": "Arctis Nova",
+      "specs": { "audio.type": "headset", "audio.connection": "multi", "audio.microphone": true }
+    },
+    {
+      "category": "audio",
+      "manufacturer": "sennheiser",
+      "name": "HD 560S",
+      "productLine": "HD",
+      "specs": {
+        "audio.type": "headphones",
+        "audio.connection": "wired",
+        "audio.microphone": false
+      }
+    }
+  ]
+}

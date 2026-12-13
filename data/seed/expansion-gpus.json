@@ -1,0 +1,248 @@
+{
+  "manufacturers": [
+    { "slug": "nvidia", "name": "NVIDIA", "websiteUrl": "https://www.nvidia.com" },
+    { "slug": "amd", "name": "AMD", "websiteUrl": "https://www.amd.com" },
+    { "slug": "intel", "name": "Intel", "websiteUrl": "https://www.intel.com" }
+  ],
+  "products": [
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 5080 Founders Edition",
+      "productLine": "GeForce RTX 50",
+      "generation": "Blackwell",
+      "releaseDate": "2025-01-30",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 5080",
+        "gpu.architecture": "Blackwell",
+        "gpu.vram_gb": 16,
+        "gpu.vram_type": "GDDR7",
+        "gpu.memory_bus_bits": 256,
+        "gpu.shader_units": 10752,
+        "gpu.board_power_w": 360,
+        "gpu.recommended_psu_w": 850,
+        "gpu.length_mm": 304,
+        "gpu.slot_width": 2,
+        "gpu.pcie_gen": 5,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 0,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 1,
+        "gpu.power_adapter_included": true,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "2.1b", "count": 3 },
+          { "type": "HDMI", "version": "2.1b", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 999, "currency": "USD", "date": "2025-01-30" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 4080 SUPER Founders Edition",
+      "productLine": "GeForce RTX 40",
+      "generation": "Ada Lovelace",
+      "releaseDate": "2024-01-31",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 4080 SUPER",
+        "gpu.architecture": "Ada Lovelace",
+        "gpu.vram_gb": 16,
+        "gpu.vram_type": "GDDR6X",
+        "gpu.memory_bus_bits": 256,
+        "gpu.shader_units": 10240,
+        "gpu.boost_clock_mhz": 2550,
+        "gpu.board_power_w": 320,
+        "gpu.recommended_psu_w": 750,
+        "gpu.length_mm": 304,
+        "gpu.height_mm": 137,
+        "gpu.slot_width": 3,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 0,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 1,
+        "gpu.power_adapter_included": true,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "1.4a", "count": 3 },
+          { "type": "HDMI", "version": "2.1", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 999, "currency": "USD", "date": "2024-01-31" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 4070 SUPER Founders Edition",
+      "productLine": "GeForce RTX 40",
+      "generation": "Ada Lovelace",
+      "releaseDate": "2024-01-17",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 4070 SUPER",
+        "gpu.architecture": "Ada Lovelace",
+        "gpu.vram_gb": 12,
+        "gpu.vram_type": "GDDR6X",
+        "gpu.memory_bus_bits": 192,
+        "gpu.shader_units": 7168,
+        "gpu.boost_clock_mhz": 2475,
+        "gpu.board_power_w": 220,
+        "gpu.recommended_psu_w": 650,
+        "gpu.length_mm": 244,
+        "gpu.height_mm": 112,
+        "gpu.slot_width": 2,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 0,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 1,
+        "gpu.power_adapter_included": true,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "1.4a", "count": 3 },
+          { "type": "HDMI", "version": "2.1", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 599, "currency": "USD", "date": "2024-01-17" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "nvidia",
+      "name": "GeForce RTX 4060 Ti 8GB Founders Edition",
+      "productLine": "GeForce RTX 40",
+      "generation": "Ada Lovelace",
+      "releaseDate": "2023-05-24",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 4060 Ti",
+        "gpu.architecture": "Ada Lovelace",
+        "gpu.vram_gb": 8,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 128,
+        "gpu.shader_units": 4352,
+        "gpu.boost_clock_mhz": 2535,
+        "gpu.board_power_w": 160,
+        "gpu.recommended_psu_w": 550,
+        "gpu.length_mm": 244,
+        "gpu.slot_width": 2,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 8
+      },
+      "msrp": { "amount": 399, "currency": "USD", "date": "2023-05-24" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "amd",
+      "name": "Radeon RX 7900 XTX (reference)",
+      "productLine": "Radeon RX 7000",
+      "generation": "RDNA 3",
+      "releaseDate": "2022-12-13",
+      "specs": {
+        "gpu.chip_vendor": "AMD",
+        "gpu.chip": "Radeon RX 7900 XTX",
+        "gpu.architecture": "RDNA 3",
+        "gpu.vram_gb": 24,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 384,
+        "gpu.shader_units": 6144,
+        "gpu.boost_clock_mhz": 2500,
+        "gpu.board_power_w": 355,
+        "gpu.recommended_psu_w": 800,
+        "gpu.length_mm": 287,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 2,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 0,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "2.1", "count": 2 },
+          { "type": "HDMI", "version": "2.1", "count": 1 },
+          { "type": "USB-C", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 999, "currency": "USD", "date": "2022-12-13" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "amd",
+      "name": "Radeon RX 7900 XT (reference)",
+      "productLine": "Radeon RX 7000",
+      "generation": "RDNA 3",
+      "releaseDate": "2022-12-13",
+      "specs": {
+        "gpu.chip_vendor": "AMD",
+        "gpu.chip": "Radeon RX 7900 XT",
+        "gpu.architecture": "RDNA 3",
+        "gpu.vram_gb": 20,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 320,
+        "gpu.shader_units": 5376,
+        "gpu.boost_clock_mhz": 2400,
+        "gpu.board_power_w": 315,
+        "gpu.recommended_psu_w": 750,
+        "gpu.length_mm": 276,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 2,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 0,
+        "gpu.outputs": [
+          { "type": "DisplayPort", "version": "2.1", "count": 2 },
+          { "type": "HDMI", "version": "2.1", "count": 1 },
+          { "type": "USB-C", "count": 1 }
+        ]
+      },
+      "msrp": { "amount": 899, "currency": "USD", "date": "2022-12-13" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "amd",
+      "name": "Radeon RX 7600 (reference)",
+      "productLine": "Radeon RX 7000",
+      "generation": "RDNA 3",
+      "releaseDate": "2023-05-25",
+      "specs": {
+        "gpu.chip_vendor": "AMD",
+        "gpu.chip": "Radeon RX 7600",
+        "gpu.architecture": "RDNA 3",
+        "gpu.vram_gb": 8,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 128,
+        "gpu.shader_units": 2048,
+        "gpu.boost_clock_mhz": 2655,
+        "gpu.board_power_w": 165,
+        "gpu.recommended_psu_w": 550,
+        "gpu.length_mm": 204,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 8,
+        "gpu.pcie_8pin_count": 1,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 0
+      },
+      "msrp": { "amount": 269, "currency": "USD", "date": "2023-05-25" }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "intel",
+      "name": "Arc A770 Limited Edition 16GB",
+      "productLine": "Arc A-Series",
+      "generation": "Alchemist",
+      "releaseDate": "2022-10-12",
+      "specs": {
+        "gpu.chip_vendor": "Intel",
+        "gpu.chip": "Arc A770",
+        "gpu.architecture": "Xe-HPG (Alchemist)",
+        "gpu.vram_gb": 16,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 256,
+        "gpu.board_power_w": 225,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.pcie_8pin_count": 1,
+        "gpu.pcie_6pin_count": 1,
+        "gpu.12v_2x6_count": 0
+      },
+      "msrp": { "amount": 349, "currency": "USD", "date": "2022-10-12" }
+    }
+  ]
+}
