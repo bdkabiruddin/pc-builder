@@ -53,6 +53,11 @@ export interface AttributeInput<S extends z.ZodType = z.ZodType> {
    */
   readonly critical: boolean;
   readonly description?: string;
+  /**
+   * Which direction is objectively better when comparing products (e.g. more cache, lower CAS
+   * latency). Omitted when "better" depends on the use case (power draw, size, clocks vs. cores).
+   */
+  readonly better?: "higher" | "lower";
 }
 
 export interface AttributeDefinition<S extends z.ZodType = z.ZodType> extends AttributeInput<S> {

@@ -1,11 +1,11 @@
-import { CASE_MOUNT_POSITIONS } from "../../hardware/values";
+import { CASE_MOUNT_POSITIONS, mountEquivalents } from "../../hardware/values";
 import { REFERENCES } from "../references";
 import { componentRef, defineRule } from "../rule";
 import type { Finding } from "../types";
 
 export const coolerSocketRule = defineRule({
   id: "cooler.socket",
-  version: 1,
+  version: 2,
   group: "cooling",
   title: "Cooler supports the CPU socket",
   description: "The cooler must ship with (or offer) a mounting kit for the CPU socket.",
@@ -25,6 +25,19 @@ export const coolerSocketRule = defineRule({
         status: "compatible",
         title: `Cooler supports ${result.values.socket}`,
         explanation: `${cooler.product.name} lists ${result.values.socket} among its supported sockets.`,
+        affected,
+        evidence: result.evidence,
+      });
+    }
+    const equivalent = mountEquivalents(result.values.socket).find((socket) =>
+      result.values.sockets.includes(socket),
+    );
+    if (equivalent) {
+      return ctx.outcome({
+        status: "attention",
+        title: `${result.values.socket} not listed; ${equivalent} mounting is`,
+        explanation: `${cooler.product.name} lists ${result.values.sockets.join(", ")}. ${result.values.socket} uses the same cooler mounting as ${equivalent} according to the platform vendor, so the cooler most likely fits, but its manufacturer's socket list in our data does not include ${result.values.socket}.`,
+        resolution: `Confirm ${result.values.socket} support on the cooler manufacturer's compatibility page; some coolers need an updated mounting kit.`,
         affected,
         evidence: result.evidence,
       });

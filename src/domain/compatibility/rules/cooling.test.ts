@@ -17,6 +17,17 @@ describe("cooler.socket", () => {
       "compatible",
     );
   });
+  it("flags a socket that shares mounting with a listed socket instead of rejecting it", () => {
+    const finding = onlyFinding(
+      build(
+        reference.cooler({ "cooler.sockets": ["AM4", "LGA1700"] }),
+        reference.cpu({ "cpu.socket": "LGA1851" }),
+      ),
+      "cooler.socket",
+    );
+    expect(finding.status).toBe("attention");
+    expect(finding.title).toContain("LGA1700");
+  });
   it("rejects unlisted sockets", () => {
     expect(
       statusOf(

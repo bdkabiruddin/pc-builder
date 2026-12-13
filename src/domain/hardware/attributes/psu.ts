@@ -24,26 +24,27 @@ export const PSU_ATTRIBUTES = defineAttributes("psu", "psu", {
   eps_8pin_count: {
     label: "EPS 8-pin (4+4) CPU connectors",
     schema: NonNegativeInt,
-    filter: "none",
+    filter: "enum",
     critical: true,
   },
   pcie_8pin_count: {
     label: "PCIe 8-pin (6+2) connectors",
     schema: NonNegativeInt,
-    filter: "none",
+    filter: "enum",
     critical: true,
   },
   "12v_2x6_count": {
     label: "12V-2x6 / 12VHPWR connectors",
     schema: NonNegativeInt,
-    filter: "none",
+    filter: "enum",
     critical: true,
   },
   sata_count: {
     label: "SATA power connectors",
     schema: NonNegativeInt,
-    filter: "none",
+    filter: "range",
     critical: true,
+    better: "higher",
   },
   molex_count: {
     label: "Molex connectors",
@@ -55,7 +56,7 @@ export const PSU_ATTRIBUTES = defineAttributes("psu", "psu", {
     label: "Fan size",
     schema: PositiveInt,
     unit: "mm",
-    filter: "none",
+    filter: "enum",
     critical: false,
   },
   warranty_years: {
@@ -64,6 +65,7 @@ export const PSU_ATTRIBUTES = defineAttributes("psu", "psu", {
     unit: "years",
     filter: "enum",
     critical: false,
+    better: "higher",
   },
   protections: {
     label: "Protections",

@@ -29,7 +29,7 @@ export const OS_ATTRIBUTES = defineAttributes("os", "os", {
   requires_tpm2: {
     label: "Requires TPM 2.0",
     schema: z.boolean(),
-    filter: "none",
+    filter: "boolean",
     critical: false,
   },
   license: { label: "License", schema: ShortText, filter: "enum", critical: false },
@@ -63,6 +63,7 @@ export const MONITOR_ATTRIBUTES = defineAttributes("monitor", "monitor", {
     unit: "Hz",
     filter: "range",
     critical: false,
+    better: "higher",
   },
   panel_type: { label: "Panel", schema: PanelType, filter: "enum", critical: false },
   inputs: { label: "Inputs", schema: z.array(DisplayPort).min(1), filter: "none", critical: true },
@@ -88,7 +89,14 @@ export const MOUSE_ATTRIBUTES = defineAttributes("mouse", "mouse", {
     filter: "enum",
     critical: false,
   },
-  max_dpi: { label: "Max DPI", schema: PositiveInt, unit: "DPI", filter: "range", critical: false },
+  max_dpi: {
+    label: "Max DPI",
+    schema: PositiveInt,
+    unit: "DPI",
+    filter: "range",
+    critical: false,
+    better: "higher",
+  },
   weight_g: {
     label: "Weight",
     schema: PositiveNumber,

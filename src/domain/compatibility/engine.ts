@@ -19,7 +19,7 @@ import {
  * Engine version. Bump the minor version when rules are added or changed, the major version when
  * the report contract changes. Stored with every persisted evaluation.
  */
-export const ENGINE_VERSION = "1.0.0";
+export const ENGINE_VERSION = "1.1.0";
 
 export interface EvaluateOptions {
   readonly rules?: readonly CompatibilityRule[];

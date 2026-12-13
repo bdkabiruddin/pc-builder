@@ -37,10 +37,10 @@ export const COOLER_ATTRIBUTES = defineAttributes("cooler", "cpu_cooler", {
     label: "Radiator thickness",
     schema: Millimetres,
     unit: "mm",
-    filter: "none",
+    filter: "range",
     critical: false,
   },
-  fan_count: { label: "Fans included", schema: NonNegativeInt, filter: "none", critical: true },
+  fan_count: { label: "Fans included", schema: NonNegativeInt, filter: "enum", critical: true },
   fan_size_mm: {
     label: "Fan size",
     schema: PositiveInt,
@@ -52,8 +52,9 @@ export const COOLER_ATTRIBUTES = defineAttributes("cooler", "cpu_cooler", {
     label: "RAM clearance",
     schema: Millimetres,
     unit: "mm",
-    filter: "none",
+    filter: "range",
     critical: false,
+    better: "higher",
     description: "Maximum memory module height that fits under the cooler's heatsink/fan overhang.",
   },
   rated_tdp_w: {
@@ -62,6 +63,7 @@ export const COOLER_ATTRIBUTES = defineAttributes("cooler", "cpu_cooler", {
     unit: "W",
     filter: "range",
     critical: false,
+    better: "higher",
     description: "Manufacturer's claimed cooling capacity. Not standardized across vendors.",
   },
   noise_max_dba: {
@@ -70,6 +72,7 @@ export const COOLER_ATTRIBUTES = defineAttributes("cooler", "cpu_cooler", {
     unit: "dB(A)",
     filter: "range",
     critical: false,
+    better: "lower",
   },
   rgb: { label: "Lighting", schema: ShortText, filter: "enum", critical: false },
 });
@@ -95,6 +98,7 @@ export const FAN_ATTRIBUTES = defineAttributes("fan", "case_fan", {
     unit: "CFM",
     filter: "range",
     critical: false,
+    better: "higher",
   },
   noise_max_dba: {
     label: "Max noise",
@@ -102,12 +106,13 @@ export const FAN_ATTRIBUTES = defineAttributes("fan", "case_fan", {
     unit: "dB(A)",
     filter: "range",
     critical: false,
+    better: "lower",
   },
   max_rpm: {
     label: "Max speed",
     schema: PositiveInt,
     unit: "RPM",
-    filter: "none",
+    filter: "range",
     critical: false,
   },
   rgb: { label: "Lighting", schema: ShortText, filter: "enum", critical: false },

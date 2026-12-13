@@ -111,6 +111,25 @@ export const RADIATOR_SIZES = [120, 140, 240, 280, 360, 420, 480] as const;
 export const RadiatorSize = z.literal(RADIATOR_SIZES);
 export type RadiatorSize = (typeof RADIATOR_SIZES)[number];
 
+/**
+ * Sockets that share cooler mounting hardware, according to the platform vendors themselves:
+ * AMD kept AM4 cooler mounting on AM5; Intel kept the LGA1700 mounting on LGA1851; LGA1151 and
+ * LGA1200 share the 75 mm hole pattern. Used to soften (never to hide) a socket mismatch when a
+ * cooler's published socket list has not caught up with a newer socket.
+ */
+export const COOLER_MOUNT_FAMILIES: readonly (readonly Socket[])[] = [
+  ["AM4", "AM5"],
+  ["LGA1700", "LGA1851"],
+  ["LGA1151", "LGA1200"],
+];
+
+export function mountEquivalents(socket: Socket): readonly Socket[] {
+  return (
+    COOLER_MOUNT_FAMILIES.find((family) => family.includes(socket))?.filter((s) => s !== socket) ??
+    []
+  );
+}
+
 export const CASE_MOUNT_POSITIONS = ["front", "top", "rear", "side", "bottom"] as const;
 export type CaseMountPosition = (typeof CASE_MOUNT_POSITIONS)[number];
 
