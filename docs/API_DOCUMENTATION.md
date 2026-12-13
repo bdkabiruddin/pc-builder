@@ -43,20 +43,20 @@ Manufacturers with product counts, optionally limited to a category.
 
 ## `GET /api/v1/products`
 
-| Query              | Type                                                                                                    | Default            |
-| ------------------ | ------------------------------------------------------------------------------------------------------- | ------------------ |
-| `category`         | category code (`cpu`, `gpu`, …). Required for specification filters and facets.                         | all                |
-| `q`                | text, ≤ 120 chars (prefix full-text search; letter/digit fragments such as `x3d` or `14600` also match) | –                  |
-| `manufacturer`     | manufacturer slug                                                                                       | –                  |
-| `quality`          | `any`, `complete` (every applicable critical spec known), `verified` (complete and all verified)        | `any`              |
-| `sort`             | `relevance`, `name`, `newest`, `completeness`, or a spec sort `<facetId>.asc` / `<facetId>.desc`        | `relevance`        |
-| `f.<facetId>`      | value filter (repeat for several values = OR); `true`/`false` for yes/no facets                         | –                  |
-| `f.<facetId>.min`  | inclusive lower bound for range facets                                                                  | –                  |
-| `f.<facetId>.max`  | inclusive upper bound for range facets                                                                  | –                  |
-| `facets`           | `1` to include facet counts (with `category`)                                                           | `0`                |
-| `page`, `pageSize` | 1–1000, 1–100                                                                                           | 1, 24              |
-| `currency`         | `USD`, `BDT`, `EUR`, `GBP`, `INR`                                                                       | `DEFAULT_CURRENCY` |
-| `region`           | ISO region, e.g. `BD`                                                                                   | `DEFAULT_REGION`   |
+| Query              | Type                                                                                                    | Default                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `category`         | category code (`cpu`, `gpu`, …). Required for specification filters and facets.                         | all                                            |
+| `q`                | text, ≤ 120 chars (prefix full-text search; letter/digit fragments such as `x3d` or `14600` also match) | –                                              |
+| `manufacturer`     | manufacturer slug                                                                                       | –                                              |
+| `quality`          | `any`, `complete` (every applicable critical spec known), `verified` (complete and all verified)        | `any`                                          |
+| `sort`             | `relevance`, `name`, `newest`, `completeness`, or a spec sort `<facetId>.asc` / `<facetId>.desc`        | `relevance`                                    |
+| `f.<facetId>`      | value filter (repeat for several values = OR); `true`/`false` for yes/no facets                         | –                                              |
+| `f.<facetId>.min`  | inclusive lower bound for range facets                                                                  | –                                              |
+| `f.<facetId>.max`  | inclusive upper bound for range facets                                                                  | –                                              |
+| `facets`           | `1` to include facet counts (with `category`)                                                           | `0`                                            |
+| `page`, `pageSize` | 1–1000, 1–100                                                                                           | 1, 24                                          |
+| `currency`         | `USD`, `BDT`, `EUR`, `GBP`, `INR`                                                                       | the region's currency, else `DEFAULT_CURRENCY` |
+| `region`           | a supported country: `BD`, `US`, `IN`, `GB`, `DE` (others → 422)                                        | `DEFAULT_REGION`                               |
 
 Facet ids are attribute keys (`gpu.length_mm`, `cooler.sockets`, …) plus derived counts
 (`motherboard.m2_slot_count`, `motherboard.x16_slot_count`, `gpu.output_count`). The list per
@@ -75,6 +75,8 @@ has `options` (value, label, count, selected) or a `range` (min/max of known val
 `RATE_LIMIT_SEARCH_PER_MINUTE`.
 
 ## `GET /api/v1/compare?p=<slug>&p=<slug>`
+
+Optional `region` and `currency` as for `/api/v1/products`.
 
 Side-by-side comparison of 2–4 products from **one** category. Response: `{ products:
 ProductListItem[], comparison: { category, rows[], differingRows } }`. Each row has `key`, `label`,
@@ -99,9 +101,13 @@ by the compatibility engine.
   "onlyCompatible": true,
   "page": 1,
   "pageSize": 20,
-  "currency": "USD"
+  "currency": "USD",
+  "region": "US"
 }
 ```
+
+`region` (a supported country) selects whose shop prices are shown. Without `currency`, that
+country's currency is used.
 
 For single-item slots (CPU, motherboard, case, …) a candidate replaces the current part. Each item
 carries `compatibility: { status, reason, issues }`. The status is the worst _interaction_ finding
@@ -133,7 +139,8 @@ Evaluates a draft build. It is stateless and stores nothing.
 ```
 
 Validation: at most 64 items; quantity 1–16 and within the category's slot rules; no duplicate
-products; each product must exist, be published, and belong to the stated category.
+products; each product must exist, be published, and belong to the stated category. `region` must
+be a supported country; without `currency`, that country's currency is used.
 
 Response (`DraftEvaluation`):
 
@@ -170,6 +177,22 @@ for the latest revision, or revision `n`. Unknown slugs or revisions → 404.
 Header `x-edit-token: <editToken>`, same body as POST. Saves a new revision and returns
 `{ slug, revision }`. A missing or wrong token → 403. More than 200 revisions → 409 (save as new).
 
+## Countries and shops
+
+The web pages take the visitor's country from the `pcb_region` cookie (set by the header
+selector). The API never reads it: pass `region` explicitly (D-020).
+
+### `GET /api/v1/regions`
+
+`{ default: "BD", items: [{ code, name, currency }] }`: the countries users can choose.
+
+### `GET /api/v1/retailers?region=BD`
+
+Shops, distributors and marketplaces in one country (default `DEFAULT_REGION`), alphabetically:
+`{ region, items: [{ slug, name, region, kind, websiteUrl, description, locations, sourceUrl,
+verifiedOn, pricedProducts }] }`. `verifiedOn` is the date the shop was confirmed (`null` when not
+yet checked). `pricedProducts` counts products with a recorded price from that shop.
+
 ## Versioning policy
 
 - Additive changes (new fields, new rule ids) happen within `v1`.
@@ -178,5 +201,5 @@ Header `x-edit-token: <editToken>`, same body as POST. Saves a new revision and 
 
 ## Planned endpoints
 
-Authentication (`/api/auth/*`, Better Auth), saved builds (`/api/v1/builds` CRUD, revisions,
-duplication), admin catalog and rule settings, price providers. See the roadmap.
+Admin catalog, shop and price entry, rule settings, and price feeds. See the roadmap. There is no
+authentication API: the product has no user accounts (D-018).

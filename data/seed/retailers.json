@@ -1,0 +1,388 @@
+{
+  "retailers": [
+    {
+      "slug": "star-tech",
+      "name": "Star Tech",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.startech.com.bd",
+      "description": "Large computer and gadget chain with a dedicated PC components section and online PC builder.",
+      "locations": "Outlets in several cities; head office in Dhaka",
+      "sourceUrl": "https://www.startech.com.bd/component",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "ryans-computers",
+      "name": "Ryans Computers",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.ryans.com",
+      "description": "Nationwide computer store chain with an online shop.",
+      "locations": "Branches across Bangladesh (Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, Mymensingh)",
+      "sourceUrl": "https://www.ryans.com/page/about-us",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "techland-bd",
+      "name": "TechLand BD",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.techlandbd.com",
+      "description": "PC components retailer with a large online component catalog.",
+      "locations": "Dhaka (New Elephant Road)",
+      "sourceUrl": "https://www.techlandbd.com/pc-components",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "skyland-computer-bd",
+      "name": "Skyland Computer BD",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.skyland.com.bd",
+      "description": "Laptops, custom desktops and PC components.",
+      "locations": "Dhaka (Multiplan Center, New Elephant Road)",
+      "sourceUrl": "https://www.skyland.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "pc-house-bd",
+      "name": "PC House BD",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.pchouse.com.bd",
+      "description": "Computer retailer for desktops, laptops, components and accessories.",
+      "locations": "Dhaka",
+      "sourceUrl": "https://www.pchouse.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "dolphin-computers",
+      "name": "Dolphin Computers",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.dolphin.com.bd",
+      "description": "Desktop PC and gaming components retailer with an online PC builder.",
+      "locations": "Outlets in Bangladesh",
+      "sourceUrl": "https://www.dolphin.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "potaka-it",
+      "name": "Potaka IT",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://potakait.com",
+      "description": "Laptops, desktop PCs, gaming systems and components.",
+      "locations": "Dhaka (head office), Chattogram (showroom)",
+      "sourceUrl": "https://potakait.com/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "binary-logic",
+      "name": "Binary Logic",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.binarylogic.com.bd",
+      "description": "Desktop, workstation and server builds; PC components.",
+      "locations": "Dhaka",
+      "sourceUrl": "https://www.binarylogic.com.bd/pc-components",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "ultra-technology",
+      "name": "Ultra Technology",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.ultratech.com.bd",
+      "description": "Custom PC builder and components shop.",
+      "locations": "Dhaka (Multiplan Center)",
+      "sourceUrl": "https://www.ultratech.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "pc-palace-bd",
+      "name": "PC Palace BD",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://pcpalacebd.com",
+      "description": "PC components, graphics cards, exchange and pre-owned parts.",
+      "locations": "Dhaka (Mirpur)",
+      "sourceUrl": "https://pcpalacebd.com/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "united-computer-palace",
+      "name": "United Computer Palace (UCP)",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://ucp.com.bd",
+      "description": "Processors, motherboards and storage retailer.",
+      "locations": "Dhaka (Multiplan Center)",
+      "sourceUrl": "https://ucp.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "system-palace",
+      "name": "System Palace",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://systempalace.com",
+      "description": "Laptops, desktops, graphics cards, memory, SSDs and motherboards; custom PC builds.",
+      "locations": "Dhaka (New Elephant Road, BCS Computer City)",
+      "sourceUrl": "https://systempalace.com/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "pc-express",
+      "name": "PC Express",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://pcexpress.com.bd",
+      "description": "Peripherals and PC components.",
+      "locations": "Dhaka",
+      "sourceUrl": "https://pcexpress.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "nexus-computer",
+      "name": "Nexus",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.nexus.com.bd",
+      "description": "Clone and brand PCs and components.",
+      "locations": "Dhaka (BCS Computer City)",
+      "sourceUrl": "https://www.nexus.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "samanta-computer",
+      "name": "Samanta Computer",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.samantacomputer.com",
+      "description": "PCs, mini PCs, laptops and computer parts.",
+      "locations": "Dhaka (BCS Computer City, Multiplan Center)",
+      "sourceUrl": "https://www.samantacomputer.com/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "computer-mania-bd",
+      "name": "Computer Mania BD",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": null,
+      "description": "Mainly laptops and accessories; also PC components. Website not confirmed by us.",
+      "locations": "Dhaka (Panthapath)",
+      "sourceUrl": "https://www.findglocal.com/BD/Dhaka/650858398324687/Computer-Mania-BD",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "it-palace",
+      "name": "IT Palace",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://itpalace.com.bd",
+      "description": "Computer retail store for desktop components.",
+      "locations": "Cumilla",
+      "sourceUrl": "https://itpalace.com.bd/desktop-component",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "ucc-bd",
+      "name": "UCC",
+      "region": "BD",
+      "kind": "distributor",
+      "websiteUrl": "https://www.ucc.com.bd",
+      "description": "Authorized distributor (e.g. Acer, MSI, Sapphire, Transcend, Thermaltake) with an online component catalog.",
+      "locations": "Dhaka",
+      "sourceUrl": "https://www.ucc.com.bd/computer-components",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "global-brand",
+      "name": "Global Brand PLC",
+      "region": "BD",
+      "kind": "distributor",
+      "websiteUrl": "https://www.globalbrand.com.bd",
+      "description": "IT distributor (e.g. ASUS, Lenovo, LG).",
+      "locations": "Dhaka",
+      "sourceUrl": "https://www.globalbrand.com.bd/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "smart-technologies-bd",
+      "name": "Smart Technologies (BD) Ltd.",
+      "region": "BD",
+      "kind": "distributor",
+      "websiteUrl": "https://smartbd.com",
+      "description": "ICT distributor for many IT brands.",
+      "locations": "Dhaka (Taltola)",
+      "sourceUrl": "https://smartbd.com/smleading-ict-distribution-company/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "daraz-bd",
+      "name": "Daraz Bangladesh",
+      "region": "BD",
+      "kind": "marketplace",
+      "websiteUrl": "https://www.daraz.com.bd",
+      "description": "Online marketplace; several computer shops (e.g. Ryans) sell through it.",
+      "locations": "Online",
+      "sourceUrl": "https://www.daraz.com.bd/shop/ryansgo/",
+      "verifiedOn": "2026-12-13"
+    },
+    {
+      "slug": "newegg",
+      "name": "Newegg",
+      "region": "US",
+      "kind": "retailer",
+      "websiteUrl": "https://www.newegg.com",
+      "description": "Online PC components retailer.",
+      "locations": "Online"
+    },
+    {
+      "slug": "micro-center",
+      "name": "Micro Center",
+      "region": "US",
+      "kind": "retailer",
+      "websiteUrl": "https://www.microcenter.com",
+      "description": "Computer store chain with PC components.",
+      "locations": "Stores in several US states"
+    },
+    {
+      "slug": "bh-photo",
+      "name": "B&H Photo Video",
+      "region": "US",
+      "kind": "retailer",
+      "websiteUrl": "https://www.bhphotovideo.com",
+      "description": "Electronics retailer including PC components.",
+      "locations": "New York; online"
+    },
+    {
+      "slug": "best-buy",
+      "name": "Best Buy",
+      "region": "US",
+      "kind": "retailer",
+      "websiteUrl": "https://www.bestbuy.com",
+      "description": "Consumer electronics chain.",
+      "locations": "Nationwide"
+    },
+    {
+      "slug": "amazon-us",
+      "name": "Amazon.com",
+      "region": "US",
+      "kind": "marketplace",
+      "websiteUrl": "https://www.amazon.com",
+      "description": "Online marketplace.",
+      "locations": "Online"
+    },
+    {
+      "slug": "md-computers",
+      "name": "MD Computers",
+      "region": "IN",
+      "kind": "retailer",
+      "websiteUrl": "https://mdcomputers.in",
+      "description": "PC components retailer.",
+      "locations": "Kolkata; online"
+    },
+    {
+      "slug": "primeabgb",
+      "name": "PrimeABGB",
+      "region": "IN",
+      "kind": "retailer",
+      "websiteUrl": "https://www.primeabgb.com",
+      "description": "PC components retailer.",
+      "locations": "Mumbai; online"
+    },
+    {
+      "slug": "vedant-computers",
+      "name": "Vedant Computers",
+      "region": "IN",
+      "kind": "retailer",
+      "websiteUrl": "https://www.vedantcomputers.com",
+      "description": "PC components retailer.",
+      "locations": "Mumbai; online"
+    },
+    {
+      "slug": "amazon-in",
+      "name": "Amazon.in",
+      "region": "IN",
+      "kind": "marketplace",
+      "websiteUrl": "https://www.amazon.in",
+      "description": "Online marketplace.",
+      "locations": "Online"
+    },
+    {
+      "slug": "scan-computers",
+      "name": "Scan Computers",
+      "region": "GB",
+      "kind": "retailer",
+      "websiteUrl": "https://www.scan.co.uk",
+      "description": "PC components retailer.",
+      "locations": "Bolton; online"
+    },
+    {
+      "slug": "overclockers-uk",
+      "name": "Overclockers UK",
+      "region": "GB",
+      "kind": "retailer",
+      "websiteUrl": "https://www.overclockers.co.uk",
+      "description": "PC components retailer.",
+      "locations": "Online"
+    },
+    {
+      "slug": "ccl-computers",
+      "name": "CCL Computers",
+      "region": "GB",
+      "kind": "retailer",
+      "websiteUrl": "https://www.cclonline.com",
+      "description": "PC components retailer.",
+      "locations": "Bradford; online"
+    },
+    {
+      "slug": "amazon-uk",
+      "name": "Amazon.co.uk",
+      "region": "GB",
+      "kind": "marketplace",
+      "websiteUrl": "https://www.amazon.co.uk",
+      "description": "Online marketplace.",
+      "locations": "Online"
+    },
+    {
+      "slug": "mindfactory",
+      "name": "Mindfactory",
+      "region": "DE",
+      "kind": "retailer",
+      "websiteUrl": "https://www.mindfactory.de",
+      "description": "PC components retailer.",
+      "locations": "Online"
+    },
+    {
+      "slug": "alternate-de",
+      "name": "Alternate",
+      "region": "DE",
+      "kind": "retailer",
+      "websiteUrl": "https://www.alternate.de",
+      "description": "Computer and electronics retailer.",
+      "locations": "Linden; online"
+    },
+    {
+      "slug": "caseking",
+      "name": "Caseking",
+      "region": "DE",
+      "kind": "retailer",
+      "websiteUrl": "https://www.caseking.de",
+      "description": "PC components and gaming hardware retailer.",
+      "locations": "Berlin; online"
+    },
+    {
+      "slug": "amazon-de",
+      "name": "Amazon.de",
+      "region": "DE",
+      "kind": "marketplace",
+      "websiteUrl": "https://www.amazon.de",
+      "description": "Online marketplace.",
+      "locations": "Online"
+    }
+  ]
+}

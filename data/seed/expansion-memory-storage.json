@@ -1,16 +1,40 @@
 {
   "manufacturers": [
-    { "slug": "corsair", "name": "Corsair", "websiteUrl": "https://www.corsair.com" },
-    { "slug": "g-skill", "name": "G.Skill", "websiteUrl": "https://www.gskill.com" },
-    { "slug": "kingston", "name": "Kingston", "websiteUrl": "https://www.kingston.com" },
-    { "slug": "crucial", "name": "Crucial", "websiteUrl": "https://www.crucial.com" },
-    { "slug": "samsung", "name": "Samsung", "websiteUrl": "https://semiconductor.samsung.com" },
+    {
+      "slug": "corsair",
+      "name": "Corsair",
+      "websiteUrl": "https://www.corsair.com"
+    },
+    {
+      "slug": "g-skill",
+      "name": "G.Skill",
+      "websiteUrl": "https://www.gskill.com"
+    },
+    {
+      "slug": "kingston",
+      "name": "Kingston",
+      "websiteUrl": "https://www.kingston.com"
+    },
+    {
+      "slug": "crucial",
+      "name": "Crucial",
+      "websiteUrl": "https://www.crucial.com"
+    },
+    {
+      "slug": "samsung",
+      "name": "Samsung",
+      "websiteUrl": "https://semiconductor.samsung.com"
+    },
     {
       "slug": "western-digital",
       "name": "Western Digital",
       "websiteUrl": "https://www.westerndigital.com"
     },
-    { "slug": "seagate", "name": "Seagate", "websiteUrl": "https://www.seagate.com" }
+    {
+      "slug": "seagate",
+      "name": "Seagate",
+      "websiteUrl": "https://www.seagate.com"
+    }
   ],
   "products": [
     {
@@ -138,7 +162,7 @@
     {
       "category": "memory",
       "manufacturer": "crucial",
-      "name": "DDR5-5600 32GB (2x16GB) CL46",
+      "name": "32GB Kit (2x16GB) DDR5-5600 UDIMM",
       "modelNumber": "CT2K16G56C46U5",
       "productLine": "Crucial DDR5",
       "specs": {
@@ -153,12 +177,13 @@
         "memory.registered": false,
         "memory.profile": "none",
         "memory.rgb": false
-      }
+      },
+      "formerNames": ["DDR5-5600 32GB (2x16GB) CL46"]
     },
     {
       "category": "memory",
       "manufacturer": "crucial",
-      "name": "DDR5-4800 16GB (2x8GB) CL40",
+      "name": "16GB Kit (2x8GB) DDR5-4800 UDIMM",
       "modelNumber": "CT2K8G48C40U5",
       "productLine": "Crucial DDR5",
       "specs": {
@@ -173,7 +198,8 @@
         "memory.registered": false,
         "memory.profile": "none",
         "memory.rgb": false
-      }
+      },
+      "formerNames": ["DDR5-4800 16GB (2x8GB) CL40"]
     },
     {
       "category": "memory",
@@ -240,7 +266,7 @@
     {
       "category": "memory",
       "manufacturer": "crucial",
-      "name": "DDR4-3200 16GB (2x8GB) CL22",
+      "name": "16GB Kit (2x8GB) DDR4-3200 UDIMM",
       "modelNumber": "CT2K8G4DFRA32A",
       "productLine": "Crucial DDR4",
       "specs": {
@@ -255,9 +281,9 @@
         "memory.registered": false,
         "memory.profile": "none",
         "memory.rgb": false
-      }
+      },
+      "formerNames": ["DDR4-3200 16GB (2x8GB) CL22"]
     },
-
     {
       "category": "storage",
       "manufacturer": "samsung",

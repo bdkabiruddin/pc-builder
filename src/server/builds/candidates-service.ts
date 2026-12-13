@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { REGION_CODES, regionByCode } from "@/domain/pricing/regions";
 import { type BuildComponent, BuildItemsInput } from "@/domain/build/build";
 import { evaluateCompatibility } from "@/domain/compatibility/engine";
 import { statusForItem } from "@/domain/compatibility/item-status";
@@ -47,10 +48,8 @@ export const CandidatesRequest = z.object({
   page: z.int().min(1).max(1000).default(1),
   pageSize: z.int().min(1).max(60).default(20),
   currency: CurrencyCodeSchema.optional(),
-  region: z
-    .string()
-    .regex(/^[A-Z]{2}$/)
-    .optional(),
+  /** Country whose shop prices are used; its currency is the default currency. */
+  region: z.enum(REGION_CODES).optional(),
 });
 export type CandidatesRequest = z.input<typeof CandidatesRequest>;
 
@@ -137,7 +136,10 @@ export async function listCandidates(
     db,
     pageEntries.map((entry) => entry.id),
   );
-  const currency = request.currency ?? defaults.currency;
+  const currency =
+    request.currency ??
+    (request.region ? regionByCode(request.region)?.currency : undefined) ??
+    defaults.currency;
   const priced = await withPrices(db, summaries, {
     currency,
     region: request.region ?? defaults.region,

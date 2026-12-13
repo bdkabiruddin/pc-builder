@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { CATEGORIES, CATEGORY_CODES } from "@/domain/hardware/categories";
+import { validateProductName } from "@/domain/hardware/naming";
 import type { Executor } from "../db/client";
 import { manufacturers, products } from "../db/schema";
 import { ConflictError, NotFoundError, ValidationError, issuesFromZod } from "../errors/app-error";
@@ -27,6 +28,11 @@ export const ProductInput = z.object({
   category: z.enum(CATEGORY_CODES),
   manufacturerSlug: z.string().min(1),
   name: z.string().trim().min(2).max(200),
+  /**
+   * Earlier names of this product in our catalog (for corrections to the official name). The
+   * product keeps its id and URL slug; only the displayed name changes.
+   */
+  formerNames: z.array(z.string().trim().min(2).max(200)).max(10).default([]),
   modelNumber: z.string().trim().min(1).max(120).nullish(),
   productLine: z.string().trim().min(1).max(120).nullish(),
   generation: z.string().trim().min(1).max(120).nullish(),
@@ -124,6 +130,28 @@ export async function upsertProduct(
           )
           .limit(1)
       : await tx.select().from(products).where(eq(products.slug, slug)).limit(1);
+    if (existing.length === 0) {
+      for (const former of input.formerNames) {
+        const formerSlug = slugify(`${manufacturer.name} ${former}`);
+        const match = await tx
+          .select()
+          .from(products)
+          .where(eq(products.slug, formerSlug))
+          .limit(1);
+        if (match.length > 0) {
+          existing.push(...match);
+          break;
+        }
+      }
+    }
+
+    const nameIssues = validateProductName(input.name, manufacturer.name);
+    if (nameIssues.length > 0) {
+      throw new ValidationError(
+        `"${input.name}" is not an official product name`,
+        nameIssues.map((issue) => ({ path: "name", message: issue.message })),
+      );
+    }
 
     const values = {
       categoryCode: input.category,
@@ -154,24 +182,41 @@ export async function upsertProduct(
           `Product ${found.slug} already exists in category "${found.categoryCode}"`,
         );
       }
+      // A corrected (official) name also gets its canonical URL slug, so fresh and existing
+      // databases agree. Saved builds reference products by id and are unaffected.
+      let nextSlug = found.slug;
+      if (found.name !== input.name && found.slug !== slug) {
+        const [taken] = await tx
+          .select({ id: products.id })
+          .from(products)
+          .where(eq(products.slug, slug))
+          .limit(1);
+        if (!taken) nextSlug = slug;
+      }
       const changed = (Object.keys(values) as (keyof typeof values)[]).filter(
         (key) => found[key] !== values[key],
       );
       if (changed.length > 0) {
         await tx
           .update(products)
-          .set({ ...values, updatedAt: new Date() })
+          .set({ ...values, slug: nextSlug, updatedAt: new Date() })
           .where(eq(products.id, found.id));
         await writeAudit(tx, {
           actor,
           action: "product.update",
           entityType: "product",
           entityId: found.id,
-          before: Object.fromEntries(changed.map((key) => [key, found[key]])),
-          after: Object.fromEntries(changed.map((key) => [key, values[key]])),
+          before: {
+            ...Object.fromEntries(changed.map((key) => [key, found[key]])),
+            ...(nextSlug !== found.slug ? { slug: found.slug } : {}),
+          },
+          after: {
+            ...Object.fromEntries(changed.map((key) => [key, values[key]])),
+            ...(nextSlug !== found.slug ? { slug: nextSlug } : {}),
+          },
         });
       }
-      return { id: found.id, slug: found.slug, created: false, changed: changed.length > 0 };
+      return { id: found.id, slug: nextSlug, created: false, changed: changed.length > 0 };
     }
 
     const [slugTaken] = await tx

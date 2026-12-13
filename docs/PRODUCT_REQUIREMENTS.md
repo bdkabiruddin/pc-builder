@@ -102,9 +102,12 @@ The roadmap holds the authoritative status. This table is updated at each milest
 | Integer-money model, currencies, regions (BD/BDT first)            | P0       | ✅          |
 | Price kinds (live/feed/manual/msrp/estimated) and freshness labels | P0       | ✅          |
 | Price observation history (append-only)                            | P1       | ✅ (schema) |
-| Provider abstraction, manual entry, CSV feed provider              | P1       | ⬜          |
+| Visitor chooses a country; shops and currency follow it (D-020)    | P0       | ✅          |
+| Shop directory per country with confirmation source and date       | P1       | ✅ (21 BD)  |
+| Manual shop prices (import file), per-shop prices on product pages | P1       | ✅          |
+| Price entry screen, shop-provided feeds                            | P1       | ⬜          |
 | Exchange-rate conversion shown as estimate                         | P2       | ⬜          |
-| Price alerts, price-history charts, retailer comparison            | P2       | ⬜          |
+| Price alerts, price-history charts                                 | P2       | ⬜          |
 
 ### E. Intelligence
 

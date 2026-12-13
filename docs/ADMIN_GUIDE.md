@@ -18,6 +18,30 @@
 4. Re-running is safe: identical values are skipped, and changed values supersede the old ones
    (history is kept).
 
+### Product names
+
+Use the manufacturer's official name from its product page or box label, without the manufacturer,
+and put the box part number in `modelNumber` (D-019). Never copy a shop's listing title. The import
+rejects names with prices, currencies, shop phrases ("best price", "original", "warranty", "in
+BD"…), emoji, `|` or a repeated manufacturer. To fix a name, set the new `name` and add the old one
+to `formerNames`. The product keeps its id (saved builds are unaffected) and gets the new URL slug.
+
+### Add or update shops
+
+Shops live in `data/seed/retailers.json`, one country each (`region`: `BD`, `US`, `IN`, `GB`,
+`DE`). Record `kind` (`retailer`, `distributor`, `marketplace`), the website, locations, and for a
+shop you confirmed, `sourceUrl` (the page that confirms it) and `verifiedOn` (the date). Run
+`npm run db:seed`. Shops are matched by `slug`, so editing an entry updates it. To add a country,
+add it to `src/domain/pricing/regions.ts` (with its currency) and run the seed.
+
+### Record shop prices
+
+Never scrape shop websites. Open the shop's product page and add an entry to a `prices` array in an
+import file: product slug, shop slug, amount and currency as shown, `availability`, the page `url`
+and `observedAt` (the date you looked). Then run `npm run db:seed`. Prices are append-only history,
+and the newest per shop is shown. A price older than the freshness window is marked as possibly out
+of date. Feeds that a shop provides itself use `kind: "feed"`.
+
 ### Correct a wrong value
 
 Import the corrected value from a better source. The previous value becomes `superseded` and stays
@@ -56,5 +80,5 @@ and before/after data.
 | Conflict view (attributes with several non-rejected values)                                     | B-05    |
 | Rule settings UI with change history                                                            | B-06    |
 | CSV/JSON upload with dry-run diff and duplicate detection                                       | Phase 3 |
-| Retailers, price providers, manual price entry (BDT first)                                      | B-11    |
+| Shop and price entry screens, shop-provided price feeds (BDT first)                             | B-11    |
 | Users and roles, moderation queue, featured builds, analytics                                   | Phase 6 |

@@ -15,6 +15,6 @@ export async function importSeed(db: Database): Promise<void> {
       string,
       unknown
     >;
-    await importCatalog(db, { ...content, source }, "test:seed");
+    await importCatalog(db, { ...content, source: content.source ?? source }, "test:seed");
   }
 }

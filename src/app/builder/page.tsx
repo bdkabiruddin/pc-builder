@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BuilderWorkspace } from "@/components/builder/builder-workspace";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CurrencyCodeSchema } from "@/domain/pricing/money";
+import { isRegionCode, type RegionCode } from "@/domain/pricing/regions";
 
 export const metadata: Metadata = {
   title: "PC Builder",
@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 };
 
 // Read without the env() validator so this page can be prerendered at build time.
-const DEFAULT_CURRENCY = CurrencyCodeSchema.catch("BDT").parse(
-  process.env.DEFAULT_CURRENCY ?? "BDT",
-);
+const DEFAULT_REGION: RegionCode = isRegionCode(process.env.DEFAULT_REGION)
+  ? process.env.DEFAULT_REGION
+  : "BD";
 
 export default function BuilderPage() {
   return (
@@ -33,7 +33,7 @@ export default function BuilderPage() {
           </div>
         }
       >
-        <BuilderWorkspace defaultCurrency={DEFAULT_CURRENCY} />
+        <BuilderWorkspace defaultRegion={DEFAULT_REGION} />
       </Suspense>
     </div>
   );

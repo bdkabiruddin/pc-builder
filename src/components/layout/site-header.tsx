@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { isRegionCode, type RegionCode } from "@/domain/pricing/regions";
 import { ActiveNavLinks } from "./active-nav-links";
+import { CountrySelect } from "./country-select";
 import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -33,6 +35,11 @@ export function Logo() {
   );
 }
 
+// Read without the env() validator so the header stays part of the prerendered shell.
+const DEFAULT_REGION: RegionCode = isRegionCode(process.env.DEFAULT_REGION)
+  ? process.env.DEFAULT_REGION
+  : "BD";
+
 export function SiteHeader() {
   return (
     <header
@@ -49,6 +56,7 @@ export function SiteHeader() {
             <ActiveNavLinks />
           </Suspense>
         </nav>
+        <CountrySelect defaultRegion={DEFAULT_REGION} />
         <ThemeToggle />
       </div>
     </header>

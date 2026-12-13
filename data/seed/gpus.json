@@ -1,8 +1,20 @@
 {
   "manufacturers": [
-    { "slug": "nvidia", "name": "NVIDIA", "websiteUrl": "https://www.nvidia.com" },
-    { "slug": "amd", "name": "AMD", "websiteUrl": "https://www.amd.com" },
-    { "slug": "intel", "name": "Intel", "websiteUrl": "https://www.intel.com" }
+    {
+      "slug": "nvidia",
+      "name": "NVIDIA",
+      "websiteUrl": "https://www.nvidia.com"
+    },
+    {
+      "slug": "amd",
+      "name": "AMD",
+      "websiteUrl": "https://www.amd.com"
+    },
+    {
+      "slug": "intel",
+      "name": "Intel",
+      "websiteUrl": "https://www.intel.com"
+    }
   ],
   "products": [
     {
@@ -32,11 +44,23 @@
         "gpu.12v_2x6_count": 1,
         "gpu.power_adapter_included": true,
         "gpu.outputs": [
-          { "type": "DisplayPort", "version": "2.1b", "count": 3 },
-          { "type": "HDMI", "version": "2.1b", "count": 1 }
+          {
+            "type": "DisplayPort",
+            "version": "2.1b",
+            "count": 3
+          },
+          {
+            "type": "HDMI",
+            "version": "2.1b",
+            "count": 1
+          }
         ]
       },
-      "msrp": { "amount": 1999, "currency": "USD", "date": "2025-01-30" }
+      "msrp": {
+        "amount": 1999,
+        "currency": "USD",
+        "date": "2025-01-30"
+      }
     },
     {
       "category": "gpu",
@@ -63,11 +87,23 @@
         "gpu.12v_2x6_count": 1,
         "gpu.power_adapter_included": true,
         "gpu.outputs": [
-          { "type": "DisplayPort", "version": "2.1b", "count": 3 },
-          { "type": "HDMI", "version": "2.1b", "count": 1 }
+          {
+            "type": "DisplayPort",
+            "version": "2.1b",
+            "count": 3
+          },
+          {
+            "type": "HDMI",
+            "version": "2.1b",
+            "count": 1
+          }
         ]
       },
-      "msrp": { "amount": 549, "currency": "USD", "date": "2025-03-05" }
+      "msrp": {
+        "amount": 549,
+        "currency": "USD",
+        "date": "2025-03-05"
+      }
     },
     {
       "category": "gpu",
@@ -98,11 +134,23 @@
         "gpu.12v_2x6_count": 1,
         "gpu.power_adapter_included": true,
         "gpu.outputs": [
-          { "type": "DisplayPort", "version": "1.4a", "count": 3 },
-          { "type": "HDMI", "version": "2.1", "count": 1 }
+          {
+            "type": "DisplayPort",
+            "version": "1.4a",
+            "count": 3
+          },
+          {
+            "type": "HDMI",
+            "version": "2.1",
+            "count": 1
+          }
         ]
       },
-      "msrp": { "amount": 1599, "currency": "USD", "date": "2022-10-12" }
+      "msrp": {
+        "amount": 1599,
+        "currency": "USD",
+        "date": "2022-10-12"
+      }
     },
     {
       "category": "gpu",
@@ -132,16 +180,28 @@
         "gpu.12v_2x6_count": 1,
         "gpu.power_adapter_included": true,
         "gpu.outputs": [
-          { "type": "DisplayPort", "version": "1.4a", "count": 3 },
-          { "type": "HDMI", "version": "2.1", "count": 1 }
+          {
+            "type": "DisplayPort",
+            "version": "1.4a",
+            "count": 3
+          },
+          {
+            "type": "HDMI",
+            "version": "2.1",
+            "count": 1
+          }
         ]
       },
-      "msrp": { "amount": 599, "currency": "USD", "date": "2023-04-13" }
+      "msrp": {
+        "amount": 599,
+        "currency": "USD",
+        "date": "2023-04-13"
+      }
     },
     {
       "category": "gpu",
       "manufacturer": "amd",
-      "name": "Radeon RX 7800 XT (reference)",
+      "name": "Radeon RX 7800 XT",
       "productLine": "Radeon RX 7000",
       "generation": "RDNA 3",
       "releaseDate": "2023-09-06",
@@ -163,12 +223,29 @@
         "gpu.pcie_6pin_count": 0,
         "gpu.12v_2x6_count": 0,
         "gpu.outputs": [
-          { "type": "DisplayPort", "version": "2.1", "count": 2 },
-          { "type": "HDMI", "version": "2.1", "count": 1 },
-          { "type": "USB-C", "count": 1 }
+          {
+            "type": "DisplayPort",
+            "version": "2.1",
+            "count": 2
+          },
+          {
+            "type": "HDMI",
+            "version": "2.1",
+            "count": 1
+          },
+          {
+            "type": "USB-C",
+            "count": 1
+          }
         ]
       },
-      "msrp": { "amount": 499, "currency": "USD", "date": "2023-09-06" }
+      "msrp": {
+        "amount": 499,
+        "currency": "USD",
+        "date": "2023-09-06"
+      },
+      "formerNames": ["Radeon RX 7800 XT (reference)"],
+      "description": "Reference design made and sold by AMD."
     },
     {
       "category": "gpu",
@@ -194,11 +271,23 @@
         "gpu.pcie_6pin_count": 0,
         "gpu.12v_2x6_count": 0,
         "gpu.outputs": [
-          { "type": "DisplayPort", "version": "2.1", "count": 3 },
-          { "type": "HDMI", "version": "2.1a", "count": 1 }
+          {
+            "type": "DisplayPort",
+            "version": "2.1",
+            "count": 3
+          },
+          {
+            "type": "HDMI",
+            "version": "2.1a",
+            "count": 1
+          }
         ]
       },
-      "msrp": { "amount": 249, "currency": "USD", "date": "2024-12-13" }
+      "msrp": {
+        "amount": 249,
+        "currency": "USD",
+        "date": "2024-12-13"
+      }
     }
   ]
 }

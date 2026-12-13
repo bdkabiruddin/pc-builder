@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CATEGORIES } from "@/domain/hardware/categories";
 import { CURRENCY_CODES, CurrencyCodeSchema } from "@/domain/pricing/money";
 import { compareProductsBySlug } from "@/server/catalog/compare-service";
-import { env } from "@/server/config/env";
+import { userRegion } from "@/server/pricing/user-region";
 import { getDb } from "@/server/db";
 import { AppError } from "@/server/errors/app-error";
 import { cn } from "@/lib/cn";
@@ -53,15 +53,15 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
   const onlyDifferences = raw.diff === "1";
   if (slugs.length < 2) return <EmptyState message="Pick at least two products to compare." />;
 
-  const config = env();
+  const region = await userRegion();
   const currencyParam = CurrencyCodeSchema.safeParse(raw.currency);
-  const currency = currencyParam.success ? currencyParam.data : config.DEFAULT_CURRENCY;
-  const currencyArg = currency === config.DEFAULT_CURRENCY ? undefined : currency;
+  const currency = currencyParam.success ? currencyParam.data : region.currency;
+  const currencyArg = currency === region.currency ? undefined : currency;
   let result;
   try {
     result = await compareProductsBySlug(await getDb(), slugs, {
       currency,
-      region: config.DEFAULT_REGION,
+      region: region.code,
     });
   } catch (error) {
     if (error instanceof AppError && error.status < 500)
@@ -94,11 +94,7 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
           {CURRENCY_CODES.map((code) => (
             <Link
               key={code}
-              href={compareUrl(
-                slugs,
-                onlyDifferences,
-                code === config.DEFAULT_CURRENCY ? undefined : code,
-              )}
+              href={compareUrl(slugs, onlyDifferences, code === region.currency ? undefined : code)}
               aria-current={code === currency ? "true" : undefined}
               className={cn(
                 "rounded px-1.5 py-0.5 font-medium",

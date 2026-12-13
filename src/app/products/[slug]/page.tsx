@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
-import { PriceTag } from "@/components/catalog/price-tag";
+import { priceKindLabel } from "@/components/catalog/price-tag";
 import { ConfidenceBadge, sourceLabel, VerificationBadge } from "@/components/compat/provenance";
 import { Badge } from "@/components/ui/badge";
 import { CompareButton } from "@/components/compare/compare-button";
@@ -15,13 +15,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getAttribute } from "@/domain/hardware/attributes";
 import { CATEGORIES, type CategoryCode } from "@/domain/hardware/categories";
 import { formatSpecValue } from "@/domain/hardware/format";
-import { selectPrice } from "@/domain/pricing/prices";
-import type { PriceTag as PriceTagData } from "@/lib/contracts";
+import { formatMoney } from "@/domain/pricing/money";
+import { priceFreshness } from "@/domain/pricing/prices";
+import type { Region } from "@/domain/pricing/regions";
 import { getProductBySlug, listSimilarProducts } from "@/server/catalog/queries";
-import { env } from "@/server/config/env";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/errors/app-error";
 import { loadCurrentPrices } from "@/server/pricing/queries";
+import { userRegion } from "@/server/pricing/user-region";
 
 async function loadProduct(slug: string) {
   if (!/^[a-z0-9-]{1,128}$/.test(slug)) notFound();
@@ -46,44 +47,97 @@ export async function generateMetadata({
   }
 }
 
-async function ReferencePrices({ productId }: { productId: string }) {
+async function PricesCard({ productId }: { productId: string }) {
   await connection();
-  const db = await getDb();
-  const config = env();
-  const currencies = ["USD", config.DEFAULT_CURRENCY] as const;
-  const now = new Date();
-  const tags: { currency: string; tag: PriceTagData | null }[] = [];
-  for (const currency of [...new Set(currencies)]) {
-    const prices = await loadCurrentPrices(db, [productId], currency);
-    const selected = selectPrice(prices.get(productId) ?? [], {
-      currency,
-      regionCode: config.DEFAULT_REGION,
-      now,
-    });
-    tags.push({
-      currency,
-      tag: selected
-        ? {
-            price: selected.observation.price,
-            kind: selected.observation.kind,
-            freshness: selected.freshness,
-            availability: selected.observation.availability,
-            retailerName: selected.observation.retailerName,
-            observedAt: selected.observation.observedAt.toISOString(),
-            url: selected.observation.url,
-          }
-        : null,
-    });
-  }
+  const region = await userRegion();
   return (
-    <ul className="space-y-3">
-      {tags.map(({ currency, tag }) => (
-        <li key={currency} className="flex items-center justify-between gap-4">
-          <span className="text-sm text-fg-muted">{currency}</span>
-          <PriceTag price={tag} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <CardHeader
+        title={`Prices in ${region.name}`}
+        description="Recorded shop prices, newest per shop. Change the country in the header."
+      />
+      <div className="p-4">
+        <CountryPrices productId={productId} region={region} />
+      </div>
+    </>
+  );
+}
+
+const offerDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+
+/**
+ * Shop prices in the visitor's country (one latest offer per shop), plus the launch MSRP as a
+ * labelled reference. No offers means "no price recorded", never an estimate.
+ */
+async function CountryPrices({ productId, region }: { productId: string; region: Region }) {
+  const db = await getDb();
+  const now = new Date();
+  const local = await loadCurrentPrices(db, [productId], region.currency);
+  const offers = (local.get(productId) ?? [])
+    .filter((offer) => offer.retailerName && offer.regionCode === region.code)
+    .map((offer) => ({ offer, freshness: priceFreshness(offer, now) }))
+    .sort((a, b) => a.offer.price.amountMinor - b.offer.price.amountMinor);
+  const usd = await loadCurrentPrices(db, [productId], "USD");
+  const msrp = (usd.get(productId) ?? []).find((offer) => offer.kind === "msrp") ?? null;
+
+  return (
+    <div className="space-y-4">
+      {offers.length > 0 ? (
+        <ul className="divide-y divide-border">
+          {offers.map(({ offer, freshness }) => (
+            <li
+              key={`${offer.retailerName}-${offer.kind}`}
+              className="flex items-start justify-between gap-3 py-2 first:pt-0"
+            >
+              <span className="min-w-0">
+                <span className="block font-medium">{offer.retailerName}</span>
+                <span className="block text-xs text-fg-muted">
+                  {priceKindLabel(offer.kind)} · {offerDate.format(offer.observedAt)}
+                  {offer.availability !== "unknown"
+                    ? ` · ${offer.availability.replaceAll("_", " ")}`
+                    : ""}
+                  {freshness === "stale" ? " · may be out of date" : ""}
+                </span>
+                {offer.url ? (
+                  <a
+                    href={offer.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                  >
+                    View at shop <ExternalIcon className="size-3" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ) : null}
+              </span>
+              <span className="text-sm font-semibold whitespace-nowrap tabular">
+                {formatMoney(offer.price)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-fg-muted">
+          No shop prices recorded for {region.name} yet.{" "}
+          <Link href="/shops" className="font-medium text-accent hover:underline">
+            See shops in {region.name}
+          </Link>
+          .
+        </p>
+      )}
+      {msrp && region.currency !== "USD" ? (
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+          <span className="text-sm text-fg-muted">Launch price (US, reference only)</span>
+          <span className="text-sm font-medium tabular">{formatMoney(msrp.price)}</span>
+        </div>
+      ) : null}
+      {msrp && region.currency === "USD" && offers.length === 0 ? (
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+          <span className="text-sm text-fg-muted">Launch MSRP (reference only)</span>
+          <span className="text-sm font-medium tabular">{formatMoney(msrp.price)}</span>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -328,12 +382,18 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             </div>
           </Card>
           <Card>
-            <CardHeader title="Prices" description="Reference prices are not current offers." />
-            <div className="p-4">
-              <Suspense fallback={<Skeleton className="h-12 w-full" />}>
-                <ReferencePrices productId={product.id} />
-              </Suspense>
-            </div>
+            <Suspense
+              fallback={
+                <>
+                  <CardHeader title="Prices" />
+                  <div className="p-4">
+                    <Skeleton className="h-12 w-full" />
+                  </div>
+                </>
+              }
+            >
+              <PricesCard productId={product.id} />
+            </Suspense>
           </Card>
           {product.manufacturerUrl || product.documentationUrl ? (
             <Card className="space-y-2 p-4 text-sm">

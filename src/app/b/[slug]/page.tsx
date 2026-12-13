@@ -17,7 +17,7 @@ import { encodeDraft } from "@/lib/share-link";
 import { cn } from "@/lib/cn";
 import { evaluateDraft } from "@/server/builds/evaluation-service";
 import { getSavedBuild } from "@/server/builds/saved-builds-service";
-import { env } from "@/server/config/env";
+import { userRegion } from "@/server/pricing/user-region";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/errors/app-error";
 
@@ -45,9 +45,9 @@ async function SharedBuild({
   await connection();
   const revisionParam = Number(first(query.rev));
   const revision = Number.isInteger(revisionParam) && revisionParam > 0 ? revisionParam : undefined;
-  const config = env();
+  const region = await userRegion();
   const currencyParam = CurrencyCodeSchema.safeParse(first(query.currency));
-  const currency = currencyParam.success ? currencyParam.data : config.DEFAULT_CURRENCY;
+  const currency = currencyParam.success ? currencyParam.data : region.currency;
 
   const db = await getDb();
   let build;
@@ -60,11 +60,7 @@ async function SharedBuild({
   // Re-evaluated on every view with current data: findings can change as specs are verified.
   const evaluation = JSON.parse(
     JSON.stringify(
-      await evaluateDraft(
-        db,
-        { items: build.items, currency },
-        { currency, region: config.DEFAULT_REGION },
-      ),
+      await evaluateDraft(db, { items: build.items, currency }, { currency, region: region.code }),
     ),
   ) as DraftEvaluationJson;
   const verdict = evaluation.compatibility.verdict;
@@ -74,8 +70,8 @@ async function SharedBuild({
     const rev =
       params.rev ?? (revision && revision !== build.latestRevision ? revision : undefined);
     if (rev && rev !== build.latestRevision) search.set("rev", String(rev));
-    const cur = params.currency ?? (currency !== config.DEFAULT_CURRENCY ? currency : undefined);
-    if (cur && cur !== config.DEFAULT_CURRENCY) search.set("currency", cur);
+    const cur = params.currency ?? (currency !== region.currency ? currency : undefined);
+    if (cur && cur !== region.currency) search.set("currency", cur);
     const qs = search.toString();
     return `/b/${build.slug}${qs ? `?${qs}` : ""}`;
   };

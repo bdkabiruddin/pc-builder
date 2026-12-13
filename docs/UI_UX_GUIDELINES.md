@@ -85,6 +85,17 @@ use the sans font with `tabular-nums` (the mono comma reads poorly).
 - The shared page `/b/<slug>` is read-only and offers "Open a copy in the builder". It shows
   "Edit this build" only in browsers that hold the edit key.
 
+## Country, shops and prices
+
+- The header's country selector (globe icon, label "Country for shops and prices") lists each
+  country with its currency. Changing it re-renders server content in place (no full reload).
+- Price areas name the country they apply to ("Prices in Bangladesh"). When no shop price exists,
+  say so plainly and link to that country's shops. Never show an estimate in place of a price.
+  Reference prices (launch MSRP) are always labelled as references.
+- Shop cards show what we know and how we know it: kind, locations, website (opens in a new tab,
+  `nofollow`), and "Checked <date> · source" or "Not yet checked by us". Listing a shop is not an
+  endorsement.
+
 ## Accessibility checklist
 
 - Skip link to `#main`. Landmarks: banner, nav "Main", main, complementary "Build summary",

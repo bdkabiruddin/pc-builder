@@ -70,12 +70,15 @@ function CompatibilityLine({ item, hasOtherParts }: { item: Item; hasOtherParts:
 export function ComponentPicker({
   request,
   currency,
+  region,
   buildItems,
   onSelect,
   onClose,
 }: {
   request: PickerRequest | null;
   currency: CurrencyCode;
+  /** Country whose shop prices are shown. */
+  region: string;
   buildItems: readonly PickerBuildItem[];
   onSelect: (item: Item, request: PickerRequest) => void;
   onClose: () => void;
@@ -113,6 +116,7 @@ export function ComponentPicker({
         onlyCompatible,
         filters,
         currency,
+        region,
         buildItems,
       ])
     : null;
@@ -150,6 +154,7 @@ export function ComponentPicker({
             page: requestedPage,
             pageSize: PAGE_SIZE,
             currency,
+            region,
           },
           controller.signal,
         );
@@ -182,6 +187,7 @@ export function ComponentPicker({
     buildItems,
     category,
     currency,
+    region,
     currentPage,
     filters,
     onlyCompatible,

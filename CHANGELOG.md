@@ -4,6 +4,40 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Countries, shops and Bangladesh-market products (2026-12-13)
+
+**Added**
+
+- Country selector in the header: Bangladesh (default), United States, India, United Kingdom,
+  Germany. The choice is remembered in a cookie and decides the shops and the currency on catalog,
+  product, compare, shared-build and builder pages (D-020).
+- Shops page (`/shops`): 21 places that sell PC components in Bangladesh (shops, authorized
+  distributors, a marketplace), each confirmed from its own website with the date and source.
+  It also lists well-known shops in the other four countries, labelled "not yet checked by us".
+- Product pages show "Prices in <country>": each shop's latest recorded price, or a plain "no shop
+  prices recorded" with a link to that country's shops. The US launch price stays as a labelled
+  reference.
+- Shop prices can be recorded in import files (`prices`: shop, product, amount, link, date). They
+  are never scraped.
+- API: `GET /api/v1/regions`, `GET /api/v1/retailers?region=`. `region` on compare. A region
+  without a currency now prices in that country's currency. Unsupported regions are rejected.
+- 51 products common in Bangladeshi shops (227 in total): Ryzen 5 5500/5600G/7500F/8400F/8500G,
+  Ryzen 7 5700G, Core i3-12100(F), i5-12400, i5-13400F, i5-12600K, i5-13600K, i7-12700K,
+  i7-13700K, i9-13900K, A520/A620/B450/B550/B650/H610/B760 boards, value SSDs, single memory
+  modules, Bronze/Gold PSUs, two budget cases and five partner graphics cards. Values from ASUS's
+  official pages are recorded with those pages as the source. The partner cards are marked low
+  confidence, because the other manufacturers' pages could not be read automatically.
+
+**Changed**
+
+- Product names must be the manufacturer's official names, never shop listing titles (D-019).
+  Imports reject prices, shop phrases, emoji and a repeated brand. Nine names were corrected (e.g.
+  "Radeon RX 7800 XT (reference)" → "Radeon RX 7800 XT", Crucial kits → "32GB Kit (2x16GB)
+  DDR5-5600 UDIMM"). Their pages moved to the new slug, and saved builds are unaffected.
+- An import file may declare its own data source (`source`); otherwise `_source.json` applies.
+- `DEFAULT_REGION` must be a supported country.
+- Migration `0002_retailer_details`: shop kind, description, locations, source and check date.
+
 ### Milestone review: saved builds without accounts, CI on our own server (2026-12-13)
 
 **Added**

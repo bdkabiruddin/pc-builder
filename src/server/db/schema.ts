@@ -300,17 +300,32 @@ export const regions = pgTable("regions", {
     .references(() => currencies.code, { onDelete: "restrict" }),
 });
 
-export const retailers = pgTable("retailers", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
-  websiteUrl: text("website_url"),
-  regionCode: text("region_code")
-    .notNull()
-    .references(() => regions.code, { onDelete: "restrict" }),
-  isActive: boolean("is_active").notNull().default(true),
-  ...timestamps,
-});
+export const retailers = pgTable(
+  "retailers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    websiteUrl: text("website_url"),
+    regionCode: text("region_code")
+      .notNull()
+      .references(() => regions.code, { onDelete: "restrict" }),
+    /** retailer = sells to consumers; distributor = authorized importer (often also retails); marketplace = multi-seller platform. */
+    kind: text("kind").notNull().default("retailer"),
+    description: text("description"),
+    /** Free text, e.g. "Dhaka (BCS Computer City), Chattogram". */
+    locations: text("locations"),
+    /** Where the shop's existence and website were confirmed. */
+    sourceUrl: text("source_url"),
+    verifiedAt: timestamp("verified_at", { withTimezone: true, mode: "date" }),
+    isActive: boolean("is_active").notNull().default(true),
+    ...timestamps,
+  },
+  (table) => [
+    index("retailers_region_idx").on(table.regionCode),
+    check("retailers_kind_valid", sql`${table.kind} in ('retailer', 'distributor', 'marketplace')`),
+  ],
+);
 
 /** Append-only price history. The current price is derived by query, never stored. */
 export const priceObservations = pgTable(

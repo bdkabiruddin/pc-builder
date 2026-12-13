@@ -1,0 +1,124 @@
+{
+  "source": {
+    "kind": "curated_seed",
+    "name": "Partner graphics cards from general knowledge (low confidence)",
+    "publisher": "pc-builder maintainers",
+    "verification": "unverified",
+    "confidence": "low",
+    "notes": "Board-partner cards common in Bangladeshi shops. The manufacturer pages refused automated reading on 2026-12-13, so these values come from general knowledge and must be checked against the manufacturer pages (backlog B-01). Card lengths and clocks we were not sure of are left unknown."
+  },
+  "manufacturers": [
+    {
+      "slug": "gigabyte",
+      "name": "Gigabyte",
+      "websiteUrl": "https://www.gigabyte.com"
+    },
+    {
+      "slug": "msi",
+      "name": "MSI",
+      "websiteUrl": "https://www.msi.com"
+    },
+    {
+      "slug": "sapphire",
+      "name": "Sapphire",
+      "websiteUrl": "https://www.sapphiretech.com"
+    }
+  ],
+  "products": [
+    {
+      "category": "gpu",
+      "manufacturer": "msi",
+      "name": "GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
+      "productLine": "VENTUS",
+      "generation": "Ada Lovelace",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 4060",
+        "gpu.architecture": "Ada Lovelace",
+        "gpu.vram_gb": 8,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 128,
+        "gpu.shader_units": 3072,
+        "gpu.board_power_w": 115,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 8,
+        "gpu.boost_clock_mhz": 2490,
+        "gpu.length_mm": 199,
+        "gpu.slot_width": 2,
+        "gpu.recommended_psu_w": 550,
+        "gpu.pcie_8pin_count": 1,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 0
+      }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "msi",
+      "name": "GeForce RTX 3060 VENTUS 2X 12G OC",
+      "productLine": "VENTUS",
+      "generation": "Ampere",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 3060",
+        "gpu.architecture": "Ampere",
+        "gpu.vram_gb": 12,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 192,
+        "gpu.shader_units": 3584,
+        "gpu.board_power_w": 170,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 16,
+        "gpu.boost_clock_mhz": 1807,
+        "gpu.length_mm": 235,
+        "gpu.slot_width": 2,
+        "gpu.recommended_psu_w": 550,
+        "gpu.pcie_8pin_count": 1,
+        "gpu.pcie_6pin_count": 0,
+        "gpu.12v_2x6_count": 0
+      }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "gigabyte",
+      "name": "GeForce RTX 4060 WINDFORCE OC 8G",
+      "modelNumber": "GV-N4060WF2OC-8GD",
+      "productLine": "WINDFORCE",
+      "generation": "Ada Lovelace",
+      "specs": {
+        "gpu.chip_vendor": "NVIDIA",
+        "gpu.chip": "GeForce RTX 4060",
+        "gpu.architecture": "Ada Lovelace",
+        "gpu.vram_gb": 8,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 128,
+        "gpu.shader_units": 3072,
+        "gpu.board_power_w": 115,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 8,
+        "gpu.pcie_8pin_count": 1,
+        "gpu.12v_2x6_count": 0
+      }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "sapphire",
+      "name": "PULSE AMD Radeon RX 7600 8GB",
+      "productLine": "PULSE",
+      "generation": "RDNA 3",
+      "specs": {
+        "gpu.chip_vendor": "AMD",
+        "gpu.chip": "Radeon RX 7600",
+        "gpu.architecture": "RDNA 3",
+        "gpu.vram_gb": 8,
+        "gpu.vram_type": "GDDR6",
+        "gpu.memory_bus_bits": 128,
+        "gpu.shader_units": 2048,
+        "gpu.board_power_w": 165,
+        "gpu.pcie_gen": 4,
+        "gpu.pcie_lanes": 8,
+        "gpu.pcie_8pin_count": 1,
+        "gpu.12v_2x6_count": 0
+      }
+    }
+  ]
+}

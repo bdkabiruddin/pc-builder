@@ -23,9 +23,15 @@ async function main(): Promise<void> {
         string,
         unknown
       >;
-      const report = await importCatalog(handle.db, { ...content, source }, "system:seed");
+      // A file may declare its own source (e.g. official pages); otherwise the shared one applies.
+      const report = await importCatalog(
+        handle.db,
+        { ...content, source: (content as { source?: unknown }).source ?? source },
+        "system:seed",
+      );
       console.log(
-        `${file}: ${report.productsCreated} created, ${report.productsUpdated} updated, ` +
+        `${file}: ${report.retailersUpserted ? `${report.retailersUpserted} shops, ` : ""}${report.offersInserted ? `${report.offersInserted} shop prices, ` : ""}` +
+          `${report.productsCreated} created, ${report.productsUpdated} updated, ` +
           `${report.specsInserted} specs recorded (${report.specsUnchanged} unchanged, ${report.specsSuperseded} superseded), ` +
           `${report.pricesInserted} reference prices`,
       );

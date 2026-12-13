@@ -40,7 +40,11 @@ async function request<T>(input: string, init: RequestInit): Promise<T> {
 }
 
 export function evaluateBuildRequest(
-  body: { items: { category: string; productId: string; quantity: number }[]; currency?: string },
+  body: {
+    items: { category: string; productId: string; quantity: number }[];
+    currency?: string;
+    region?: string;
+  },
   signal: AbortSignal,
 ): Promise<DraftEvaluationJson> {
   return request<DraftEvaluationJson>("/api/v1/builds/evaluate", {
@@ -63,6 +67,7 @@ export interface CandidatesBody {
   readonly page: number;
   readonly pageSize: number;
   readonly currency?: string;
+  readonly region?: string;
 }
 
 export function searchCandidates(

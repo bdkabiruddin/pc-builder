@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { REGION_CODES, regionByCode } from "@/domain/pricing/regions";
 import {
   type BuildComponent,
   type BuildItemInput,
@@ -19,10 +20,8 @@ import { loadRuleSettings } from "./rule-settings";
 export const EvaluateRequest = z.object({
   items: BuildItemsInput,
   currency: CurrencyCodeSchema.optional(),
-  region: z
-    .string()
-    .regex(/^[A-Z]{2}$/)
-    .optional(),
+  /** Country whose shop prices are used; its currency is the default currency. */
+  region: z.enum(REGION_CODES).optional(),
 });
 export type EvaluateRequest = z.input<typeof EvaluateRequest>;
 
@@ -85,8 +84,11 @@ export async function evaluateDraft(
   const settings = await loadRuleSettings(db);
   const evaluation = evaluateBuild({ components }, { settings });
 
-  const currency = request.currency ?? defaults.currency;
   const region = request.region ?? defaults.region;
+  const currency =
+    request.currency ??
+    (request.region ? regionByCode(request.region)?.currency : undefined) ??
+    defaults.currency;
   const productIds = request.items.map((item) => item.productId);
   const [prices, priceCurrencies] = await Promise.all([
     loadCurrentPrices(db, productIds, currency),

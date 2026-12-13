@@ -1,30 +1,70 @@
 {
   "manufacturers": [
-    { "slug": "corsair", "name": "Corsair", "websiteUrl": "https://www.corsair.com" },
+    {
+      "slug": "corsair",
+      "name": "Corsair",
+      "websiteUrl": "https://www.corsair.com"
+    },
     {
       "slug": "fractal-design",
       "name": "Fractal Design",
       "websiteUrl": "https://www.fractal-design.com"
     },
-    { "slug": "lian-li", "name": "Lian Li", "websiteUrl": "https://lian-li.com" },
-    { "slug": "nzxt", "name": "NZXT", "websiteUrl": "https://nzxt.com" },
+    {
+      "slug": "lian-li",
+      "name": "Lian Li",
+      "websiteUrl": "https://lian-li.com"
+    },
+    {
+      "slug": "nzxt",
+      "name": "NZXT",
+      "websiteUrl": "https://nzxt.com"
+    },
     {
       "slug": "cooler-master",
       "name": "Cooler Master",
       "websiteUrl": "https://www.coolermaster.com"
     },
-    { "slug": "montech", "name": "Montech", "websiteUrl": "https://www.montechpc.com" },
-    { "slug": "seasonic", "name": "Seasonic", "websiteUrl": "https://seasonic.com" },
-    { "slug": "be-quiet", "name": "be quiet!", "websiteUrl": "https://www.bequiet.com" },
-    { "slug": "msi", "name": "MSI", "websiteUrl": "https://www.msi.com" },
-    { "slug": "noctua", "name": "Noctua", "websiteUrl": "https://noctua.at" },
-    { "slug": "deepcool", "name": "DeepCool", "websiteUrl": "https://www.deepcool.com" },
+    {
+      "slug": "montech",
+      "name": "Montech",
+      "websiteUrl": "https://www.montechpc.com"
+    },
+    {
+      "slug": "seasonic",
+      "name": "Seasonic",
+      "websiteUrl": "https://seasonic.com"
+    },
+    {
+      "slug": "be-quiet",
+      "name": "be quiet!",
+      "websiteUrl": "https://www.bequiet.com"
+    },
+    {
+      "slug": "msi",
+      "name": "MSI",
+      "websiteUrl": "https://www.msi.com"
+    },
+    {
+      "slug": "noctua",
+      "name": "Noctua",
+      "websiteUrl": "https://noctua.at"
+    },
+    {
+      "slug": "deepcool",
+      "name": "DeepCool",
+      "websiteUrl": "https://www.deepcool.com"
+    },
     {
       "slug": "thermalright",
       "name": "Thermalright",
       "websiteUrl": "https://www.thermalright.com"
     },
-    { "slug": "arctic", "name": "ARCTIC", "websiteUrl": "https://www.arctic.de" }
+    {
+      "slug": "arctic",
+      "name": "ARCTIC",
+      "websiteUrl": "https://www.arctic.de"
+    }
   ],
   "products": [
     {
@@ -134,7 +174,6 @@
         "case.included_fan_count": 4
       }
     },
-
     {
       "category": "psu",
       "manufacturer": "corsair",
@@ -248,7 +287,6 @@
         "psu.12v_2x6_count": 0
       }
     },
-
     {
       "category": "cpu_cooler",
       "manufacturer": "noctua",
@@ -382,7 +420,7 @@
     {
       "category": "cpu_cooler",
       "manufacturer": "nzxt",
-      "name": "Kraken 360 (2023)",
+      "name": "Kraken 360",
       "productLine": "Kraken",
       "specs": {
         "cooler.type": "liquid",
@@ -390,7 +428,8 @@
         "cooler.fan_count": 3,
         "cooler.fan_size_mm": 120,
         "cooler.sockets": ["AM4", "AM5", "LGA1700"]
-      }
+      },
+      "formerNames": ["Kraken 360 (2023)"]
     },
     {
       "category": "cpu_cooler",
@@ -404,20 +443,28 @@
         "cooler.fan_size_mm": 120
       }
     },
-
     {
       "category": "case_fan",
       "manufacturer": "arctic",
-      "name": "P12 PWM PST Value Pack (5 fans)",
+      "name": "P12 PWM PST Value Pack",
       "productLine": "P12",
-      "specs": { "fan.size_mm": 120, "fan.pack_count": 5, "fan.connector": "4-pin PWM" }
+      "specs": {
+        "fan.size_mm": 120,
+        "fan.pack_count": 5,
+        "fan.connector": "4-pin PWM"
+      },
+      "formerNames": ["P12 PWM PST Value Pack (5 fans)"]
     },
     {
       "category": "case_fan",
       "manufacturer": "arctic",
       "name": "P14 PWM PST",
       "productLine": "P14",
-      "specs": { "fan.size_mm": 140, "fan.pack_count": 1, "fan.connector": "4-pin PWM" }
+      "specs": {
+        "fan.size_mm": 140,
+        "fan.pack_count": 1,
+        "fan.connector": "4-pin PWM"
+      }
     },
     {
       "category": "case_fan",
@@ -436,14 +483,21 @@
       "manufacturer": "be-quiet",
       "name": "Silent Wings 4 120mm PWM",
       "productLine": "Silent Wings",
-      "specs": { "fan.size_mm": 120, "fan.pack_count": 1, "fan.connector": "4-pin PWM" }
+      "specs": {
+        "fan.size_mm": 120,
+        "fan.pack_count": 1,
+        "fan.connector": "4-pin PWM"
+      }
     },
     {
       "category": "case_fan",
       "manufacturer": "lian-li",
       "name": "UNI FAN SL120 V2 (3-pack)",
       "productLine": "UNI FAN",
-      "specs": { "fan.size_mm": 120, "fan.pack_count": 3 }
+      "specs": {
+        "fan.size_mm": 120,
+        "fan.pack_count": 3
+      }
     }
   ]
 }

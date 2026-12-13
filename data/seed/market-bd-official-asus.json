@@ -1,0 +1,198 @@
+{
+  "source": {
+    "kind": "manufacturer",
+    "name": "ASUS official product pages (read 2026-12-13)",
+    "publisher": "ASUSTeK Computer Inc.",
+    "url": "https://www.asus.com",
+    "verification": "unverified",
+    "confidence": "high",
+    "notes": "Values as stated on each product's ASUS page (linked from the product). Read by an automated fetch on 2026-12-13; not yet reviewed by a person. Values the pages did not state are not recorded here."
+  },
+  "manufacturers": [
+    {
+      "slug": "asus",
+      "name": "ASUS",
+      "websiteUrl": "https://www.asus.com"
+    }
+  ],
+  "products": [
+    {
+      "category": "motherboard",
+      "manufacturer": "asus",
+      "name": "PRIME A520M-K",
+      "productLine": "PRIME",
+      "generation": "AM4 A520",
+      "manufacturerUrl": "https://www.asus.com/motherboards-components/motherboards/prime/prime-a520m-k/",
+      "description": "M.2 per ASUS: 1 x M.2 (PCIe 3.0 x4 and SATA mode).",
+      "specs": {
+        "motherboard.socket": "AM4",
+        "motherboard.chipset": "A520",
+        "motherboard.cpu_support": [
+          {
+            "family": "Ryzen 3000"
+          },
+          {
+            "family": "Ryzen 5000",
+            "biosRequirementUnknown": true
+          }
+        ],
+        "motherboard.memory_type": "DDR4",
+        "motherboard.sata_ports": 4,
+        "motherboard.pcie_slots": [
+          {
+            "label": "PCIe x16",
+            "physical": "x16",
+            "lanes": 16,
+            "gen": 3
+          }
+        ],
+        "motherboard.display_outputs": [
+          {
+            "type": "HDMI",
+            "count": 1
+          },
+          {
+            "type": "VGA",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "category": "motherboard",
+      "manufacturer": "asus",
+      "name": "PRIME H610M-E D4",
+      "productLine": "PRIME",
+      "generation": "LGA1700 H610",
+      "manufacturerUrl": "https://www.asus.com/motherboards-components/motherboards/prime/prime-h610m-e-d4/",
+      "description": "M.2 per ASUS: 1 x M.2 2280 (PCIe 3.0 x4) and 1 x M.2 2280 (PCIe 3.0 x2).",
+      "specs": {
+        "motherboard.socket": "LGA1700",
+        "motherboard.chipset": "H610",
+        "motherboard.form_factor": "Micro-ATX",
+        "motherboard.cpu_support": [
+          {
+            "family": "Core 12th Gen"
+          },
+          {
+            "family": "Core 13th Gen",
+            "biosRequirementUnknown": true
+          },
+          {
+            "family": "Core 14th Gen",
+            "biosRequirementUnknown": true
+          }
+        ],
+        "motherboard.memory_type": "DDR4",
+        "motherboard.memory_slots": 2,
+        "motherboard.memory_max_speed_mts": 3200,
+        "motherboard.sata_ports": 4,
+        "motherboard.pcie_slots": [
+          {
+            "label": "PCIe x16",
+            "physical": "x16",
+            "lanes": 16,
+            "gen": 4
+          },
+          {
+            "label": "PCIe x1",
+            "physical": "x1",
+            "lanes": 1,
+            "gen": 3
+          }
+        ],
+        "motherboard.lan": "1GbE",
+        "motherboard.display_outputs": [
+          {
+            "type": "HDMI",
+            "count": 1
+          },
+          {
+            "type": "DisplayPort",
+            "count": 1
+          },
+          {
+            "type": "VGA",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "category": "motherboard",
+      "manufacturer": "asus",
+      "name": "TUF GAMING B760M-PLUS WIFI D4",
+      "productLine": "TUF Gaming",
+      "generation": "LGA1700 B760",
+      "manufacturerUrl": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760m-plus-wifi-d4/",
+      "description": "M.2 per ASUS: 2 x M.2 2280 (PCIe 4.0 x4).",
+      "specs": {
+        "motherboard.socket": "LGA1700",
+        "motherboard.chipset": "B760",
+        "motherboard.cpu_support": [
+          {
+            "family": "Core 12th Gen"
+          },
+          {
+            "family": "Core 13th Gen"
+          },
+          {
+            "family": "Core 14th Gen",
+            "biosRequirementUnknown": true
+          }
+        ],
+        "motherboard.memory_type": "DDR4",
+        "motherboard.sata_ports": 4,
+        "motherboard.pcie_slots": [
+          {
+            "label": "PCIe x16 (CPU)",
+            "physical": "x16",
+            "lanes": 16,
+            "gen": 5,
+            "source": "cpu"
+          },
+          {
+            "label": "PCIe x16 (x4, chipset)",
+            "physical": "x16",
+            "lanes": 4,
+            "gen": 4,
+            "source": "chipset"
+          },
+          {
+            "label": "PCIe x1",
+            "physical": "x1",
+            "lanes": 1,
+            "gen": 4
+          }
+        ],
+        "motherboard.lan": "2.5GbE",
+        "motherboard.wifi": "Wi-Fi 6",
+        "motherboard.display_outputs": [
+          {
+            "type": "HDMI",
+            "count": 1
+          },
+          {
+            "type": "DisplayPort",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "category": "gpu",
+      "manufacturer": "asus",
+      "name": "Dual GeForce RTX 4060 OC Edition 8GB GDDR6",
+      "modelNumber": "DUAL-RTX4060-O8G",
+      "productLine": "Dual",
+      "generation": "Ada Lovelace",
+      "manufacturerUrl": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx4060-o8g/",
+      "description": "Boost clock per ASUS: 2505 MHz (default mode), 2535 MHz (OC mode).",
+      "specs": {
+        "gpu.boost_clock_mhz": 2505,
+        "gpu.length_mm": 227,
+        "gpu.slot_width": 2.5
+      }
+    }
+  ]
+}

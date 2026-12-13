@@ -13,8 +13,10 @@ A PC configuration platform built around an **explainable hardware compatibility
 - Power estimates label each number as spec, vendor-formula derived, or modeled.
 - Save and share builds by link, with no account needed. A private edit key lets only you change them, and every save
   is kept as a revision.
-- Prices carry their kind (live / feed / manual / MSRP / estimate) and age. Totals never count a
-  missing price as zero. BDT (Bangladesh) is supported from the start.
+- Pick your country (Bangladesh first) to see its shops and prices in its currency. Prices carry
+  their kind (feed / manual / MSRP …) and age, are never scraped, and totals never count a missing
+  price as zero.
+- Product names are the manufacturers' official names, never shop listing titles.
 
 > **Data status:** the bundled catalog is a curated seed of real products whose specifications are
 > **unverified** and deliberately incomplete. See [docs/DECISION_LOG.md](docs/DECISION_LOG.md) D-010.

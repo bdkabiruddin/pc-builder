@@ -7,7 +7,8 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { PrinterIcon, TrashIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isCategoryCode } from "@/domain/hardware/categories";
-import type { CurrencyCode } from "@/domain/pricing/money";
+import type { RegionCode } from "@/domain/pricing/regions";
+import { useCountry } from "@/components/layout/country-store";
 import type { DraftEvaluationJson } from "@/lib/contracts";
 import { decodeDraft } from "@/lib/share-link";
 import {
@@ -72,7 +73,7 @@ interface EvaluationState {
   readonly error: ApiError | null;
 }
 
-export function BuilderWorkspace({ defaultCurrency }: { defaultCurrency: CurrencyCode }) {
+export function BuilderWorkspace({ defaultRegion }: { defaultRegion: RegionCode }) {
   const draft = useSyncExternalStore(
     draftStore.subscribe,
     draftStore.getSnapshot,
@@ -89,14 +90,26 @@ export function BuilderWorkspace({ defaultCurrency }: { defaultCurrency: Currenc
   } | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
 
-  const currency = draft?.currency ?? defaultCurrency;
+  // Prices follow the visitor's country; a currency picked in the summary overrides it until the
+  // country changes again.
+  const country = useCountry(defaultRegion);
+  const currency = draft?.currency ?? country.currency;
+  const previousCountry = useRef(country.code);
+  useEffect(() => {
+    if (previousCountry.current === country.code) return;
+    previousCountry.current = country.code;
+    if (draftStore.getSnapshot().currency !== null) {
+      draftStore.update((state) => ({ ...state, currency: null }));
+    }
+  }, [country.code]);
   const items = useMemo(() => draft?.items ?? [], [draft]);
   const requestBody = useMemo(
     () => ({
       items: items.map(({ category, productId, quantity }) => ({ category, productId, quantity })),
       currency,
+      region: country.code,
     }),
-    [items, currency],
+    [items, currency, country.code],
   );
   const requestKey = JSON.stringify(requestBody);
 
@@ -443,6 +456,7 @@ export function BuilderWorkspace({ defaultCurrency }: { defaultCurrency: Currenc
         request={picker}
         buildItems={requestBody.items}
         currency={currency}
+        region={country.code}
         onSelect={onSelect}
         onClose={() => setPicker(null)}
       />

@@ -260,3 +260,48 @@ security surface is gone. Losing the edit key means the build can no longer be c
 still be copied and saved as a new build). Anyone holding a private edit link can edit, so the UI
 warns about it. Moderation and public galleries, if ever wanted, need a separate design (for
 example an explicit "publish" step).
+
+## D-019 Product names come from the manufacturer, never from shop listings
+
+**Date:** 2026-12-13 · **Status:** Accepted (product owner decision)
+
+**Context.** Shops in Bangladesh and elsewhere list the same product under many different titles
+("… Best Price in BD", "… 3 Years Warranty", "Original Box", a price, the brand repeated). Names
+taken from listings would produce duplicates and misleading titles.
+
+**Decision.** A product's `name` is the manufacturer's official product name, as on its product
+page or box label, without the manufacturer (stored separately) and without shop additions. The
+box-label part number goes in `modelNumber`. `validateProductName` (pure domain function) rejects
+prices and currencies, shop phrases (best/price/offer/original/warranty/in BD…), emoji, listing
+separators and a repeated manufacturer. Every product upsert enforces it, so imports fail instead
+of storing a listing title. Shop offers reference our product by slug, so a shop's title is never
+stored. Corrections use `formerNames` in the import file: the existing product keeps its id
+(saved builds are unaffected) and gets the canonical URL slug for its corrected name.
+
+**Consequences.** Nine earlier names with our own disambiguators ("(reference)", "(5 fans)",
+"(2023)", generic memory titles) were corrected to the manufacturer's names. The rule is a
+heuristic: it blocks typical listing noise, while reviewers still check names against the
+manufacturer source.
+
+## D-020 The visitor chooses a country; shops and prices follow it
+
+**Date:** 2026-12-13 · **Status:** Accepted (product owner decision)
+
+**Context.** Shops and prices are national (Bangladesh first). The product owner wants users to
+pick a country and see that country's shops and prices. There are no accounts (D-018).
+
+**Decision.** Supported countries are a domain list (`src/domain/pricing/regions.ts`: BD, US, IN,
+GB, DE), each with a default currency. The choice is stored in a first-party cookie (`pcb_region`,
+one year, `SameSite=Lax`, no tracking) set by the header selector. Server pages read it (falling
+back to `DEFAULT_REGION`) to choose the shops and the currency. The builder sends it with each API
+request. The JSON API stays stateless: `region` is a request parameter, and when given without a
+currency the country's currency is used. Shops (`retailers`) record their country, kind (shop,
+distributor, marketplace), locations, website, and where and when they were confirmed. Prices are
+never scraped from shop websites. They come from manual entry with a date and link (`kind
+manual`) or from a shop's own feed (`kind feed`). Product pages list each shop's latest price in
+the chosen country, or say plainly that none is recorded.
+
+**Consequences.** Pages that show prices render per request. A currency picked by hand in the
+builder applies until the country changes. The Bangladesh shop list (21 entries) was confirmed
+from each shop's own website on 2026-12-13. The other countries' shops are well-known chains not
+yet checked by us and are labelled so.

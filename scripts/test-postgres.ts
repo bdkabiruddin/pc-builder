@@ -48,7 +48,13 @@ async function seedTwice(url: string): Promise<void> {
           string,
           unknown
         >;
-        reports.push(await importCatalog(handle.db, { ...content, source }, "ci:postgres"));
+        reports.push(
+          await importCatalog(
+            handle.db,
+            { ...content, source: content.source ?? source },
+            "ci:postgres",
+          ),
+        );
       }
       runs.push(reports);
     }
@@ -65,6 +71,7 @@ async function seedTwice(url: string): Promise<void> {
         "specsInserted",
         "specsSuperseded",
         "pricesInserted",
+        "offersInserted",
       ] as const
     ).map((key) => [key, total(second, key)] as const);
     const changed = changes.filter(([, value]) => value > 0);

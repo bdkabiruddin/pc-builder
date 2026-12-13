@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { CurrencyCodeSchema } from "@/domain/pricing/money";
+import { REGION_CODES } from "@/domain/pricing/regions";
 
 /**
  * Centralized, validated configuration. Read once; invalid configuration fails fast at startup
@@ -20,10 +21,8 @@ const EnvSchema = z
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
-    DEFAULT_REGION: z
-      .string()
-      .regex(/^[A-Z]{2}$/)
-      .default("BD"),
+    /** Country used until the visitor picks one (one of REGIONS in src/domain/pricing/regions.ts). */
+    DEFAULT_REGION: z.enum(REGION_CODES).default("BD"),
     DEFAULT_CURRENCY: CurrencyCodeSchema.default("BDT"),
     /** Trust X-Forwarded-For for client IPs (only behind a trusted reverse proxy). */
     TRUST_PROXY: z

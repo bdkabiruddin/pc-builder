@@ -35,7 +35,7 @@ beforeAll(async () => {
     {
       category: "gpu",
       manufacturerSlug: "acme",
-      name: "Acme RTX 9070 Turbo",
+      name: "RTX 9070 Turbo",
       modelNumber: "AC-9070",
     },
     "test",
@@ -50,13 +50,13 @@ afterAll(async () => {
 
 describe("product service", () => {
   it("creates products with a slug and is idempotent by model number", async () => {
-    expect(productSlug).toBe("acme-acme-rtx-9070-turbo");
+    expect(productSlug).toBe("acme-rtx-9070-turbo");
     const again = await upsertProduct(
       handle.db,
       {
         category: "gpu",
         manufacturerSlug: "acme",
-        name: "Acme RTX 9070 Turbo",
+        name: "RTX 9070 Turbo",
         modelNumber: "AC-9070",
       },
       "test",
@@ -71,7 +71,7 @@ describe("product service", () => {
         {
           category: "cpu",
           manufacturerSlug: "acme",
-          name: "Acme RTX 9070 Turbo",
+          name: "RTX 9070 Turbo",
           modelNumber: "AC-9070",
         },
         "test",
@@ -217,7 +217,7 @@ describe("spec service", () => {
   it("round-trips string values that look like numbers exactly (JSONB regression)", async () => {
     const drive = await upsertProduct(
       handle.db,
-      { category: "storage", manufacturerSlug: "acme", name: "Acme NVMe 1TB" },
+      { category: "storage", manufacturerSlug: "acme", name: "NVMe 1TB" },
       "test",
     );
     const write = {

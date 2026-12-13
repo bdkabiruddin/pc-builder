@@ -143,16 +143,74 @@ number. A slug collision with a different product is reported as a possible dupl
 
 ## 5. Seed dataset policy (D-010)
 
-Current size: **176 products** across all 15 categories (`data/seed/*.json`, including the
-`expansion-*.json` files).
+Current size: **227 products** across all 15 categories, and **38 shops** in five countries
+(`data/seed/*.json`).
 
-`data/seed/*.json` with the shared source `_source.json`:
+Each file uses the shared source `_source.json` unless it declares its own `source`:
+
+| File(s)                                            | Source                                                                                                 | Confidence |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------- |
+| base, `expansion-*.json`, `market-bd-curated.json` | `_source.json`: curated from manufacturer specifications, unverified                                   | medium     |
+| `market-bd-official-asus.json`                     | ASUS product pages read on 2026-12-13 (each product links its page); not yet reviewed by a person      | high       |
+| `market-bd-partner-gpus.json`                      | Board-partner cards from general knowledge; manufacturer pages refused automated reading on 2026-12-13 | low        |
+| `retailers.json`                                   | Shops per country; Bangladeshi entries list the page where each shop was confirmed                     | –          |
 
 - Real products only. Values the curator was **not** confident about are left out and show up as
-  unknown. **All values are `unverified` / `medium`.**
-- Prices: only widely published launch MSRPs (`kind: msrp`), which are references, not offers.
+  unknown. **All values are `unverified`.** A product can carry values from two sources (e.g. an
+  official page for some attributes and the curated source for others). The two entries then share
+  identical product fields and never record the same attribute.
+- `market-bd-*` adds parts common in Bangladeshi shops: AM4/LGA1700 CPUs, A520/A620/B450/B550/H610
+  boards, value SSDs, single memory modules, Bronze PSUs, budget cases and partner graphics cards.
+- Prices: only widely published launch MSRPs (`kind: msrp`), which are references, not offers. No
+  shop prices are in the seed. Shop prices are added from a shop's page by hand (`kind: manual`)
+  or from the shop's own feed (`kind: feed`), never scraped.
 - Before any public deployment, verify the dataset against manufacturer documentation (backlog
   B-01) and record per-value source URLs.
+
+### Product names (D-019)
+
+`name` is the manufacturer's official product name, as on the product page or box label, without
+the manufacturer (stored separately): `Ryzen 5 5600G`, `PRIME H610M-E D4`,
+`GeForce RTX 4060 VENTUS 2X BLACK 8G OC`. The box part number goes in `modelNumber`. Never use a shop's
+listing title. `validateProductName` rejects prices and currencies, shop phrases ("best price",
+"original", "warranty", "in BD"…), emoji, `|` separators and a repeated manufacturer, and every
+product upsert enforces it. To correct a name, change `name` and list the old one in
+`formerNames`. The product keeps its id and takes the canonical slug of the new name.
+
+### Shops and shop prices in import files
+
+```json
+{
+  "retailers": [
+    {
+      "slug": "star-tech",
+      "name": "Star Tech",
+      "region": "BD",
+      "kind": "retailer",
+      "websiteUrl": "https://www.startech.com.bd",
+      "locations": "Outlets in several cities; head office in Dhaka",
+      "sourceUrl": "https://www.startech.com.bd/component",
+      "verifiedOn": "2026-12-13"
+    }
+  ],
+  "prices": [
+    {
+      "product": "amd-ryzen-5-5600g",
+      "retailer": "star-tech",
+      "amount": 13500,
+      "currency": "BDT",
+      "availability": "in_stock",
+      "url": "https://…product page…",
+      "observedAt": "2026-12-13"
+    }
+  ]
+}
+```
+
+(The price above only illustrates the format. No shop prices are recorded yet.) `region` must be a
+supported country (D-020) and `kind` one of `retailer`, `distributor`, `marketplace`. A price takes
+its country from the shop. Unknown products or shops fail the whole file. Re-importing the same
+observation (shop, product, amount, time) adds nothing.
 
 ## 6. Curation guidelines
 

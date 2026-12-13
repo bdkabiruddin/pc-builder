@@ -37,7 +37,7 @@ import {
   QUALITY_OPTIONS,
   SORT_OPTIONS,
 } from "@/server/catalog/queries";
-import { env } from "@/server/config/env";
+import { userRegion } from "@/server/pricing/user-region";
 import { getDb } from "@/server/db";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -115,17 +115,12 @@ async function Listing({
   });
   const query = parsed.success ? parsed.data : ProductListQuery.parse({ category: category.code });
   const filters = parseFilterParams(category.code, entries);
-  const config = env();
+  const region = await userRegion();
   const currencyParam = CurrencyCodeSchema.safeParse(get("currency"));
-  const currency = currencyParam.success ? currencyParam.data : config.DEFAULT_CURRENCY;
+  const currency = currencyParam.success ? currencyParam.data : region.currency;
   const db = await getDb();
   const [result, manufacturers] = await Promise.all([
-    listProductsWithPrices(
-      db,
-      query,
-      { currency, region: config.DEFAULT_REGION },
-      { filters, facets: true },
-    ),
+    listProductsWithPrices(db, query, { currency, region: region.code }, { filters, facets: true }),
     listManufacturerFacets(db, category.code),
   ]);
 
@@ -143,7 +138,7 @@ async function Listing({
     <CatalogForm
       action={path}
       resetKey={resetKey}
-      defaults={{ sort: "relevance", quality: "any", currency: config.DEFAULT_CURRENCY }}
+      defaults={{ sort: "relevance", quality: "any", currency: region.currency }}
       className="grid grid-cols-1 gap-6 lg:grid-cols-[272px_minmax(0,1fr)]"
     >
       <FilterSidebar className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
