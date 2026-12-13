@@ -33,7 +33,7 @@ export function ThemeToggle() {
           // Storage unavailable (private mode): the choice lasts for this page only.
         }
       }}
-      className="inline-flex size-9 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+      className="inline-flex size-9 items-center justify-center rounded-lg pointer-coarse:size-10 text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
     >

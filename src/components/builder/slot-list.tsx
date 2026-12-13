@@ -72,13 +72,13 @@ export function SlotList({
               return (
                 <li key={category.code} className="p-3 sm:px-4">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-sm font-semibold">{category.label}</span>
                       {requirement?.state === "missing" ? (
                         <Badge tone="attention">Required</Badge>
                       ) : null}
                       {requirement?.state === "not_required" && entries.length === 0 ? (
-                        <Badge title={requirement.reason}>Optional · {requirement.reason}</Badge>
+                        <Badge>Optional</Badge>
                       ) : null}
                     </div>
                     {canAdd ? (
@@ -100,11 +100,21 @@ export function SlotList({
                         data-print="hide"
                       >
                         <PlusIcon className="size-4" />
-                        {entries.length === 0 ? `Add ${category.label}` : "Add another"}
+                        {entries.length === 0 ? (
+                          <>
+                            {/* Phones: short label; the accessible name stays "Add <part>". */}
+                            <span className="sm:hidden">Add</span>
+                            <span className="hidden sm:inline">Add {category.label}</span>
+                          </>
+                        ) : (
+                          "Add another"
+                        )}
                       </Button>
                     ) : null}
                   </div>
-                  {requirement?.state === "missing" && requirement.reason ? (
+                  {requirement?.reason &&
+                  (requirement.state === "missing" ||
+                    (requirement.state === "not_required" && entries.length === 0)) ? (
                     <p className="mt-1 text-xs text-fg-muted">{requirement.reason}</p>
                   ) : null}
                   {entries.length > 0 ? (
@@ -149,7 +159,7 @@ export function SlotList({
                                 >
                                   <button
                                     type="button"
-                                    className="inline-flex size-7 items-center justify-center text-fg-muted hover:text-fg disabled:opacity-40"
+                                    className="inline-flex size-7 items-center justify-center text-fg-muted hover:text-fg disabled:opacity-40 pointer-coarse:size-10"
                                     onClick={() => actions.onQuantity(index, item.quantity - 1)}
                                     disabled={item.quantity <= 1}
                                     aria-label="Decrease quantity"
@@ -164,7 +174,7 @@ export function SlotList({
                                   </span>
                                   <button
                                     type="button"
-                                    className="inline-flex size-7 items-center justify-center text-fg-muted hover:text-fg disabled:opacity-40"
+                                    className="inline-flex size-7 items-center justify-center text-fg-muted hover:text-fg disabled:opacity-40 pointer-coarse:size-10"
                                     onClick={() => actions.onQuantity(index, item.quantity + 1)}
                                     disabled={item.quantity >= category.slot.maxQuantity}
                                     aria-label="Increase quantity"

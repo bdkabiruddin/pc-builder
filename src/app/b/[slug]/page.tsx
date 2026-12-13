@@ -222,7 +222,7 @@ async function SharedBuild({
                       href={linkFor({ currency: code })}
                       aria-current={code === currency ? "true" : undefined}
                       className={cn(
-                        "rounded px-1 font-medium",
+                        "rounded px-1 font-medium pointer-coarse:px-2.5 pointer-coarse:py-2",
                         code === currency
                           ? "bg-accent-soft text-accent"
                           : "text-fg-muted hover:text-fg",

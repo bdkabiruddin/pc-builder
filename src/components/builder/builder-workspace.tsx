@@ -32,6 +32,7 @@ import { FindingsPanel } from "./findings-panel";
 import { SavePanel } from "./save-panel";
 import { savedBuildsStore } from "./saved-builds-store";
 import { SlotList } from "./slot-list";
+import { MobileBuildBar } from "./mobile-build-bar";
 import { SummaryPanel } from "./summary-panel";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -406,7 +407,11 @@ export function BuilderWorkspace({ defaultRegion }: { defaultRegion: RegionCode 
           </label>
           <SlotList items={draft.items} evaluation={current} actions={actions} />
         </div>
-        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start" aria-label="Build summary">
+        <aside
+          id="build-summary"
+          className="space-y-4 lg:sticky lg:top-20 lg:self-start"
+          aria-label="Build summary"
+        >
           <SummaryPanel
             evaluation={current}
             currency={currency}
@@ -452,6 +457,7 @@ export function BuilderWorkspace({ defaultRegion }: { defaultRegion: RegionCode 
         </aside>
       </div>
 
+      <MobileBuildBar evaluation={current} pending={pending && items.length > 0} />
       <ComponentPicker
         request={picker}
         buildItems={requestBody.items}

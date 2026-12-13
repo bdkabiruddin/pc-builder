@@ -236,7 +236,7 @@ export function ComponentPicker({
         setFiltersOpen(false);
         onClose();
       }}
-      className="m-auto h-[min(860px,94dvh)] w-[min(1160px,96vw)] rounded-2xl border border-border bg-surface p-0 text-fg shadow-md backdrop:bg-transparent"
+      className="m-auto h-[min(860px,94dvh)] w-[min(1160px,96vw)] rounded-2xl border border-border bg-surface p-0 text-fg shadow-md backdrop:bg-transparent max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0"
     >
       {request && category ? (
         <div className="flex h-full flex-col">

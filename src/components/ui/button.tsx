@@ -13,10 +13,11 @@ const variants: Record<Variant, string> = {
   ghost: "text-fg-muted hover:bg-surface-2 hover:text-fg",
   danger: "text-bad hover:bg-bad-soft",
 };
+// Touch screens get taller targets (40–44 px); mouse users keep the compact sizes.
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-2.5 text-sm",
-  md: "h-9 px-3.5 text-sm",
-  lg: "h-11 px-5 text-base",
+  sm: "h-8 px-2.5 text-sm pointer-coarse:h-10 pointer-coarse:px-3",
+  md: "h-9 px-3.5 text-sm pointer-coarse:h-11",
+  lg: "h-11 px-5 text-base pointer-coarse:h-12",
 };
 
 export function buttonClass(

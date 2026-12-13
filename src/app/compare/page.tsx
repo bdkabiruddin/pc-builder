@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { type CSSProperties, Suspense } from "react";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
 import { PriceTag } from "@/components/catalog/price-tag";
 import { Badge } from "@/components/ui/badge";
@@ -78,9 +78,11 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
       if (cell) tally.set(cell.verification, (tally.get(cell.verification) ?? 0) + 1);
   }
   const dominant = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "verified";
-  const gridTemplate = {
-    gridTemplateColumns: `minmax(9rem, 14rem) repeat(${products.length}, minmax(11rem, 1fr))`,
-  };
+  // Phones: each specification label sits on its own line above the values, so two or three
+  // products fit side by side; wider screens keep a label column.
+  const columns = { "--cols": products.length } as CSSProperties;
+  const rowGrid =
+    "grid grid-cols-[repeat(var(--cols),minmax(7rem,1fr))] sm:grid-cols-[minmax(9rem,14rem)_repeat(var(--cols),minmax(11rem,1fr))]";
 
   return (
     <>
@@ -97,7 +99,7 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
               href={compareUrl(slugs, onlyDifferences, code === region.currency ? undefined : code)}
               aria-current={code === currency ? "true" : undefined}
               className={cn(
-                "rounded px-1.5 py-0.5 font-medium",
+                "rounded px-1.5 py-0.5 font-medium pointer-coarse:px-2.5 pointer-coarse:py-2",
                 code === currency ? "bg-accent-soft text-accent" : "text-fg-muted hover:text-fg",
               )}
             >
@@ -134,20 +136,24 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
         <div
           role="table"
           aria-label={`Comparison of ${products.map((product) => product.name).join(", ")}`}
-          className="min-w-max"
+          className="min-w-max max-sm:min-w-[calc(var(--cols)*7rem)]"
+          style={columns}
         >
-          <div role="row" className="grid border-b border-border bg-surface-2" style={gridTemplate}>
+          <div role="row" className={cn(rowGrid, "border-b border-border bg-surface-2")}>
             <div
               role="columnheader"
-              className="sticky left-0 bg-surface-2 p-3 text-xs font-semibold text-fg-muted uppercase"
+              className="col-span-full bg-surface-2 px-3 pt-3 text-xs font-semibold text-fg-muted uppercase sm:sticky sm:left-0 sm:col-span-1 sm:p-3"
             >
               {category.label}
             </div>
-            {products.map((product) => (
+            {products.map((product, index) => (
               <div
                 role="columnheader"
                 key={product.id}
-                className="flex flex-col gap-2 border-l border-border p-3"
+                className={cn(
+                  "flex flex-col gap-2 border-l border-border p-3",
+                  index === 0 && "max-sm:border-l-0",
+                )}
               >
                 <div className="flex items-start justify-between gap-2">
                   <Link
@@ -166,7 +172,7 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
                         onlyDifferences,
                         currencyArg,
                       )}
-                      className="inline-flex size-6 shrink-0 items-center justify-center rounded text-fg-muted hover:bg-surface-3 hover:text-fg"
+                      className="inline-flex size-6 shrink-0 items-center justify-center rounded text-fg-muted hover:bg-surface-3 hover:text-fg pointer-coarse:size-9"
                       aria-label={`Remove ${product.name} from comparison`}
                     >
                       <XIcon className="size-3.5" />
@@ -180,7 +186,7 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
                 />
                 <Link
                   href={`/builder?add=${product.category}:${product.id}`}
-                  className={buttonClass("secondary", "sm", "self-start")}
+                  className={buttonClass("secondary", "sm", "self-start max-sm:self-stretch")}
                 >
                   Add to build
                 </Link>
@@ -197,14 +203,14 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
                 role="row"
                 key={row.key}
                 className={cn(
-                  "grid border-b border-border last:border-0",
+                  rowGrid,
+                  "border-b border-border last:border-0",
                   row.differs && "bg-attention-soft/20",
                 )}
-                style={gridTemplate}
               >
                 <div
                   role="rowheader"
-                  className="sticky left-0 bg-surface p-3 text-sm text-fg-muted"
+                  className="col-span-full px-3 pt-2.5 text-xs font-medium text-fg-muted sm:sticky sm:left-0 sm:col-span-1 sm:bg-surface sm:p-3 sm:text-sm sm:font-normal"
                 >
                   {row.label}
                   {row.better ? (
@@ -218,7 +224,8 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
                     role="cell"
                     key={index}
                     className={cn(
-                      "border-l border-border p-3 text-sm",
+                      "border-l border-border px-3 pt-1 pb-2.5 text-sm sm:p-3",
+                      index === 0 && "max-sm:border-l-0",
                       row.best.includes(index) && "bg-ok-soft",
                     )}
                   >
@@ -230,7 +237,7 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
                           {cell.verification !== dominant ? (
                             <Badge
                               tone={cell.verification === "disputed" ? "bad" : "attention"}
-                              className="text-[10px]"
+                              className="text-[11px]"
                             >
                               {cell.verification}
                             </Badge>

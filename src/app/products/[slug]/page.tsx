@@ -371,7 +371,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
               ) : null}
               {missingOther.length > 0 ? (
                 <details className="text-fg-muted">
-                  <summary className="cursor-pointer text-sm">
+                  <summary className="cursor-pointer text-sm pointer-coarse:py-2">
                     {missingOther.length} other unknown specifications
                   </summary>
                   <p className="mt-1 text-xs">

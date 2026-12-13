@@ -141,7 +141,11 @@ async function Listing({
       defaults={{ sort: "relevance", quality: "any", currency: region.currency }}
       className="grid grid-cols-1 gap-6 lg:grid-cols-[272px_minmax(0,1fr)]"
     >
-      <FilterSidebar className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+      <FilterSidebar
+        className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1"
+        contentClassName="space-y-4"
+        resultCount={result.total}
+      >
         <label
           className="flex flex-col gap-1 text-xs font-medium text-fg-muted"
           htmlFor="catalog-q"
@@ -219,52 +223,55 @@ async function Listing({
             {query.q ? ` matching "${query.q}"` : ""} <PendingIndicator />
           </p>
           <FiltersToggle activeCount={filterCount} />
-          <label
-            className="flex flex-col gap-1 text-xs font-medium text-fg-muted"
-            htmlFor="catalog-sort"
-          >
-            Sort by
-            <select
-              id="catalog-sort"
-              name="sort"
-              defaultValue={query.sort}
-              className="h-9 max-w-64 rounded-lg border border-border-strong bg-bg px-2 text-sm text-fg"
+          {/* Phones: sort, currency and Apply share one row. */}
+          <div className="flex w-full items-end gap-2 sm:w-auto sm:gap-3">
+            <label
+              className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-fg-muted sm:flex-none"
+              htmlFor="catalog-sort"
             >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {SORT_LABELS[option]}
-                </option>
-              ))}
-              <optgroup label="By specification">
-                {sortOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+              Sort by
+              <select
+                id="catalog-sort"
+                name="sort"
+                defaultValue={query.sort}
+                className="h-9 w-full rounded-lg border border-border-strong bg-bg px-2 text-sm text-fg pointer-coarse:h-11 sm:max-w-64"
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {SORT_LABELS[option]}
                   </option>
                 ))}
-              </optgroup>
-            </select>
-          </label>
-          <label
-            className="flex flex-col gap-1 text-xs font-medium text-fg-muted"
-            htmlFor="catalog-currency"
-          >
-            Prices in
-            <select
-              id="catalog-currency"
-              name="currency"
-              defaultValue={currency}
-              className="h-9 rounded-lg border border-border-strong bg-bg px-2 text-sm text-fg"
+                <optgroup label="By specification">
+                  {sortOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+            <label
+              className="flex flex-col gap-1 text-xs font-medium text-fg-muted"
+              htmlFor="catalog-currency"
             >
-              {CURRENCY_CODES.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className={buttonClass("secondary", "md")}>
-            Apply
-          </button>
+              Prices in
+              <select
+                id="catalog-currency"
+                name="currency"
+                defaultValue={currency}
+                className="h-9 rounded-lg border border-border-strong bg-bg px-2 text-sm text-fg pointer-coarse:h-11"
+              >
+                {CURRENCY_CODES.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className={buttonClass("secondary", "md")}>
+              Apply
+            </button>
+          </div>
         </div>
 
         {active.length > 0 || query.manufacturer || query.quality !== "any" ? (

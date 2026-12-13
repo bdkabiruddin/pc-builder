@@ -10,6 +10,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { XIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { formParams } from "./filter-panel";
 
@@ -117,21 +118,97 @@ export function CatalogForm({
   );
 }
 
-/** Sidebar that is always visible on large screens and toggled on small ones. */
+const FILTERS_CLOSE_ID = "filters-close";
+const FILTERS_TOGGLE_ID = "filters-toggle";
+
+/**
+ * Filters: a sidebar on large screens; on smaller screens a full-screen sheet opened by
+ * FiltersToggle, with the results count and a button back to the results. Filters apply as they
+ * change, so closing the sheet shows the updated list.
+ */
 export function FilterSidebar({
   children,
   className,
+  contentClassName,
+  resultCount,
 }: {
   children: ReactNode;
   className?: string;
+  contentClassName?: string;
+  resultCount?: number;
 }) {
-  const { filtersOpen } = useCatalogForm();
+  const { filtersOpen, toggleFilters, pending } = useCatalogForm();
+
+  useEffect(() => {
+    if (!filtersOpen || window.matchMedia("(min-width: 1024px)").matches) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden"; // the page behind the sheet must not scroll
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") toggleFilters();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [filtersOpen, toggleFilters]);
+
   return (
     <aside
       aria-label="Filters"
-      className={cn(filtersOpen ? "block" : "hidden", "lg:block", className)}
+      className={cn(
+        filtersOpen
+          ? "max-lg:fixed max-lg:inset-0 max-lg:z-50 max-lg:flex max-lg:flex-col max-lg:bg-bg"
+          : "hidden",
+        "lg:block",
+        className,
+      )}
     >
-      {children}
+      {filtersOpen ? (
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2 lg:hidden">
+          <h2 className="text-base font-semibold">Filters</h2>
+          <button
+            id={FILTERS_CLOSE_ID}
+            type="button"
+            onClick={() => {
+              toggleFilters();
+              requestAnimationFrame(() => document.getElementById(FILTERS_TOGGLE_ID)?.focus());
+            }}
+            aria-label="Close filters"
+            className="inline-flex size-10 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg"
+          >
+            <XIcon className="size-5" />
+          </button>
+        </div>
+      ) : null}
+      <div
+        className={cn(
+          filtersOpen &&
+            "max-lg:flex-1 max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:p-4",
+          contentClassName,
+        )}
+      >
+        {children}
+      </div>
+      {filtersOpen ? (
+        <div className="border-t border-border bg-surface p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              toggleFilters();
+              requestAnimationFrame(() => document.getElementById(FILTERS_TOGGLE_ID)?.focus());
+            }}
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-accent font-medium text-accent-fg shadow-sm hover:bg-accent-hover"
+          >
+            {pending
+              ? "Updating…"
+              : resultCount === undefined
+                ? "Show results"
+                : `Show ${resultCount} ${resultCount === 1 ? "result" : "results"}`}
+          </button>
+        </div>
+      ) : null}
     </aside>
   );
 }
@@ -140,10 +217,16 @@ export function FiltersToggle({ activeCount }: { activeCount: number }) {
   const { filtersOpen, toggleFilters } = useCatalogForm();
   return (
     <button
+      id={FILTERS_TOGGLE_ID}
       type="button"
-      onClick={toggleFilters}
+      onClick={() => {
+        toggleFilters();
+        if (!filtersOpen) {
+          requestAnimationFrame(() => document.getElementById(FILTERS_CLOSE_ID)?.focus());
+        }
+      }}
       aria-expanded={filtersOpen}
-      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium shadow-sm lg:hidden"
+      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium shadow-sm pointer-coarse:h-10 lg:hidden"
     >
       Filters{activeCount > 0 ? ` (${activeCount})` : ""}
     </button>

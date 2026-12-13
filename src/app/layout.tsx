@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CompareTray } from "@/components/compare/compare-tray";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ActiveMobileTabBar, MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { THEME_INIT_SCRIPT } from "@/components/layout/theme-toggle";
 import "./globals.css";
 
@@ -34,7 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-dvh flex-col antialiased">
+      {/* Phones: bottom padding keeps content clear of the fixed tab bar. */}
+      <body className="flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] antialiased sm:pb-0">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:shadow-md"
@@ -49,6 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Depends on the URL and local storage: streamed so every route keeps a static shell. */}
         <Suspense fallback={null}>
           <CompareTray />
+        </Suspense>
+        {/* The active tab depends on the URL: stream it so every route keeps a static shell. */}
+        <Suspense fallback={<MobileTabBar pathname={null} />}>
+          <ActiveMobileTabBar />
         </Suspense>
       </body>
     </html>

@@ -4,6 +4,26 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Mobile-optimized layout (2026-12-13)
+
+**Added**
+
+- Bottom tab bar on phones (Builder, Components, Shops, Methodology). The header shows the logo,
+  the country as a code (e.g. "BD") and the theme toggle (D-021).
+- Builder: a status bar pinned to the bottom on phones and tablets (verdict, completion, load,
+  price), linking to the full summary.
+- Catalog filters open as a full-screen sheet on phones and tablets, with "Show N results".
+- Phone end-to-end tests (`e2e/mobile.spec.ts`), including accessibility checks.
+
+**Changed**
+
+- Part picker is full-screen on phones. Slot rows no longer overlap. "Optional" reasons are on
+  their own line, and phones show a short "Add" label.
+- Compare on phones: labels above values, so two or three products fit side by side.
+- Touch screens get larger buttons, filter rows, toggles and links (40–48 px). Form fields use
+  16 px text on phones, so focusing them no longer zooms the page. No text under 11 px.
+- Next.js dev badge hidden (`devIndicators: false`).
+
 ### Countries, shops and Bangladesh-market products (2026-12-13)
 
 **Added**

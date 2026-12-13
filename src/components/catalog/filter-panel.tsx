@@ -39,7 +39,7 @@ function OptionList({ facet, selection }: { facet: FacetResult; selection: Filte
     <label
       key={option.value}
       className={cn(
-        "flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-surface-2",
+        "flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-surface-2 pointer-coarse:py-2.5",
         option.count === 0 && !chosen.has(option.value) && "text-fg-subtle",
       )}
     >
@@ -49,7 +49,7 @@ function OptionList({ facet, selection }: { facet: FacetResult; selection: Filte
         name={`f.${facet.id}`}
         value={option.value}
         defaultChecked={chosen.has(option.value)}
-        className="size-4 accent-[var(--accent)]"
+        className="size-4 accent-[var(--accent)] pointer-coarse:size-5"
       />
       <span className="min-w-0 truncate">{option.label}</span>
       {count(option.count)}
@@ -60,7 +60,7 @@ function OptionList({ facet, selection }: { facet: FacetResult; selection: Filte
       {visible.map(render)}
       {hidden.length > 0 ? (
         <details>
-          <summary className="cursor-pointer px-1.5 py-1 text-xs font-medium text-accent select-none hover:underline">
+          <summary className="cursor-pointer px-1.5 py-1 text-xs font-medium text-accent select-none hover:underline pointer-coarse:py-2.5 pointer-coarse:text-sm">
             Show {hidden.length} more
           </summary>
           <div className="mt-0.5 space-y-0.5">{hidden.map(render)}</div>
@@ -84,7 +84,7 @@ function BooleanOptions({ facet, selection }: { facet: FacetResult; selection: F
       ].map((option) => (
         <label
           key={option.value}
-          className="flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 py-1 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
+          className="flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 py-1 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent-soft pointer-coarse:px-3 pointer-coarse:py-2"
         >
           <input
             id={filterInputId(facet.id, option.value || "any")}
@@ -165,7 +165,7 @@ export function FilterPanel({
           open={facet.active || KEY_FACETS.has(facet.id) || index < OPEN_FACETS}
           className="group py-2"
         >
-          <summary className="flex cursor-pointer items-center gap-2 py-1 text-sm font-medium select-none">
+          <summary className="flex cursor-pointer items-center gap-2 py-1 text-sm font-medium select-none pointer-coarse:py-2.5">
             <span className="min-w-0 flex-1 truncate">
               {facet.label}
               {facet.unit && facet.kind === "range" ? (

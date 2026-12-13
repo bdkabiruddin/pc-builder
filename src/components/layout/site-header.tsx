@@ -28,7 +28,7 @@ export function Logo() {
           opacity="0.7"
         />
       </svg>
-      <span className="hidden sm:inline">
+      <span>
         PC<span className="text-accent">Builder</span>
       </span>
     </span>
@@ -47,10 +47,15 @@ export function SiteHeader() {
       data-print="hide"
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
-        <Link href="/" aria-label="PC Builder home" className="shrink-0">
+        <Link href="/" aria-label="PC Builder home" className="-m-1 shrink-0 rounded-lg p-1">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        {/* Phones use the bottom tab bar (MobileTabBar) instead of this row. */}
+        <div className="flex-1 sm:hidden" />
+        <nav
+          aria-label="Main"
+          className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:flex"
+        >
           {/* The active link depends on the URL: stream it so every route keeps a static shell. */}
           <Suspense fallback={<NavLinks pathname={null} />}>
             <ActiveNavLinks />

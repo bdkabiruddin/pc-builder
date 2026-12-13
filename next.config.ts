@@ -60,6 +60,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // The idle dev badge covers the mobile tab bar; errors and DevTools still appear when needed.
+  devIndicators: false,
   poweredByHeader: false,
   ...(isDev ? { allowedDevOrigins: devAllowedOrigins() } : {}),
   /** Native/WASM database drivers and the logger must not be bundled. */

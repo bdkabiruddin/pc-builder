@@ -65,7 +65,7 @@ function ShopCard({ shop }: { shop: RetailerSummary }) {
             href={shop.websiteUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+            className="inline-flex items-center gap-1 font-medium text-accent hover:underline pointer-coarse:min-h-10"
           >
             {hostOf(shop.websiteUrl)}
             <ExternalIcon className="size-3.5" />
@@ -86,7 +86,7 @@ function ShopCard({ shop }: { shop: RetailerSummary }) {
                   href={shop.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="underline hover:text-fg"
+                  className="underline hover:text-fg pointer-coarse:inline-block pointer-coarse:py-2"
                 >
                   source
                 </a>

@@ -305,3 +305,24 @@ the chosen country, or say plainly that none is recorded.
 builder applies until the country changes. The Bangladesh shop list (21 entries) was confirmed
 from each shop's own website on 2026-12-13. The other countries' shops are well-known chains not
 yet checked by us and are labelled so.
+
+## D-021 Mobile navigation and touch sizing
+
+**Date:** 2026-12-13 · **Status:** Accepted (product owner asked for a mobile-optimized app)
+
+**Context.** On a 390 px phone the header could show only one nav link next to the country
+selector. The builder's status sat below 15 part slots. Filters opened above a long results list.
+The compare label column left room for one product. Every form field used 14 px text, which
+makes iOS zoom in on focus. Many tap targets were 16–28 px.
+
+**Decision.** Phones get a fixed bottom tab bar for the four main sections and a compact header
+(logo, country code, theme). The builder pins a one-line status bar above the tab bar. The part
+picker and the catalog filters become full-screen. Compare stacks labels above values. Touch
+sizing uses Tailwind's `pointer-coarse:` variants, so touch screens of any width get 40–48 px
+controls while mouse users keep the dense desktop layout. Form fields are 16 px below `sm`. The
+Next.js dev badge is turned off (`devIndicators: false`) because it covered the tab bar when the
+dev server is used from a phone; errors still show.
+
+**Consequences.** Fixed bars use about 56 px (tab bar) plus 56 px (builder status) of a phone's
+height. Pages pad their bottom accordingly. Two elements are named "Main" navigation, but only one
+is ever displayed.

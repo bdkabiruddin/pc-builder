@@ -97,7 +97,7 @@ export function SummaryPanel({
             </p>
             {power.lines.length > 0 ? (
               <details className="text-xs">
-                <summary className="cursor-pointer text-fg-muted select-none hover:text-fg">
+                <summary className="cursor-pointer text-fg-muted select-none hover:text-fg pointer-coarse:py-2">
                   Breakdown · {power.confidence} confidence · model {power.modelVersion}
                 </summary>
                 <table className="mt-2 w-full">
@@ -121,7 +121,7 @@ export function SummaryPanel({
                                   ? "unknown"
                                   : "neutral"
                             }
-                            className="text-[10px]"
+                            className="text-[11px]"
                           >
                             {line.basis ? BASIS_LABEL[line.basis] : "unknown"}
                           </Badge>
@@ -145,7 +145,7 @@ export function SummaryPanel({
             id="currency"
             value={currency}
             onChange={(event) => onCurrencyChange(event.target.value as CurrencyCode)}
-            className="h-8 rounded-lg border border-border-strong bg-bg px-2 text-sm"
+            className="h-8 rounded-lg border border-border-strong bg-bg px-2 text-sm pointer-coarse:h-10"
           >
             {CURRENCY_CODES.map((code) => (
               <option key={code} value={code}>
@@ -181,7 +181,7 @@ export function SummaryPanel({
                     {index > 0 ? ", " : ""}
                     <button
                       type="button"
-                      className="font-medium text-accent hover:underline"
+                      className="font-medium text-accent hover:underline pointer-coarse:px-2 pointer-coarse:py-2"
                       onClick={() => onCurrencyChange(entry.currency as CurrencyCode)}
                     >
                       {entry.currency}

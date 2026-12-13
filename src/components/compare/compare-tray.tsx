@@ -26,7 +26,7 @@ export function CompareTray() {
       role="region"
       aria-label="Comparison selection"
       data-print="hide"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 shadow-md backdrop-blur"
+      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-surface/95 shadow-md backdrop-blur sm:bottom-0"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:px-6">
         <p className="shrink-0 text-sm font-medium">

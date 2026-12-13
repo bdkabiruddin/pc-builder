@@ -17,7 +17,8 @@ const DEFAULT_REGION: RegionCode = isRegionCode(process.env.DEFAULT_REGION)
 
 export default function BuilderPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    // Below lg a status bar is pinned to the bottom: keep the last controls clear of it.
+    <div className="mx-auto max-w-7xl px-4 py-8 max-lg:pb-24 sm:px-6">
       <div className="mb-6 flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Build your PC</h1>
         <p className="text-fg-muted">

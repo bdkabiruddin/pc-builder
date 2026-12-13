@@ -133,6 +133,32 @@
   }
 }
 
+/*
+ * Phones zoom the page when a form field with text under 16px gets focus. Unlayered, so it wins
+ * over size utilities such as text-sm on small screens only.
+ */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@layer base {
+  html {
+    /* Anchor jumps clear the sticky header and the fixed mobile bars. */
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: 5rem;
+  }
+  button,
+  summary,
+  a,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
 @layer utilities {
   .tabular {
     font-variant-numeric: tabular-nums;

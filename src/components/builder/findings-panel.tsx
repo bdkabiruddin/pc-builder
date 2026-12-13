@@ -88,7 +88,7 @@ function FindingItem({ finding }: { finding: Finding }) {
         </div>
       ) : null}
       <details className="mt-2 text-xs text-fg-muted">
-        <summary className="cursor-pointer select-none hover:text-fg">
+        <summary className="cursor-pointer select-none hover:text-fg pointer-coarse:py-2">
           Evidence · {finding.confidence} confidence · rule {finding.ruleId} v{finding.ruleVersion}
         </summary>
         {finding.evidence.length > 0 ? (
@@ -152,7 +152,7 @@ export function FindingsPanel({ evaluation }: { evaluation: DraftEvaluationJson 
         const meta = STATUS_META[statusKey];
         return (
           <details key={group.key} open={group.open} className="group">
-            <summary className="flex cursor-pointer items-center gap-2 py-1 text-sm font-semibold select-none">
+            <summary className="flex cursor-pointer items-center gap-2 py-1 text-sm font-semibold select-none pointer-coarse:py-2.5">
               <meta.Icon className={`size-4 ${TONE_TEXT[meta.tone]}`} />
               {group.title}
               <span className="font-mono text-xs font-normal text-fg-subtle">{items.length}</span>

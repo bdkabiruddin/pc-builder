@@ -106,11 +106,33 @@ use the sans font with `tabular-nums` (the mono comma reads poorly).
 - Automated: axe (WCAG 2.1 A/AA) on 6 pages × 2 themes in CI. Still owed: a manual screen-reader
   pass (Phase 8).
 
-## Responsive behaviour
+## Responsive behaviour (mobile first, D-021)
 
-Single column below `lg`. On desktop, the builder summary sticks next to the slot list. No
-horizontal overflow at 390 px is asserted by an E2E test. The header hides the wordmark on small
-screens.
+- **Navigation:** below `sm` the header keeps the logo, the country (code only, e.g. "BD") and the
+  theme toggle. Builder, Components, Shops and Methodology move to a fixed bottom tab bar (icons +
+  labels, `aria-current` on the active tab). Page content has bottom padding so nothing hides
+  behind it.
+- **Builder:** single column below `lg`. A status bar pinned above the tab bar shows the verdict,
+  completion, estimated load and price, and links to the full summary (`#build-summary`). On
+  desktop the summary sticks next to the slot list. Slot rows show "Add" on phones; the accessible
+  name stays "Add <part>". Reasons ("The selected CPU has integrated graphics") go on their own line,
+  never inside a badge.
+- **Part picker:** full-screen on phones, a large centred dialog from `sm`.
+- **Catalog filters:** a sidebar from `lg`; below it, a full-screen sheet with a close button, the
+  page behind locked, Escape to close, and a "Show N results" button. Filters apply as they
+  change, so the sheet can stay open.
+- **Compare:** below `sm` each specification label sits on its own line above the values, so two
+  or three products fit side by side; four scroll inside the table.
+- **Touch targets:** `pointer-coarse:` variants enlarge controls on touch screens only: buttons
+  40–48 px, filter rows and disclosure toggles about 40 px, currency links and small icon buttons
+  36 px or more. Mouse users keep the compact sizes.
+- **Form fields:** 16 px text below `sm` (an unlayered rule in `globals.css`), because phones zoom
+  the page when a field with smaller text gets focus.
+- **Text:** nothing under 11 px.
+- E2E (`e2e/mobile.spec.ts`, Pixel 7 profile) asserts: no sideways scrolling and no field under
+  16 px on the main pages, the tab bar, the filter sheet (size, focus, stays open, returns focus),
+  the builder status bar and full-screen picker, side-by-side compare, and axe checks on the phone
+  layouts.
 
 ## Print
 
