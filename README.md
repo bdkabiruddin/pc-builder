@@ -32,6 +32,7 @@ npm run dev           # http://localhost:3000
 | ------------------------------------------------ | ------------------------------------------------------------------------------ |
 | `npm run dev` / `build` / `start`                | Next.js dev server / production build / production server                      |
 | `npm test`                                       | Unit + integration tests (Vitest, in-memory PostgreSQL)                        |
+| `npm run test:postgres`                          | Integration suite + seed idempotency on a throwaway real PostgreSQL 17 server  |
 | `npm run test:e2e`                               | Playwright end-to-end + axe accessibility tests (run `npm run build` first)    |
 | `npm run typecheck` / `lint` / `format`          | Static checks                                                                  |
 | `npm run check`                                  | Everything CI's quality job runs                                               |

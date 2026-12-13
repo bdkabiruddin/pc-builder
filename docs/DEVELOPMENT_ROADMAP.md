@@ -74,22 +74,22 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 
 ## Prioritized backlog
 
-| ID   | Pri | Item                                                                                                         | Notes                                         |
-| ---- | --- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| B-01 | P0  | Verify seed data against manufacturer documentation (add per-value source URLs) before any public deployment | D-010                                         |
-| B-02 | P0  | First GitHub run of CI, including the PostgreSQL job                                                         | R6                                            |
-| B-03 | P1  | Authentication & RBAC (Phase 2b)                                                                             | Blocks saved builds and admin                 |
-| B-04 | P1  | Saved builds with immutable revisions, duplication, public/unlisted share pages                              |                                               |
-| B-05 | P1  | Admin catalog editing, verification workflow, conflict view                                                  | Needed to fix data at scale                   |
-| B-06 | P1  | Admin rule settings UI with history                                                                          | Engine and table already support settings     |
-| B-07 | P1  | Spec facet filters: **done**. Remaining: expression indexes for hot numeric facets once usage is measured    | D-015                                         |
-| B-08 | P1  | Complete motherboard data (slots, M.2 lane sharing, headers, EPS) for seed boards                            | Most "unverified" verdicts come from this gap |
-| B-09 | P2  | Export (JSON/CSV/Markdown)                                                                                   | Print view exists                             |
-| B-10 | P2  | Build comparison view                                                                                        |                                               |
-| B-11 | P2  | Pricing provider interface, manual entry, CSV feed (BD retailers, BDT)                                       |                                               |
-| B-12 | P3  | Monitor bandwidth check (resolution × refresh × bit depth vs link, DSC)                                      |                                               |
-| B-13 | P3  | Standoff/VRM clearance, radiator thickness, vertical GPU mount, RGB ecosystem checks                         | Needs data first                              |
-| B-14 | P2  | Redis-backed rate limiter before running more than one instance                                              | D-006                                         |
-| B-15 | P3  | Nonce/hash-based CSP                                                                                         | Phase 8                                       |
-| B-16 | P2  | Price-range filter and price sort (needs a stored "current best price" projection per currency)              |                                               |
-| B-17 | P2  | Build comparison (two saved builds side by side)                                                             | Requires B-04                                 |
+| ID   | Pri | Item                                                                                                                                                             | Notes                                         |
+| ---- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| B-01 | P0  | Verify seed data against manufacturer documentation (add per-value source URLs) before any public deployment                                                     | D-010                                         |
+| B-02 | P0  | CI on the self-hosted runner (CT 106): runner registered; real-PostgreSQL suite passes locally (`npm run test:postgres`); first runner run pending the next push | R6                                            |
+| B-03 | P1  | Authentication & RBAC (Phase 2b)                                                                                                                                 | Blocks saved builds and admin                 |
+| B-04 | P1  | Saved builds with immutable revisions, duplication, public/unlisted share pages                                                                                  |                                               |
+| B-05 | P1  | Admin catalog editing, verification workflow, conflict view                                                                                                      | Needed to fix data at scale                   |
+| B-06 | P1  | Admin rule settings UI with history                                                                                                                              | Engine and table already support settings     |
+| B-07 | P1  | Spec facet filters: **done**. Remaining: expression indexes for hot numeric facets once usage is measured                                                        | D-015                                         |
+| B-08 | P1  | Complete motherboard data (slots, M.2 lane sharing, headers, EPS) for seed boards                                                                                | Most "unverified" verdicts come from this gap |
+| B-09 | P2  | Export (JSON/CSV/Markdown)                                                                                                                                       | Print view exists                             |
+| B-10 | P2  | Build comparison view                                                                                                                                            |                                               |
+| B-11 | P2  | Pricing provider interface, manual entry, CSV feed (BD retailers, BDT)                                                                                           |                                               |
+| B-12 | P3  | Monitor bandwidth check (resolution × refresh × bit depth vs link, DSC)                                                                                          |                                               |
+| B-13 | P3  | Standoff/VRM clearance, radiator thickness, vertical GPU mount, RGB ecosystem checks                                                                             | Needs data first                              |
+| B-14 | P2  | Redis-backed rate limiter before running more than one instance                                                                                                  | D-006                                         |
+| B-15 | P3  | Nonce/hash-based CSP                                                                                                                                             | Phase 8                                       |
+| B-16 | P2  | Price-range filter and price sort (needs a stored "current best price" projection per currency)                                                                  |                                               |
+| B-17 | P2  | Build comparison (two saved builds side by side)                                                                                                                 | Requires B-04                                 |

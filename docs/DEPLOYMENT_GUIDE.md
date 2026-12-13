@@ -76,11 +76,22 @@ DATABASE_URL=pglite://./.data/pglite ALLOW_EMBEDDED_DATABASE=true npx next start
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests:
+CI runs on **our own server**, not on GitHub-hosted machines: a self-hosted GitHub Actions runner in
+Proxmox CT 106 (`gh-runner`, 192.168.0.154, runner `gh-runner-pc-builder` in
+`/home/runner/r5`, labels `self-hosted, linux, emneslab`), registered to this repository only.
+Infrastructure details live in the `emneslab` repository (`docs/hosting.md`).
+
+`.github/workflows/ci.yml` runs on pushes to `main`, on pull requests and on manual dispatch:
 
 1. **quality:** typecheck, lint, format check, unit + integration tests with coverage, production build
-2. **postgres:** migrations from scratch on a PostgreSQL 17 service container, then the seed twice
-   (the second run must change nothing)
-3. **e2e:** Playwright (Chromium) functional and axe accessibility tests against a production build
+2. **postgres:** `npm run test:postgres` starts a throwaway PostgreSQL 17 server inside the job
+   (the `embedded-postgres` package: no Docker, no system install), migrates from scratch, seeds
+   twice (the second run must change nothing) and runs the whole integration suite against it
+3. **e2e:** Playwright (Chromium) functional and axe accessibility tests against a production build.
+   The first run installs Chromium's system libraries through the runner's passwordless sudo.
 
-> The workflow has been written and its steps run locally, but it has not run on GitHub yet.
+Run the PostgreSQL job locally with `npm run test:postgres`. It needs no PostgreSQL installation.
+
+Runner maintenance: `systemctl status actions.runner.bdkabiruddin-pc-builder.gh-runner-pc-builder`
+on CT 106. Re-register with a token from
+`gh api -X POST repos/bdkabiruddin/pc-builder/actions/runners/registration-token -q .token`.

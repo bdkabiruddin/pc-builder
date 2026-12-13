@@ -46,6 +46,14 @@ npm run check         # everything CI runs, in order
 The current measured numbers are recorded in [DEVELOPMENT_ROADMAP.md](./DEVELOPMENT_ROADMAP.md) at
 each milestone. They are never estimated.
 
+## Running against real PostgreSQL
+
+`npm run test:postgres` starts a throwaway PostgreSQL 17 server (`embedded-postgres`), checks
+migrations and seed idempotency, then runs `tests/integration` with `TEST_DATABASE_URL` set. In
+that mode `createTestDatabase()` gives every test file its own database on that server and drops
+it afterwards. The same suite therefore runs on PGlite (`npm test`) and on PostgreSQL. First run on
+2026-12-13: 50/50 passed on PostgreSQL 17.12, and the seed was idempotent.
+
 ## Running end-to-end tests
 
 `npm run test:e2e` builds nothing by itself: run `npm run build` first. Playwright then migrates and
