@@ -1,0 +1,80 @@
+# UI / UX Guidelines
+
+## Principles
+
+1. **Explain, don't just flag.** Every non-green state answers: what is wrong, which parts are
+   involved, which specification values led there, how sure we are, and what to do.
+2. **Unknown looks different from bad.** Unknown uses a neutral slate tone with a dashed outline and
+   a "?" icon. It is never red (not a failure) and never green (not a pass).
+3. **Density with hierarchy.** Experts get dense spec rows in a monospaced, tabular font. Beginners
+   get a verdict, a completion bar and plain-language summaries first.
+4. **Honest numbers.** Prices show their kind and freshness. Power lines show their basis. Totals
+   say how many parts are priced.
+5. **Works without JavaScript where possible.** Catalog search and filters are plain GET forms. The
+   builder needs JavaScript (it is an interactive tool).
+
+## Design tokens (`src/app/globals.css`)
+
+Semantic tokens only. Components never use raw palette colors.
+
+| Token                                                      | Use                                                        |
+| ---------------------------------------------------------- | ---------------------------------------------------------- |
+| `bg`, `surface`, `surface-2`, `surface-3`                  | Page, cards, raised/hover areas, tracks                    |
+| `border`, `border-strong`                                  | Dividers, input borders                                    |
+| `fg`, `fg-muted`, `fg-subtle`                              | Text hierarchy (`fg-subtle` still meets 4.5:1 on surfaces) |
+| `accent`, `accent-hover`, `accent-fg`, `accent-soft`       | Primary actions, links, focus                              |
+| `ok`, `limited`, `attention`, `unknown`, `bad` (+ `-soft`) | Compatibility statuses only                                |
+
+Themes: `[data-theme="light" | "dark"]` on `<html>`, set before first paint by an inline script
+(stored preference, else the OS preference). Tailwind's `dark:` variant follows `data-theme`.
+Colors are defined in OKLCH. Light-mode status foregrounds were darkened to pass axe contrast
+checks (verified by `e2e/accessibility.spec.ts`).
+
+**Status → tone mapping** (`src/components/compat/status.tsx`): compatible → ok (check), limited →
+limited (info), attention → attention (warning triangle), unknown → unknown (question,
+dashed), incompatible → bad (cross). Icons always accompany color (never color alone).
+
+Typography: Geist Sans for UI text, Geist Mono for specification values (tabular figures). Prices
+use the sans font with `tabular-nums` (the mono comma reads poorly).
+
+## Components
+
+- `components/ui/*`: Button/ButtonLink, Badge (`TONE_SURFACE`, `TONE_TEXT` maps; never build
+  Tailwind class names dynamically), Card/CardHeader, Progress (ARIA progressbar), Skeleton, icons.
+- `components/compat/*`: StatusBadge, VerdictBadge, VerificationBadge, ConfidenceBadge.
+- `components/catalog/*`: SpecSummary (unknown values shown in italics as "unknown"),
+  DataQualityMeter (known % in amber, verified % in green), PriceTag.
+- `components/builder/*`: workspace, slot list, picker dialog, summary, findings.
+
+## Interaction patterns
+
+- **Picker:** native `<dialog>` with `showModal()` for focus trapping, Escape and an inert
+  background. Search is debounced (180 ms), and results show key specs, data quality and price.
+- **Live evaluation:** debounced (200 ms) and cancellable. The previous result stays visible,
+  marked "Checking…" (`aria-busy`). Out-of-order responses are discarded.
+- **Destructive actions:** Clear asks for confirmation. Opening a share link while a draft exists
+  shows a banner asking whether to replace it. User work is never overwritten silently.
+- **Errors:** inline banners with `role="alert"` and a recovery action where possible (e.g. "Remove
+  unavailable parts").
+- **Loading:** skeletons that match the final layout (streamed via `<Suspense>`).
+- **Empty states:** explain what to do next (e.g. "Add at least two related parts…").
+
+## Accessibility checklist
+
+- Skip link to `#main`. Landmarks: banner, nav "Main", main, complementary "Build summary",
+  region "Build status", contentinfo.
+- Every icon-only button has an `aria-label`. Decorative SVGs are `aria-hidden`.
+- Visible focus ring (`--ring`). `prefers-reduced-motion` disables transitions.
+- Tables have captions (visually hidden where redundant). Spec labels are row headers.
+- Automated: axe (WCAG 2.1 A/AA) on 6 pages × 2 themes in CI. Still owed: a manual screen-reader
+  pass (Phase 8).
+
+## Responsive behaviour
+
+Single column below `lg`. On desktop, the builder summary sticks next to the slot list. No
+horizontal overflow at 390 px is asserted by an E2E test. The header hides the wordmark on small
+screens.
+
+## Print
+
+`window.print()` prints the build. Interactive controls carry `data-print="hide"`.

@@ -1,0 +1,82 @@
+# Database Schema
+
+PostgreSQL (production) and PGlite (development and tests) run the same SQL migrations. The schema
+is defined in `src/server/db/schema.ts`. Migrations are generated into `drizzle/` with
+`npm run db:generate`, then committed and reviewed. They are applied by `npm run db:migrate`, which
+also syncs the category/attribute registry and reference data (currencies, regions).
+
+> Never edit a migration that has been applied anywhere. Change the schema, generate a new migration
+> and review its SQL.
+
+## Entity overview
+
+```
+categories 1─* attribute_definitions
+categories 1─* products *─1 manufacturers
+products 1─* spec_values *─1 attribute_definitions
+spec_values *─1 data_sources
+products 1─* product_images, product_identifiers
+products 1─* price_observations *─1 retailers *─1 regions *─1 currencies
+price_observations *─1 data_sources, currencies, regions
+compatibility_rule_settings (rule overrides)
+audit_log (append-only)
+```
+
+## Tables
+
+### Catalog
+
+| Table                   | Key columns                                                                                                                                                                                                                                                                                                                   | Constraints & indexes                                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `categories`            | `code` PK, `label`, `plural_label`, `slug` (unique), `group_name`, `sort_order`                                                                                                                                                                                                                                               | Mirror of the code registry                                                                                                                              |
+| `attribute_definitions` | `key` PK, `category_code` FK, `label`, `unit`, `filter_kind`, `is_critical`, `deprecated_at`                                                                                                                                                                                                                                  | Removed attributes are deprecated, never deleted                                                                                                         |
+| `manufacturers`         | `id` uuid PK, `slug` unique, `name` unique, `website_url`                                                                                                                                                                                                                                                                     |                                                                                                                                                          |
+| `data_sources`          | `id`, `kind` (enum `source_kind`), `name`, `publisher`, `url`, `retrieved_at`, `notes`                                                                                                                                                                                                                                        |                                                                                                                                                          |
+| `products`              | `id`, `category_code` FK, `manufacturer_id` FK, `slug` unique, `name`, `model_number`, `product_line`, `generation`, `release_date`, `lifecycle`, `record_status`, `manufacturer_url`, `documentation_url`, `specs` jsonb (projection), `completeness`, `verified_share`, `search_text`, `search_vector` (generated tsvector) | Unique `(manufacturer_id, model_number)` where model number is not null. GIN on `specs` and `search_vector`. CHECK 0 ≤ completeness, verified_share ≤ 1. |
+| `spec_values`           | `id`, `product_id` FK (cascade), `attribute_key` FK, `value` jsonb, `status`, `confidence`, `verification`, `source_id` FK, `source_url`, `note`, `recorded_at/by`, `reviewed_at/by`, `superseded_at`                                                                                                                         | **Partial unique index: one `selected` value per (product, attribute).** CHECK: `superseded_at` set ⇔ status is superseded.                              |
+| `product_images`        | `product_id` FK, `url`, `alt`, `sort_order`, `license`, `source_url`                                                                                                                                                                                                                                                          | Not used by the UI yet                                                                                                                                   |
+| `product_identifiers`   | `product_id` FK, `scheme` (ean/upc/mpn/sku/asin), `value`                                                                                                                                                                                                                                                                     | Unique `(scheme, value)`, for retailer matching and duplicate detection                                                                                  |
+
+### Pricing
+
+| Table                | Key columns                                                                                                                                                 | Constraints                                                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `currencies`         | `code` PK (ISO 4217), `name`, `minor_units`                                                                                                                 | CHECK code format, minor units 0–4                                                                                                                 |
+| `regions`            | `code` PK (ISO 3166-1 alpha-2), `name`, `default_currency` FK                                                                                               | Seeded: BD, US, IN, GB, DE                                                                                                                         |
+| `retailers`          | `id`, `slug`, `name`, `website_url`, `region_code` FK, `is_active`                                                                                          |                                                                                                                                                    |
+| `price_observations` | `product_id` FK, `retailer_id` FK?, `region_code` FK?, `currency_code` FK, `amount_minor` bigint, `kind`, `availability`, `url`, `observed_at`, `source_id` | **Append-only history.** CHECK amount > 0. CHECK offers (live/feed/manual) have a retailer. Index `(product_id, currency_code, observed_at desc)`. |
+
+The current price is derived by query (`loadCurrentPrices`: latest observation per product, retailer,
+kind and region). It is never stored.
+
+### Administration
+
+| Table                         | Purpose                                                                                                                                                                                            |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatibility_rule_settings` | `rule_id` PK, `enabled`, `severity`, `params` jsonb, `note`, `updated_by/at`                                                                                                                       |
+| `audit_log`                   | Identity PK, `actor`, `action`, `entity_type`, `entity_id`, `before`/`after` jsonb, `created_at`. Written by catalog services (`product.create`, `product.update`, `spec.record`, `spec.propose`). |
+
+### Planned (not yet in the schema)
+
+`users`, `sessions`, `accounts`, `verifications` (Better Auth, Phase 2b), and `builds`,
+`build_revisions`, `build_items` (saved builds with immutable revisions, Phase 4). They are
+deliberately absent until those features are implemented.
+
+## JSONB handling
+
+All JSONB columns use a custom `jsonbExact` column type. Drizzle's built-in `jsonb` re-parses
+string values the driver has already decoded, which turned the string `"2280"` into the number
+`2280`. A regression test in `tests/integration/catalog.test.ts` covers this.
+
+## Full-text search
+
+`search_text` (lower-cased manufacturer, name, line, model, generation and category label) feeds the
+generated column `search_vector = to_tsvector('simple', search_text)`. Queries use prefix matching
+(`rtx:* & 4070:*`) built by `toPrefixTsQuery`, which only keeps letters and digits, so user input
+cannot inject tsquery syntax. `pg_trgm` fuzzy matching is a possible later addition.
+
+## Scaling notes
+
+- `price_observations` will grow fastest. Partition by month when volume warrants it.
+- Add expression indexes for hot numeric facet attributes (e.g. `((specs->'gpu.length_mm'->>'value')::numeric)`)
+  once facet filters land (B-07).

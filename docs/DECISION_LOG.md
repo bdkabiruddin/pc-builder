@@ -1,0 +1,199 @@
+# Decision Log
+
+Lightweight architecture decision records. Each entry: context → decision → consequences.
+Status is one of _Accepted_, _Superseded by D-xxx_, or _Proposed_. Add new entries at the bottom and
+never rewrite accepted ones. Supersede them instead.
+
+---
+
+## D-001 Modular monolith on Next.js App Router
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The brief prefers Next.js and warns against needless microservices. The domain
+(catalog, builds, compatibility, pricing) is tightly related and shares one dataset.
+
+**Decision.** Ship a single Next.js 16 application with internal modules (`domain`, `server`,
+`components`, `app`) and import boundaries enforced by ESLint. Background work will run in a separate
+worker process built from the same codebase.
+
+**Consequences.** One deployable, one database, simple local development. Module boundaries must be
+guarded in code review and lint. If a module ever needs independent scaling, its service interfaces
+are already the seam.
+
+## D-002 Pure-TypeScript domain layer
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The compatibility engine, power model and pricing math are the core value and must be
+exhaustively testable and reusable (API, worker, AI-proposal validation).
+
+**Decision.** `src/domain` contains only pure functions and types. No I/O, no framework imports.
+Zod is allowed for value schemas.
+
+**Consequences.** Fast, deterministic unit tests. The same engine validates user builds, imports and
+AI proposals. Repositories must translate DB rows into domain snapshots.
+
+## D-003 Drizzle ORM instead of Prisma
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The brief prefers Prisma "or another well-justified solution". The schema needs CHECK
+constraints, partial unique indexes (for example "one selected value per product attribute"),
+generated `tsvector` columns, GIN indexes on JSONB, and raw full-text queries.
+
+**Decision.** Use Drizzle ORM (0.45.x stable) with drizzle-kit for SQL migrations.
+
+**Rationale.** Drizzle expresses CHECK constraints, partial and expression indexes, and generated
+columns in the schema itself. Prisma needs hand-edited migrations or unsupported types for several
+of these. Drizzle has no code-generation step or query-engine binary, its SQL-first query builder
+suits analytical catalog queries, and it supports both node-postgres and PGlite with identical
+schema code (see D-004).
+
+**Consequences.** Migrations are plain SQL files that can be reviewed in PRs. Developers need some
+SQL fluency. We pin the stable 0.45 line and will evaluate the 1.0 release when it leaves RC.
+
+## D-004 PGlite for zero-setup development and tests; PostgreSQL in production
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The development machine has no Docker and no PostgreSQL server. Integration tests need
+a real PostgreSQL dialect (JSONB, tsvector, partial indexes). SQLite would diverge.
+
+**Decision.** `DATABASE_URL` selects the driver: `postgres://` → node-postgres pool,
+`pglite://path` or `pglite://memory` → PGlite (PostgreSQL compiled to WASM). The same migrations run
+on both. Production refuses `pglite://`.
+
+**Consequences.** `npm install && npm run db:setup && npm run dev` works without any services.
+Integration tests run against real PostgreSQL semantics in-process. PGlite is single-connection and
+its extension set is limited (`pg_trgm` is available), so production-only features must still be
+verified against a real server in CI (planned GitHub Actions service container).
+
+## D-005 Specifications stored per attribute with provenance, plus a JSONB projection
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The brief requires per-value source tracking, confidence, verification state, history and
+support for conflicting values. New categories must not need schema changes. Catalog filtering must
+stay fast.
+
+**Alternatives.** (a) One table per category: strongly typed but needs migrations for new categories
+and has no per-value provenance. (b) JSONB only: flexible but no per-value provenance or history.
+(c) Pure EAV: provenance-friendly but slow and awkward to read.
+
+**Decision.** Hybrid. `spec_values` holds each attribute value as a row with source, confidence,
+verification status and lifecycle (`selected`, `candidate`, `superseded`, `rejected`). A partial
+unique index enforces at most one selected value per `(product, attribute)`. `products.specs`
+(JSONB) is a projection of the selected values plus their confidence and verification, rebuilt
+transactionally and used for reads and filters. The attribute registry is defined in code with zod
+schemas and mirrored to `attribute_definitions` for referential integrity.
+
+**Consequences.** Writes go through one service that maintains the projection. Adding a category
+means adding registry entries and seed rows, with no migration.
+
+## D-006 Defer Redis; PostgreSQL covers cache, queue and rate limiting initially
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The brief suggests Redis. Current needs are page and data caching (handled by Next.js
+Cache Components), a small number of background jobs and basic rate limiting.
+
+**Decision.** No Redis at first. Rate limiting and caching sit behind small interfaces with
+in-process implementations. Background jobs will use pg-boss.
+
+**Revisit when** the app runs on more than one instance (shared rate-limit state needed), or cache
+hit rates or p95 latency show the need. Adding a Redis adapter does not change callers.
+
+## D-007 Server-authoritative build evaluation
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The builder needs instant compatibility feedback. The domain engine could run in the
+browser, but then the browser would need the rule settings and full specifications.
+
+**Decision.** The client sends item ids to `POST /api/v1/builds/evaluate`, and the server returns
+the full evaluation. The client debounces requests and drops out-of-order responses.
+
+**Consequences.** One source of truth, always using current data and admin rule settings. About one
+small request per change, which is acceptable. The pure engine could still be run in the browser
+later for offline mode without duplicating logic.
+
+## D-008 Unknown is a first-class compatibility outcome
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Decision.** Rules declare the specifications they need. If any is missing, the rule returns
+`UNKNOWN` (never `COMPATIBLE`) and lists the missing attributes. The overall verdict can be
+"Compatible" only if every applicable rule ran on known data. Findings carry a confidence derived from
+the weakest specification they used, so unverified data lowers the stated confidence.
+
+## D-009 Money as integer minor units with explicit price kinds
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Decision.** Amounts are stored as `bigint` minor units with an ISO-4217 currency code. Every price
+records its kind (`live`, `feed`, `manual`, `msrp`, `estimated`), observation time and source. Build
+totals never treat a missing price as zero. They report how many items are priced. Currency
+conversion is shown as a converted estimate with the rate date.
+
+## D-010 Seed data policy
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** The product needs a usable catalog in development, and the brief forbids fabricated
+specifications and passing mock data off as real.
+
+**Decision.** The seed dataset contains **real products** with only the specifications the curator is
+confident about. Every value is recorded as `unverified` from the source "curated seed dataset". Specs
+the curator is unsure of are **left missing**, so the engine reports them as unknown. Prices in the
+seed are limited to widely published launch MSRPs, marked `msrp` and `unverified`. No retailer prices
+are seeded. Before production use, an admin verification pass against manufacturer documentation is
+required (tracked in the roadmap).
+
+**Consequences.** Development builds show realistic "unknown / unverified" states, which is the
+behavior we want to exercise. The UI never shows seed data as verified.
+
+## D-011 npm as the package manager
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** Only npm is available on the development machine. A single-package repository does not
+need workspaces.
+
+**Decision.** Use npm with a committed `package-lock.json`. Revisit pnpm if the repository becomes a
+workspace.
+
+## D-012 Better Auth for identity
+
+**Date:** 2026-12-13 · **Status:** Proposed (Phase 2b)
+
+**Context.** We need email/password with verification and reset, session management, account
+deletion and roles. Auth.js discourages credentials auth and lacks built-in verification and reset
+flows. Lucia is deprecated.
+
+**Decision (proposed).** Better Auth with its Drizzle adapter, database sessions and the admin/role
+plugin. Email delivery goes through a provider interface: a console/log transport in development and
+SMTP in production. No paid service is required.
+
+## D-013 Playwright + axe for end-to-end and accessibility testing
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Decision.** Playwright (Chromium) drives a production build backed by a dedicated embedded
+database. `@axe-core/playwright` scans key pages in both themes and fails on serious or critical
+WCAG 2.1 A/AA violations.
+
+**Consequences.** The first run caught real light-theme contrast failures and an update loop in the
+builder that unit tests could not find. CI installs browsers with `--with-deps`.
+
+## D-014 Exact-round-trip JSONB column type
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+**Context.** Drizzle's built-in `jsonb` column JSON-parses string values that node-postgres and PGlite
+have already decoded, so the stored string `"2280"` was read back as the number `2280`. That
+corrupted typed spec values and broke seed idempotency.
+
+**Decision.** All JSONB columns use `jsonbExact<T>()` (a `customType`), which serializes on write and
+passes decoded values through on read. A regression test covers string values that look like
+numbers.

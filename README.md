@@ -1,0 +1,68 @@
+# PC Builder
+
+A PC configuration platform built around an **explainable hardware compatibility engine**,
+**provenance-tracked specifications** and **honest pricing**.
+
+- 35 versioned compatibility rules: sockets and BIOS support, memory generation/slots/capacity/speed/ECC,
+  GPU and cooler clearances, radiator placement, PSU capacity and connectors, an M.2/SATA
+  lane-sharing planner, front-panel headers, fans, OS requirements and monitor connectivity.
+- Five outcomes (_compatible_, _compatible with limitations_, _requires attention_, _unknown_,
+  _incompatible_). **Missing data is never treated as compatible.**
+- Every finding shows the specification values it used, where they came from, whether they are
+  verified, and what to do.
+- Power estimates label each number as spec, vendor-formula derived, or modeled.
+- Prices carry their kind (live / feed / manual / MSRP / estimate) and age. Totals never count a
+  missing price as zero. BDT (Bangladesh) is supported from the start.
+
+> **Data status:** the bundled catalog is a curated seed of real products whose specifications are
+> **unverified** and deliberately incomplete. See [docs/DECISION_LOG.md](docs/DECISION_LOG.md) D-010.
+
+## Quick start
+
+Requires Node.js ≥ 22.12. No database server is needed: development uses embedded PostgreSQL
+(PGlite).
+
+```bash
+npm install
+npm run db:setup      # migrate + seed .data/pglite
+npm run dev           # http://localhost:3000
+```
+
+| Command                                          | What it does                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `npm run dev` / `build` / `start`                | Next.js dev server / production build / production server                      |
+| `npm test`                                       | Unit + integration tests (Vitest, in-memory PostgreSQL)                        |
+| `npm run test:e2e`                               | Playwright end-to-end + axe accessibility tests (run `npm run build` first)    |
+| `npm run typecheck` / `lint` / `format`          | Static checks                                                                  |
+| `npm run check`                                  | Everything CI's quality job runs                                               |
+| `npm run db:migrate` / `db:seed` / `db:generate` | Apply migrations / import seed data / generate a migration from schema changes |
+
+## Tech stack
+
+Next.js 16 (App Router, Cache Components, React 19) · TypeScript (strict) · Tailwind CSS 4 ·
+Zod 4 · Drizzle ORM · PostgreSQL / PGlite · pino · Vitest · Playwright + axe.
+
+## Project layout
+
+```
+src/domain/      pure TypeScript: hardware registry, compatibility engine, power, build, pricing
+src/server/      config, logging, errors, DB schema/client, catalog/pricing/build services, HTTP helpers
+src/app/         pages and /api/v1 route handlers
+src/components/  UI primitives and feature components
+src/lib/         client-safe shared code (API contracts, share-link codec)
+data/seed/       curated seed dataset
+drizzle/         SQL migrations
+tests/, e2e/     integration and end-to-end tests
+docs/            documentation (start with PROJECT_OVERVIEW.md)
+```
+
+## Documentation
+
+Start with [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md). Then read
+[ARCHITECTURE](docs/ARCHITECTURE.md), [COMPATIBILITY_ENGINE](docs/COMPATIBILITY_ENGINE.md),
+[HARDWARE_DATA_MODEL](docs/HARDWARE_DATA_MODEL.md),
+[DEVELOPMENT_ROADMAP](docs/DEVELOPMENT_ROADMAP.md) and [CONTRIBUTING](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,20 @@
+# Environment Variables
+
+Validated at startup by `src/server/config/env.ts`. Invalid configuration aborts with a message that
+lists every problem. Next.js loads `.env.local` automatically. The `db:*` scripts load it through
+`--env-file-if-exists`. A template is in `.env.example`.
+
+| Variable                         | Default                    | Description                                                                                                                                                                                                                   |
+| -------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                       | `development`              | Set by Next.js (`production` for `next build` / `next start`)                                                                                                                                                                 |
+| `DATABASE_URL`                   | `pglite://./.data/pglite`  | `postgres://…` / `postgresql://…` for PostgreSQL; `pglite://<dir>` for embedded PostgreSQL persisted to `<dir>`; `pglite://memory` for in-memory. **PGlite is rejected in production** unless `ALLOW_EMBEDDED_DATABASE=true`. |
+| `DATABASE_POOL_MAX`              | `10`                       | node-postgres pool size (1–100)                                                                                                                                                                                               |
+| `LOG_LEVEL`                      | `info` (`silent` in tests) | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`                                                                                                                                                                  |
+| `DEFAULT_REGION`                 | `BD`                       | ISO 3166-1 alpha-2 region used for price selection                                                                                                                                                                            |
+| `DEFAULT_CURRENCY`               | `BDT`                      | `USD`, `BDT`, `EUR`, `GBP`, `INR`                                                                                                                                                                                             |
+| `TRUST_PROXY`                    | `false`                    | `true` only behind a reverse proxy that sets `X-Forwarded-For`. Enables per-client rate limits.                                                                                                                               |
+| `RATE_LIMIT_EVALUATE_PER_MINUTE` | `120`                      | Build evaluations per client per minute                                                                                                                                                                                       |
+| `RATE_LIMIT_SEARCH_PER_MINUTE`   | `240`                      | Product searches per client per minute                                                                                                                                                                                        |
+| `ALLOW_EMBEDDED_DATABASE`        | `false`                    | Allows PGlite under `NODE_ENV=production`. **Only** for local production builds and E2E tests.                                                                                                                                |
+
+Planned with authentication (Phase 2b): `AUTH_SECRET`, `AUTH_URL`, `SMTP_URL`, `MAIL_FROM`.
