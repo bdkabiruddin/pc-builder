@@ -55,8 +55,8 @@ The roadmap holds the authoritative status. This table is updated at each milest
 | Completion percentage and missing required components                                                                       | P1       | ✅                                                                                          |
 | Anonymous draft persisted locally                                                                                           | P1       | ✅                                                                                          |
 | Share draft through URL (no account)                                                                                        | P1       | ✅                                                                                          |
-| Save/load builds to account, revisions, duplicate                                                                           | P1       | ⬜                                                                                          |
-| Public/unlisted share pages for saved builds                                                                                | P1       | ⬜                                                                                          |
+| Save builds without an account (share link + private edit key), revisions, save as new                                      | P1       | ✅                                                                                          |
+| Unlisted share pages `/b/<slug>`: re-checked on view, revision history, copy, native share, open a copy                     | P1       | ✅                                                                                          |
 | Export (JSON, CSV, Markdown) and print-friendly summary                                                                     | P2       | 🟡 (print view done; exports planned)                                                       |
 | Compare 2–4 components side by side (differences, objective "best", provenance)                                             | P1       | ✅                                                                                          |
 | Compare multiple builds                                                                                                     | P2       | ⬜                                                                                          |
@@ -120,14 +120,14 @@ The roadmap holds the authoritative status. This table is updated at each milest
 
 ### F. Accounts, community, admin
 
-| Feature                                                                  | Priority                | Status |
-| ------------------------------------------------------------------------ | ----------------------- | ------ |
-| Registration, login, email verification, password reset, sessions        | P1                      | ⬜     |
-| RBAC (user, editor, moderator, admin)                                    | P0 (when accounts ship) | ⬜     |
-| Profiles, preferences, favorites, recently viewed                        | P2                      | ⬜     |
-| Account deletion and data export                                         | P1                      | ⬜     |
-| Public gallery, ratings, comments, moderation, abuse prevention          | P2                      | ⬜     |
-| Admin dashboard: users, catalog, rules, retailers, benchmarks, audit log | P1                      | ⬜     |
+| Feature                                                                       | Priority                | Status |
+| ----------------------------------------------------------------------------- | ----------------------- | ------ |
+| ~~Registration, login, sessions~~: not planned, no accounts by design (D-018) | P1                      | —      |
+| RBAC for admin/editor tools (scope to be decided without user accounts)       | P0 (when accounts ship) | ⬜     |
+| Profiles, preferences, favorites, recently viewed                             | P2                      | ⬜     |
+| Account deletion and data export                                              | P1                      | ⬜     |
+| Public gallery, ratings, comments, moderation, abuse prevention               | P2                      | ⬜     |
+| Admin dashboard: users, catalog, rules, retailers, benchmarks, audit log      | P1                      | ⬜     |
 
 ### G. Platform quality
 

@@ -32,6 +32,8 @@ const EnvSchema = z
       .transform((value) => value === "true"),
     RATE_LIMIT_EVALUATE_PER_MINUTE: z.coerce.number().int().positive().default(120),
     RATE_LIMIT_SEARCH_PER_MINUTE: z.coerce.number().int().positive().default(240),
+    /** Saving builds (create and update) per client per minute. */
+    RATE_LIMIT_SAVE_PER_MINUTE: z.coerce.number().int().positive().default(30),
     /**
      * Allows the embedded PGlite database under NODE_ENV=production. Only for running a local
      * production build (e.g. end-to-end tests); never set it in a real deployment.

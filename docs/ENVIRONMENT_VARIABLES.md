@@ -15,6 +15,7 @@ lists every problem. Next.js loads `.env.local` automatically. The `db:*` script
 | `TRUST_PROXY`                    | `false`                    | `true` only behind a reverse proxy that sets `X-Forwarded-For`. Enables per-client rate limits.                                                                                                                               |
 | `RATE_LIMIT_EVALUATE_PER_MINUTE` | `120`                      | Build evaluations per client per minute                                                                                                                                                                                       |
 | `RATE_LIMIT_SEARCH_PER_MINUTE`   | `240`                      | Product searches per client per minute                                                                                                                                                                                        |
+| `RATE_LIMIT_SAVE_PER_MINUTE`     | `30`                       | Build saves (create + update) per client per minute                                                                                                                                                                           |
 | `ALLOW_EMBEDDED_DATABASE`        | `false`                    | Allows PGlite under `NODE_ENV=production`. **Only** for local production builds and E2E tests.                                                                                                                                |
 
 Build-time variable (read by `next.config.ts` during `next build`):
@@ -29,4 +30,4 @@ Development-only variable:
 | --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DEV_ALLOWED_ORIGINS` | –       | Extra hostnames allowed to use `next dev` resources (comma-separated, wildcards per Next.js `allowedDevOrigins`). This machine's own LAN IPv4 addresses are always allowed, so `http://<LAN IP>:3000` works from other devices. |
 
-Planned with authentication (Phase 2b): `AUTH_SECRET`, `AUTH_URL`, `SMTP_URL`, `MAIL_FROM`.
+There is no authentication configuration: the product has no user accounts (D-018).

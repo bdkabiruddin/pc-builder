@@ -20,8 +20,8 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 - ✅ Security headers, in-process rate limiter
 - ✅ Design tokens, light/dark theme, UI primitives
 - 🟡 CI workflow written; jobs verified locally (PostgreSQL job needs its first GitHub run)
-- ⬜ **2b: Authentication & RBAC** (Better Auth, D-012): registration, verification, reset,
-  sessions, roles, account deletion/export
+- ~~2b: Authentication~~: dropped, no user accounts by design (D-018)
+- ✅ CI on the self-hosted runner (CT 106) + real-PostgreSQL suite (`npm run test:postgres`)
 
 ## Phase 3: Hardware catalog 🟡
 
@@ -43,7 +43,8 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 - ✅ Build pricing with honest totals and currency switching
 - ✅ Builder UI: picker, live evaluation, findings with evidence, local drafts, share links, print
 - ✅ Picker with catalog filters and per-candidate compatibility (hide incompatible)
-- ⬜ Saved builds (requires 2b), revisions, duplication, public share pages (B-04)
+- ✅ Saved builds without accounts: share links, private edit key/link, revisions, save as new,
+  unlisted share pages (B-04, D-018)
 - ⬜ Export (JSON/CSV/Markdown) (B-09) · build comparison (B-10)
 
 ## Phase 5: Intelligence ⬜
@@ -78,8 +79,8 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 | ---- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | B-01 | P0  | Verify seed data against manufacturer documentation (add per-value source URLs) before any public deployment                                                     | D-010                                         |
 | B-02 | P0  | CI on the self-hosted runner (CT 106): runner registered; real-PostgreSQL suite passes locally (`npm run test:postgres`); first runner run pending the next push | R6                                            |
-| B-03 | P1  | Authentication & RBAC (Phase 2b)                                                                                                                                 | Blocks saved builds and admin                 |
-| B-04 | P1  | Saved builds with immutable revisions, duplication, public/unlisted share pages                                                                                  |                                               |
+| B-03 | —   | ~~Authentication & RBAC~~: dropped (no accounts, D-018). Admin access control to be designed separately.                                                         | D-018                                         |
+| B-04 | P1  | Saved builds with revisions + share pages: **done** without accounts (D-018)                                                                                     |                                               |
 | B-05 | P1  | Admin catalog editing, verification workflow, conflict view                                                                                                      | Needed to fix data at scale                   |
 | B-06 | P1  | Admin rule settings UI with history                                                                                                                              | Engine and table already support settings     |
 | B-07 | P1  | Spec facet filters: **done**. Remaining: expression indexes for hot numeric facets once usage is measured                                                        | D-015                                         |
@@ -92,4 +93,4 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 | B-14 | P2  | Redis-backed rate limiter before running more than one instance                                                                                                  | D-006                                         |
 | B-15 | P3  | Nonce/hash-based CSP                                                                                                                                             | Phase 8                                       |
 | B-16 | P2  | Price-range filter and price sort (needs a stored "current best price" projection per currency)                                                                  |                                               |
-| B-17 | P2  | Build comparison (two saved builds side by side)                                                                                                                 | Requires B-04                                 |
+| B-17 | P2  | Build comparison (two saved builds side by side)                                                                                                                 | B-04 done                                     |

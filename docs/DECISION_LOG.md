@@ -239,3 +239,24 @@ before a GPU is chosen) do not mark it incompatible.
 **Consequences.** Each engine run takes well under a millisecond, so a request checks hundreds of
 candidates quickly. When more match, the response says so (`truncated`) and the UI asks the user to
 narrow the search.
+
+## D-018 No user accounts: builds are saved and shared through links
+
+**Date:** 2026-12-13 · **Status:** Accepted (product owner decision)
+
+**Context.** The product owner does not want user accounts but wants builds to be saved and shared
+by URL.
+
+**Decision.** Builds are saved without identity. Saving creates a random 10-character public slug
+(`/b/<slug>`, ≈ 58 bits) and a 256-bit edit token. The server stores only the SHA-256 hash of the
+token and compares it in constant time. The token stays in the creator's browser (localStorage).
+It can also travel in a _private edit link_ whose key sits in the URL fragment (`#key=`), which
+browsers never send to servers. Every save is an immutable revision (at most 200 per build).
+Shared pages are unlisted (`noindex`), read-only, and re-evaluated with current data on every view.
+Saved items reference products with `ON DELETE RESTRICT`.
+
+**Consequences.** No passwords, email delivery or personal data to protect, so the account
+security surface is gone. Losing the edit key means the build can no longer be changed (it can
+still be copied and saved as a new build). Anyone holding a private edit link can edit, so the UI
+warns about it. Moderation and public galleries, if ever wanted, need a separate design (for
+example an explicit "publish" step).

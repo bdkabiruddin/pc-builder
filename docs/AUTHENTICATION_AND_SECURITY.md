@@ -34,7 +34,7 @@ adds `'unsafe-eval'` for React's debugging tools.
 requests share one bucket per route (safe default: headers can't be spoofed to bypass limits).
 Deploy behind a reverse proxy that overwrites these headers and set `TRUST_PROXY=true`.
 
-## Planned: authentication & authorization (Phase 2b)
+## Former plan: authentication (superseded by D-018)
 
 - **Better Auth** with the Drizzle adapter: email + password (Argon2/scrypt hashing via the
   library), email verification, password reset, database sessions with secure, HttpOnly,

@@ -4,6 +4,35 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Milestone review: saved builds without accounts, CI on our own server (2026-12-13)
+
+**Added**
+
+- Save & share without an account (D-018): saving creates an unlisted link `/b/<slug>`. A secret
+  edit key (stored hashed on the server) stays in the creator's browser, and an optional private
+  edit link (key in the URL fragment) lets other devices edit. Every save is an immutable
+  revision, with history shown on the shared page. Builds can also be saved as new.
+- Shared build page: read-only parts list with prices, verdict, completion, power, findings
+  re-checked with current data on every view, revision history, currency switch, copy link,
+  native share, "open a copy in the builder", print. Not indexed by search engines.
+- Builder: build name, Save & share / Save changes / Save as new, share panel, list of builds
+  saved in this browser. "Clear" became "New build" (detaches the saved link).
+- API: `POST /api/v1/builds`, `GET` and `PUT /api/v1/builds/{slug}`. Migration `0001_saved_builds`.
+- CI runs on the self-hosted runner in Proxmox CT 106 (registered for this repository).
+  `npm run test:postgres` runs the integration suite on a throwaway real PostgreSQL 17 server.
+- The embedded development database applies pending migrations automatically when opened.
+
+**Removed**
+
+- The planned user accounts (Better Auth, D-012): superseded by D-018.
+- The "Share link" button for unsaved drafts (old `?b=` links still open).
+
+**Measured** (local, 2026-12-13)
+
+- Unit + integration: 259 tests in 27 files passing. Integration suite on real PostgreSQL 17.12:
+  passing, and the double seed is idempotent.
+- E2E + accessibility: 33 Playwright tests passing on the final build.
+
 ### Milestone review: filters, comparison, compatibility-aware picker, larger catalog (2026-12-13)
 
 **Added**

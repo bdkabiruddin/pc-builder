@@ -86,3 +86,44 @@ export function searchProducts(
     signal,
   });
 }
+
+export interface SavedBuildResponse {
+  readonly slug: string;
+  readonly title: string;
+  readonly revision: number;
+  readonly latestRevision: number;
+  readonly items: readonly { category: string; productId: string; quantity: number }[];
+}
+
+export function createBuildRequest(body: {
+  title: string;
+  items: readonly { category: string; productId: string; quantity: number }[];
+}) {
+  return request<{ slug: string; editToken: string; revision: number; path: string }>(
+    "/api/v1/builds",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export function updateBuildRequest(
+  slug: string,
+  token: string,
+  body: {
+    title: string;
+    items: readonly { category: string; productId: string; quantity: number }[];
+  },
+) {
+  return request<{ slug: string; revision: number }>(`/api/v1/builds/${slug}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json", "x-edit-token": token },
+    body: JSON.stringify(body),
+  });
+}
+
+export function getBuildRequest(slug: string, signal?: AbortSignal) {
+  return request<SavedBuildResponse>(`/api/v1/builds/${slug}`, { method: "GET", signal });
+}

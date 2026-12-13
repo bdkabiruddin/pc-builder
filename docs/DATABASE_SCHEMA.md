@@ -56,11 +56,20 @@ kind and region). It is never stored.
 | `compatibility_rule_settings` | `rule_id` PK, `enabled`, `severity`, `params` jsonb, `note`, `updated_by/at`                                                                                                                       |
 | `audit_log`                   | Identity PK, `actor`, `action`, `entity_type`, `entity_id`, `before`/`after` jsonb, `created_at`. Written by catalog services (`product.create`, `product.update`, `spec.record`, `spec.propose`). |
 
+### Saved builds (no accounts, D-018)
+
+| Table                   | Key columns                                                                                                         | Constraints                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `saved_builds`          | `id`, `slug` (unique, `^[A-Za-z0-9]{10}$`), `edit_token_hash` (SHA-256 hex), `title`, `latest_revision`, timestamps | CHECK slug format, title 1–120 chars, revision ≥ 1                           |
+| `saved_build_revisions` | `id`, `build_id` FK (cascade), `number`, `title`, `created_at`                                                      | Unique `(build_id, number)`; immutable                                       |
+| `saved_build_items`     | `id`, `revision_id` FK (cascade), `position`, `category_code` FK, `product_id` FK (**restrict**), `quantity`        | Unique `(revision_id, position)`; CHECK quantity 1–16; index on `product_id` |
+
+Revision numbers are allocated with an atomic `latest_revision + 1` update inside the save
+transaction, so concurrent saves cannot collide.
+
 ### Planned (not yet in the schema)
 
-`users`, `sessions`, `accounts`, `verifications` (Better Auth, Phase 2b), and `builds`,
-`build_revisions`, `build_items` (saved builds with immutable revisions, Phase 4). They are
-deliberately absent until those features are implemented.
+Nothing: there are no user accounts by design (D-018).
 
 ## JSONB handling
 

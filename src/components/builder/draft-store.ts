@@ -18,9 +18,19 @@ export interface DraftItem {
   readonly slug?: string;
 }
 
+/** Link between the draft and a saved build (set when saved or opened for editing). */
+export interface SavedLink {
+  readonly slug: string;
+  readonly revision: number;
+  /** Fingerprint of title + items at the last save, to detect unsaved changes. */
+  readonly fingerprint: string;
+}
+
 export interface DraftState {
   readonly items: readonly DraftItem[];
   readonly currency: CurrencyCode | null;
+  readonly title: string;
+  readonly saved: SavedLink | null;
 }
 
 const STORAGE_KEY = "pcb:draft:v1";
@@ -39,9 +49,26 @@ const Stored = z.object({
     )
     .max(64),
   currency: CurrencyCodeSchema.nullable().default(null),
+  title: z.string().max(200).default(""),
+  saved: z
+    .object({
+      slug: z.string().regex(/^[A-Za-z0-9]{10}$/),
+      revision: z.int().min(1),
+      fingerprint: z.string().max(20_000),
+    })
+    .nullable()
+    .default(null),
 });
 
-const EMPTY: DraftState = { items: [], currency: null };
+const EMPTY: DraftState = { items: [], currency: null, title: "", saved: null };
+
+/** Stable fingerprint of what a save stores (title + items), independent of display caches. */
+export function draftFingerprint(draft: Pick<DraftState, "items" | "title">): string {
+  return JSON.stringify([
+    draft.title.trim(),
+    draft.items.map((item) => [item.category, item.productId, item.quantity]),
+  ]);
+}
 let state: DraftState | null = null;
 const listeners = new Set<() => void>();
 

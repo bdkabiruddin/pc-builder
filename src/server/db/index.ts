@@ -1,7 +1,7 @@
 import "server-only";
 import { env } from "../config/env";
 import { logger } from "../logging/logger";
-import { type Database, type DatabaseHandle, openDatabase } from "./client";
+import { type Database, type DatabaseHandle, migrateDatabase, openDatabase } from "./client";
 
 /**
  * Process-wide database handle. Stored on globalThis so that Next.js dev-server module reloads do
@@ -14,7 +14,10 @@ export function getDatabaseHandle(): Promise<DatabaseHandle> {
     const config = env();
     globalForDb.__pcBuilderDb = openDatabase(config.DATABASE_URL, {
       poolMax: config.DATABASE_POOL_MAX,
-    }).then((handle) => {
+    }).then(async (handle) => {
+      // The embedded development database migrates itself, so a running app never sees an
+      // outdated schema. PostgreSQL deployments migrate explicitly (npm run db:migrate).
+      if (handle.driver === "pglite") await migrateDatabase(handle);
       logger.info({ driver: handle.driver }, "database connected");
       return handle;
     });

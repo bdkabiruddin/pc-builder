@@ -78,22 +78,6 @@ test.describe("PC builder", () => {
     await expect(page.getByRole("group", { name: /Quantity of/ })).toHaveCount(0);
   });
 
-  test("shares a draft through a link", async ({ page, browser }) => {
-    await freshBuilder(page);
-    await addPart(page, "CPU", "9600X", "Ryzen 5 9600X");
-    await addPart(page, "Graphics Card", "B580", "Arc B580 Limited Edition");
-    await page.getByRole("button", { name: "Share link" }).click();
-    const link = await page.getByLabel("Share link").inputValue();
-    expect(link).toContain("/builder?b=v1.");
-
-    const other = await browser.newContext();
-    const visitor = await other.newPage();
-    await visitor.goto(link);
-    await expect(visitor.getByRole("link", { name: /Ryzen 5 9600X/ })).toBeVisible();
-    await expect(visitor.getByRole("link", { name: /Arc B580 Limited Edition/ })).toBeVisible();
-    await other.close();
-  });
-
   test("rejects a malformed share link without touching the draft", async ({ page }) => {
     await freshBuilder(page);
     await page.goto("/builder?b=v1.not-valid");

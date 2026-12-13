@@ -347,6 +347,71 @@ export const priceObservations = pgTable(
   ],
 );
 
+// ─── Saved builds (no accounts: shared by link, edited with a secret token) ─────
+
+/**
+ * A saved build. Anyone with the slug can view it; only holders of the edit token can change it.
+ * Only a SHA-256 hash of the token is stored.
+ */
+export const savedBuilds = pgTable(
+  "saved_builds",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    editTokenHash: text("edit_token_hash").notNull(),
+    title: text("title").notNull(),
+    latestRevision: integer("latest_revision").notNull().default(1),
+    ...timestamps,
+  },
+  (table) => [
+    check("saved_builds_slug_format", sql`${table.slug} ~ '^[A-Za-z0-9]{10}$'`),
+    check("saved_builds_title_length", sql`char_length(${table.title}) between 1 and 120`),
+    check("saved_builds_latest_revision_positive", sql`${table.latestRevision} >= 1`),
+  ],
+);
+
+/** Immutable snapshots: every save adds a revision; earlier revisions stay viewable. */
+export const savedBuildRevisions = pgTable(
+  "saved_build_revisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    buildId: uuid("build_id")
+      .notNull()
+      .references(() => savedBuilds.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    title: text("title").notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (table) => [
+    uniqueIndex("saved_build_revisions_build_number_uq").on(table.buildId, table.number),
+    check("saved_build_revisions_number_positive", sql`${table.number} >= 1`),
+  ],
+);
+
+export const savedBuildItems = pgTable(
+  "saved_build_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    revisionId: uuid("revision_id")
+      .notNull()
+      .references(() => savedBuildRevisions.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    categoryCode: text("category_code")
+      .notNull()
+      .references(() => categories.code, { onDelete: "restrict" }),
+    /** Restrict: a product referenced by a saved build is archived, never deleted. */
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "restrict" }),
+    quantity: integer("quantity").notNull(),
+  },
+  (table) => [
+    uniqueIndex("saved_build_items_revision_position_uq").on(table.revisionId, table.position),
+    index("saved_build_items_product_idx").on(table.productId),
+    check("saved_build_items_quantity_range", sql`${table.quantity} between 1 and 16`),
+  ],
+);
+
 // ─── Compatibility administration ──────────────────────────────────────────
 
 export const compatibilityRuleSettings = pgTable("compatibility_rule_settings", {

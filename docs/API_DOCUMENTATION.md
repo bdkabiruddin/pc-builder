@@ -151,6 +151,25 @@ Rate limited: `RATE_LIMIT_EVALUATE_PER_MINUTE`.
 
 ---
 
+## Saved builds (no accounts)
+
+### `POST /api/v1/builds`
+
+Body: `{ "title": "My rig", "items": [{ "category": "cpu", "productId": "uuid", "quantity": 1 }] }`
+(title optional, ≤ 120 characters after trimming; 1–64 items, validated like `/builds/evaluate`).
+Response `201`: `{ slug, editToken, revision: 1, path: "/b/<slug>" }`. **`editToken` is returned
+only once.** Keep it to save new revisions. Rate limited: `RATE_LIMIT_SAVE_PER_MINUTE`.
+
+### `GET /api/v1/builds/{slug}?rev=<n>`
+
+Public. Returns `{ slug, title, revision, latestRevision, createdAt, savedAt, items[], revisions[] }`
+for the latest revision, or revision `n`. Unknown slugs or revisions → 404.
+
+### `PUT /api/v1/builds/{slug}`
+
+Header `x-edit-token: <editToken>`, same body as POST. Saves a new revision and returns
+`{ slug, revision }`. A missing or wrong token → 403. More than 200 revisions → 409 (save as new).
+
 ## Versioning policy
 
 - Additive changes (new fields, new rule ids) happen within `v1`.

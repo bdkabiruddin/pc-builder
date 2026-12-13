@@ -74,6 +74,17 @@ use the sans font with `tabular-nums` (the mono comma reads poorly).
   the build. Incompatible parts are hidden by default and the hidden count is shown, with a
   one-click way to show them. "Load more" pages through results.
 
+## Saving and sharing (no accounts)
+
+- The builder's "Save and share" region shows the state: _Not saved yet_, _Unsaved changes_ or
+  _Saved · revision n_. The first save copies the share link automatically and opens the share
+  panel (copy field, native share, link to the shared page).
+- The private edit link sits behind a disclosure with an explicit warning that anyone holding it
+  can edit.
+- Opening an edit link while another draft exists asks before replacing it (never silently).
+- The shared page `/b/<slug>` is read-only and offers "Open a copy in the builder". It shows
+  "Edit this build" only in browsers that hold the edit key.
+
 ## Accessibility checklist
 
 - Skip link to `#main`. Landmarks: banner, nav "Main", main, complementary "Build summary",
