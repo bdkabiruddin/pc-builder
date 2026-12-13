@@ -1,6 +1,11 @@
 "use client";
 
-import type { DraftEvaluationJson, ProblemDetails, ProductListResponse } from "@/lib/contracts";
+import type {
+  CandidateListResponse,
+  DraftEvaluationJson,
+  ProblemDetails,
+  ProductListResponse,
+} from "@/lib/contracts";
 import type { Jsonify } from "@/lib/contracts";
 
 export class ApiError extends Error {
@@ -39,6 +44,32 @@ export function evaluateBuildRequest(
   signal: AbortSignal,
 ): Promise<DraftEvaluationJson> {
   return request<DraftEvaluationJson>("/api/v1/builds/evaluate", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+}
+
+export interface CandidatesBody {
+  readonly items: readonly { category: string; productId: string; quantity: number }[];
+  readonly category: string;
+  readonly replaceIndex?: number;
+  readonly q?: string;
+  readonly sort?: string;
+  readonly quality?: string;
+  readonly filters: readonly (readonly [string, string])[];
+  readonly onlyCompatible: boolean;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly currency?: string;
+}
+
+export function searchCandidates(
+  body: CandidatesBody,
+  signal: AbortSignal,
+): Promise<Jsonify<CandidateListResponse>> {
+  return request<Jsonify<CandidateListResponse>>("/api/v1/builds/candidates", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),

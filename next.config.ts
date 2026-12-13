@@ -1,3 +1,4 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
@@ -6,6 +7,23 @@ const isDev = process.env.NODE_ENV !== "production";
  * time only for plain-HTTP previews, e.g. testing from other devices on a local network.
  */
 const httpsOnly = !isDev && process.env.HTTPS_ONLY !== "false";
+
+/**
+ * Development only: let browsers on other devices use the dev server through this machine's own
+ * LAN addresses (Next.js otherwise blocks dev resources such as HMR for non-localhost origins).
+ * Extra hostnames (e.g. a tunnel) can be added with DEV_ALLOWED_ORIGINS="a.example,*.b.example".
+ */
+function devAllowedOrigins(): string[] {
+  const ownAddresses = Object.values(networkInterfaces())
+    .flat()
+    .filter((address) => address !== undefined && address.family === "IPv4" && !address.internal)
+    .map((address) => address!.address);
+  const extra = (process.env.DEV_ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return [...new Set([...ownAddresses, ...extra])];
+}
 
 /**
  * Content Security Policy without nonces (keeps pages statically renderable).
@@ -32,7 +50,8 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // Browsers ignore (and warn about) COOP on plain-HTTP origins such as LAN previews.
+  ...(httpsOnly ? [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }] : []),
   ...(httpsOnly
     ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]
     : []),
@@ -42,6 +61,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  ...(isDev ? { allowedDevOrigins: devAllowedOrigins() } : {}),
   /** Native/WASM database drivers and the logger must not be bundled. */
   serverExternalPackages: ["@electric-sql/pglite", "pg", "pino"],
   turbopack: {

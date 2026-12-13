@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { CompareTray } from "@/components/compare/compare-tray";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { THEME_INIT_SCRIPT } from "@/components/layout/theme-toggle";
@@ -44,6 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        {/* Depends on the URL and local storage: streamed so every route keeps a static shell. */}
+        <Suspense fallback={null}>
+          <CompareTray />
+        </Suspense>
       </body>
     </html>
   );

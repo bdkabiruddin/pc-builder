@@ -7,16 +7,17 @@ import { DataQualityMeter } from "@/components/catalog/data-quality";
 import { PriceTag } from "@/components/catalog/price-tag";
 import { ConfidenceBadge, sourceLabel, VerificationBadge } from "@/components/compat/provenance";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
+import { CompareButton } from "@/components/compare/compare-button";
+import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ExternalIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAttribute } from "@/domain/hardware/attributes";
-import { CATEGORIES } from "@/domain/hardware/categories";
+import { CATEGORIES, type CategoryCode } from "@/domain/hardware/categories";
 import { formatSpecValue } from "@/domain/hardware/format";
 import { selectPrice } from "@/domain/pricing/prices";
 import type { PriceTag as PriceTagData } from "@/lib/contracts";
-import { getProductBySlug } from "@/server/catalog/queries";
+import { getProductBySlug, listSimilarProducts } from "@/server/catalog/queries";
 import { env } from "@/server/config/env";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/errors/app-error";
@@ -86,6 +87,60 @@ async function ReferencePrices({ productId }: { productId: string }) {
   );
 }
 
+async function SimilarProducts({
+  product,
+}: {
+  product: {
+    id: string;
+    slug: string;
+    category: CategoryCode;
+    productLine: string | null;
+    manufacturerSlug: string;
+  };
+}) {
+  await connection();
+  const similar = await listSimilarProducts(await getDb(), product, 5);
+  if (similar.length === 0) return null;
+  const category = CATEGORIES[product.category];
+  return (
+    <Card>
+      <CardHeader
+        title="Compare with"
+        description={`Side-by-side with other ${category.pluralLabel.toLowerCase()}.`}
+      />
+      <ul className="divide-y divide-border">
+        {similar.map((other) => (
+          <li
+            key={other.id}
+            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+          >
+            <Link href={`/products/${other.slug}`} className="min-w-0 truncate hover:text-accent">
+              <span className="text-fg-muted">{other.manufacturer.name}</span> {other.name}
+            </Link>
+            <Link
+              href={`/compare?p=${encodeURIComponent(product.slug)}&p=${encodeURIComponent(other.slug)}`}
+              className={buttonClass("secondary", "sm", "shrink-0")}
+              aria-label={`Compare with ${other.name}`}
+            >
+              Compare
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-border px-4 py-2.5 text-xs text-fg-muted">
+        Or pick up to four on the{" "}
+        <Link
+          href={`/components/${category.slug}`}
+          className="font-medium text-accent hover:underline"
+        >
+          {category.pluralLabel} list
+        </Link>
+        .
+      </div>
+    </Card>
+  );
+}
+
 async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   await connection();
@@ -129,9 +184,20 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             ) : null}
           </div>
         </div>
-        <ButtonLink href={`/builder?add=${product.category}:${product.id}`} variant="primary">
-          Add to build
-        </ButtonLink>
+        <div className="flex shrink-0 items-center gap-2">
+          <CompareButton
+            category={product.category}
+            item={{
+              slug: product.slug,
+              name: product.name,
+              manufacturer: product.manufacturer.name,
+            }}
+            className="h-9"
+          />
+          <ButtonLink href={`/builder?add=${product.category}:${product.id}`} variant="primary">
+            Add to build
+          </ButtonLink>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -211,6 +277,17 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         </Card>
 
         <div className="space-y-6">
+          <Suspense fallback={<Skeleton className="h-48 w-full rounded-xl" />}>
+            <SimilarProducts
+              product={{
+                id: product.id,
+                slug: product.slug,
+                category: product.category,
+                productLine: product.productLine,
+                manufacturerSlug: product.manufacturer.slug,
+              }}
+            />
+          </Suspense>
           <Card>
             <CardHeader title="Data quality" />
             <div className="space-y-3 p-4 text-sm">

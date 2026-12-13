@@ -49,7 +49,7 @@
   --border-strong: oklch(0.36 0.015 262);
   --fg: oklch(0.96 0.004 262);
   --fg-muted: oklch(0.74 0.012 262);
-  --fg-subtle: oklch(0.6 0.012 262);
+  --fg-subtle: oklch(0.64 0.012 262);
   --accent: oklch(0.7 0.15 266);
   --accent-hover: oklch(0.76 0.14 266);
   --accent-fg: oklch(0.17 0.02 266);

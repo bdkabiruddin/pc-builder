@@ -5,7 +5,8 @@ import { StatusBadge } from "@/components/compat/status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
-import type { CompatibilityStatus } from "@/domain/compatibility/types";
+import { statusForItem } from "@/domain/compatibility/item-status";
+import type { CompatibilityStatus, Finding } from "@/domain/compatibility/types";
 import { CATEGORY_LIST, type CategoryCode, type CategoryGroup } from "@/domain/hardware/categories";
 import type { DraftEvaluationJson } from "@/lib/contracts";
 import type { DraftItem } from "./draft-store";
@@ -17,30 +18,13 @@ const GROUP_TITLES: Record<CategoryGroup, string> = {
   peripheral: "Peripherals",
 };
 
-const STATUS_RANK: Record<CompatibilityStatus, number> = {
-  compatible: 0,
-  limited: 1,
-  attention: 2,
-  unknown: 3,
-  incompatible: 4,
-};
-
 /** Worst blocking status among findings that involve the given line item. */
 function itemStatus(
   evaluation: DraftEvaluationJson | null,
   itemId: string,
 ): CompatibilityStatus | null {
   if (!evaluation) return null;
-  let worst: CompatibilityStatus | null = null;
-  for (const finding of evaluation.compatibility.findings) {
-    if (!finding.affected.some((ref) => ref.itemId === itemId)) continue;
-    const status = finding.status as CompatibilityStatus;
-    // Minor unknowns are disclosed in the findings list but do not flag the part itself.
-    if (status === "unknown" && finding.severity !== "critical" && finding.severity !== "major")
-      continue;
-    if (worst === null || STATUS_RANK[status] > STATUS_RANK[worst]) worst = status;
-  }
-  return worst;
+  return statusForItem(evaluation.compatibility.findings as Finding[], itemId).status;
 }
 
 export interface SlotActions {

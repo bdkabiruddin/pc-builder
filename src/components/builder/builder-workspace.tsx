@@ -352,6 +352,7 @@ export function BuilderWorkspace({ defaultCurrency }: { defaultCurrency: Currenc
 
       <ComponentPicker
         request={picker}
+        buildItems={requestBody.items}
         currency={currency}
         onSelect={onSelect}
         onClose={() => setPicker(null)}
