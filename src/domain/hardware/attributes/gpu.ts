@@ -1,0 +1,115 @@
+import { z } from "zod";
+import { DisplayPort, PcieGen, PcieLanes } from "../values";
+import { defineAttributes } from "./define";
+import {
+  Millimetres,
+  NonNegativeInt,
+  PositiveInt,
+  PositiveNumber,
+  ShortText,
+  Watts,
+} from "./common";
+
+export const GPU_ATTRIBUTES = defineAttributes("gpu", "gpu", {
+  chip_vendor: {
+    label: "GPU vendor",
+    schema: z.enum(["NVIDIA", "AMD", "Intel"]),
+    filter: "enum",
+    critical: false,
+  },
+  chip: { label: "GPU", schema: ShortText, filter: "enum", critical: false },
+  architecture: { label: "Architecture", schema: ShortText, filter: "enum", critical: false },
+  vram_gb: { label: "VRAM", schema: PositiveInt, unit: "GB", filter: "range", critical: false },
+  vram_type: { label: "Memory type", schema: ShortText, filter: "enum", critical: false },
+  memory_bus_bits: {
+    label: "Memory bus",
+    schema: PositiveInt,
+    unit: "bits",
+    filter: "none",
+    critical: false,
+  },
+  shader_units: {
+    label: "Shader units",
+    schema: PositiveInt,
+    filter: "none",
+    critical: false,
+    description: "CUDA cores (NVIDIA), stream processors (AMD) or Xe vector engines × 16 (Intel).",
+  },
+  boost_clock_mhz: {
+    label: "Boost clock",
+    schema: PositiveInt,
+    unit: "MHz",
+    filter: "none",
+    critical: false,
+  },
+  board_power_w: {
+    label: "Board power",
+    schema: Watts,
+    unit: "W",
+    filter: "range",
+    critical: true,
+    description: "Total board power (TBP/TGP) at stock settings for this exact card.",
+  },
+  recommended_psu_w: {
+    label: "Recommended PSU",
+    schema: Watts,
+    unit: "W",
+    filter: "none",
+    critical: true,
+  },
+  length_mm: { label: "Length", schema: Millimetres, unit: "mm", filter: "range", critical: true },
+  height_mm: {
+    label: "Height",
+    schema: Millimetres,
+    unit: "mm",
+    filter: "none",
+    critical: false,
+    description: "Measured from the PCIe bracket edge (relevant for small cases).",
+  },
+  slot_width: {
+    label: "Slot width",
+    schema: z.number().min(1).max(5),
+    unit: "slots",
+    filter: "range",
+    critical: true,
+  },
+  pcie_gen: { label: "PCIe generation", schema: PcieGen, filter: "enum", critical: true },
+  pcie_lanes: { label: "PCIe lanes", schema: PcieLanes, filter: "none", critical: true },
+  pcie_8pin_count: {
+    label: "8-pin PCIe connectors",
+    schema: NonNegativeInt,
+    filter: "none",
+    critical: true,
+  },
+  pcie_6pin_count: {
+    label: "6-pin PCIe connectors",
+    schema: NonNegativeInt,
+    filter: "none",
+    critical: true,
+  },
+  "12v_2x6_count": {
+    label: "12V-2x6 / 12VHPWR connectors",
+    schema: NonNegativeInt,
+    filter: "none",
+    critical: true,
+  },
+  power_adapter_included: {
+    label: "Power adapter included",
+    schema: z.boolean(),
+    filter: "none",
+    critical: false,
+    description: "Card ships with an 8-pin to 12V-2x6 adapter.",
+  },
+  outputs: {
+    label: "Display outputs",
+    schema: z.array(DisplayPort).min(1),
+    filter: "none",
+    critical: true,
+  },
+  fp32_tflops: {
+    label: "FP32 throughput",
+    schema: PositiveNumber,
+    filter: "none",
+    critical: false,
+  },
+});
