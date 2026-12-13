@@ -58,11 +58,26 @@ export async function upsertManufacturer(
   return row.id;
 }
 
-function searchText(parts: readonly (string | null | undefined)[]): string {
-  return parts
+/**
+ * Text indexed for full-text search. Prefix search only matches the start of a token, so mixed
+ * letter/digit tokens are also indexed as their parts: "9800x3d" adds "9800" and "x3d", and
+ * "i5-14600k" adds "14600" and "k", so searches such as "x3d" or "14600" find the product.
+ */
+export function searchText(parts: readonly (string | null | undefined)[]): string {
+  const base = parts
     .filter((part): part is string => Boolean(part))
     .join(" ")
     .toLowerCase();
+  const variants = new Set<string>();
+  for (const token of base.split(/[^\p{L}\p{N}]+/u)) {
+    const pieces = token.split(/(?<=\p{N})(?=\p{L})|(?<=\p{L})(?=\p{N})/u);
+    if (pieces.length < 2) continue;
+    // Keep digit runs together with the letters that follow them as a suffix ("x3d" from "9800x3d").
+    for (let index = 1; index < pieces.length; index += 1)
+      variants.add(pieces.slice(index).join(""));
+    for (const piece of pieces) if (piece.length > 1) variants.add(piece);
+  }
+  return variants.size > 0 ? `${base} ${[...variants].join(" ")}` : base;
 }
 
 export interface UpsertProductResult {

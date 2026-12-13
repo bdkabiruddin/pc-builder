@@ -7,6 +7,12 @@ import {
   isAttributeKey,
 } from "@/domain/hardware/attributes";
 import { CATEGORIES, CATEGORY_CODES, type CategoryCode } from "@/domain/hardware/categories";
+import {
+  type FacetResult,
+  facetsForCategory,
+  type FilterSelection,
+  parseSpecSort,
+} from "@/domain/hardware/filters";
 import type { ComponentSnapshot, SpecSheet } from "@/domain/hardware/spec-sheet";
 import type {
   ManufacturerFacet,
@@ -18,9 +24,14 @@ import type {
 import type { Executor } from "../db/client";
 import { dataSources, manufacturers, products, specValues } from "../db/schema";
 import { NotFoundError } from "../errors/app-error";
+import { computeFacetsSql, filterConditions, numericValue } from "./filtering";
 
 export const SORT_OPTIONS = ["relevance", "name", "newest", "completeness"] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number];
+
+/** Data-quality filter: "complete" = every applicable critical spec known; "verified" = all verified. */
+export const QUALITY_OPTIONS = ["any", "complete", "verified"] as const;
+export type QualityOption = (typeof QUALITY_OPTIONS)[number];
 
 export const ProductListQuery = z.object({
   category: z.enum(CATEGORY_CODES).optional(),
@@ -30,7 +41,9 @@ export const ProductListQuery = z.object({
     .regex(/^[a-z0-9-]+$/)
     .max(64)
     .optional(),
-  sort: z.enum(SORT_OPTIONS).default("relevance"),
+  /** A SORT_OPTIONS value or, with a category, a spec sort such as "gpu.vram_gb.desc". */
+  sort: z.string().trim().max(80).default("relevance"),
+  quality: z.enum(QUALITY_OPTIONS).default("any"),
   page: z.coerce.number().int().min(1).max(1000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(24),
 });
@@ -96,35 +109,66 @@ function toSummary(row: SummaryRow): ProductSummary {
   };
 }
 
-export async function listProducts(db: Executor, query: ProductListQuery): Promise<ProductPage> {
+/** Conditions shared by listings and facets: everything except attribute filters. */
+export function baseListConditions(query: ProductListQuery): SQL[] {
   const conditions: SQL[] = [eq(products.recordStatus, "published")];
   if (query.category) conditions.push(eq(products.categoryCode, query.category));
   if (query.manufacturer) conditions.push(eq(manufacturers.slug, query.manufacturer));
   const tsQuery = query.q ? toPrefixTsQuery(query.q) : null;
   if (tsQuery) conditions.push(sql`${products.searchVector} @@ to_tsquery('simple', ${tsQuery})`);
-  const where = and(...conditions);
+  if (query.quality === "complete") conditions.push(sql`${products.completeness} >= 1`);
+  if (query.quality === "verified") {
+    conditions.push(sql`${products.completeness} >= 1 and ${products.verifiedShare} >= 1`);
+  }
+  return conditions;
+}
 
-  const order =
-    query.sort === "name"
-      ? [asc(products.name)]
-      : query.sort === "newest"
-        ? [sql`${products.releaseDate} desc nulls last`, asc(products.name)]
-        : query.sort === "completeness"
-          ? [desc(products.completeness), asc(products.name)]
-          : tsQuery
-            ? [
-                sql`ts_rank(${products.searchVector}, to_tsquery('simple', ${tsQuery})) desc`,
-                asc(products.name),
-              ]
-            : [asc(manufacturers.name), asc(products.name)];
+function listOrder(query: ProductListQuery): SQL[] {
+  const tsQuery = query.q ? toPrefixTsQuery(query.q) : null;
+  const specSort = query.category ? parseSpecSort(query.category, query.sort) : undefined;
+  if (specSort) {
+    return [
+      sql`${numericValue(specSort.facet)} ${specSort.direction === "desc" ? sql`desc` : sql`asc`} nulls last`,
+      asc(products.name),
+    ];
+  }
+  switch (query.sort) {
+    case "name":
+      return [asc(products.name)];
+    case "newest":
+      return [sql`${products.releaseDate} desc nulls last`, asc(products.name)];
+    case "completeness":
+      return [desc(products.completeness), asc(products.name)];
+    default:
+      return tsQuery
+        ? [
+            sql`ts_rank(${products.searchVector}, to_tsquery('simple', ${tsQuery})) desc`,
+            asc(products.name),
+          ]
+        : [asc(manufacturers.name), asc(products.name)];
+  }
+}
 
+function facetDefinitions(query: ProductListQuery) {
+  return query.category ? facetsForCategory(query.category) : [];
+}
+
+export async function listProducts(
+  db: Executor,
+  query: ProductListQuery,
+  filters: FilterSelection = {},
+): Promise<ProductPage> {
+  const where = and(
+    ...baseListConditions(query),
+    ...filterConditions(facetDefinitions(query), filters),
+  );
   const [rows, totals] = await Promise.all([
     db
       .select(summaryColumns)
       .from(products)
       .innerJoin(manufacturers, eq(manufacturers.id, products.manufacturerId))
       .where(where)
-      .orderBy(...order)
+      .orderBy(...listOrder(query))
       .limit(query.pageSize)
       .offset((query.page - 1) * query.pageSize),
     db
@@ -140,6 +184,98 @@ export async function listProducts(db: Executor, query: ProductListQuery): Promi
     page: query.page,
     pageSize: query.pageSize,
   };
+}
+
+/** Ids of every product matching a listing (in listing order), capped at `limit`. */
+export async function listMatchingProductIds(
+  db: Executor,
+  query: ProductListQuery,
+  filters: FilterSelection,
+  limit: number,
+): Promise<string[]> {
+  const rows = await db
+    .select({ id: products.id })
+    .from(products)
+    .innerJoin(manufacturers, eq(manufacturers.id, products.manufacturerId))
+    .where(and(...baseListConditions(query), ...filterConditions(facetDefinitions(query), filters)))
+    .orderBy(...listOrder(query))
+    .limit(limit);
+  return rows.map((row) => row.id);
+}
+
+/** Facets for a category listing (empty without a category). */
+export async function listFacets(
+  db: Executor,
+  query: ProductListQuery,
+  filters: FilterSelection,
+): Promise<FacetResult[]> {
+  if (!query.category) return [];
+  return computeFacetsSql(db, baseListConditions(query), facetDefinitions(query), filters);
+}
+
+export async function getProductSummariesByIds(
+  db: Executor,
+  ids: readonly string[],
+): Promise<ProductSummary[]> {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select(summaryColumns)
+    .from(products)
+    .innerJoin(manufacturers, eq(manufacturers.id, products.manufacturerId))
+    .where(and(inArray(products.id, [...ids]), eq(products.recordStatus, "published")));
+  const byId = new Map(rows.map((row) => [row.id, toSummary(row)]));
+  return ids.map((id) => byId.get(id)).filter((item): item is ProductSummary => item !== undefined);
+}
+
+export async function getProductSummariesBySlugs(
+  db: Executor,
+  slugs: readonly string[],
+): Promise<ProductSummary[]> {
+  if (slugs.length === 0) return [];
+  const rows = await db
+    .select(summaryColumns)
+    .from(products)
+    .innerJoin(manufacturers, eq(manufacturers.id, products.manufacturerId))
+    .where(and(inArray(products.slug, [...slugs]), eq(products.recordStatus, "published")));
+  const bySlug = new Map(rows.map((row) => [row.slug, toSummary(row)]));
+  return slugs
+    .map((slug) => bySlug.get(slug))
+    .filter((item): item is ProductSummary => item !== undefined);
+}
+
+/**
+ * Products to suggest for comparison with `product`: same category, preferring the same
+ * product line, then the same manufacturer, then the most complete data.
+ */
+export async function listSimilarProducts(
+  db: Executor,
+  product: {
+    id: string;
+    category: CategoryCode;
+    productLine: string | null;
+    manufacturerSlug: string;
+  },
+  limit = 6,
+): Promise<ProductSummary[]> {
+  const rows = await db
+    .select(summaryColumns)
+    .from(products)
+    .innerJoin(manufacturers, eq(manufacturers.id, products.manufacturerId))
+    .where(
+      and(
+        eq(products.categoryCode, product.category),
+        eq(products.recordStatus, "published"),
+        sql`${products.id} <> ${product.id}`,
+      ),
+    )
+    .orderBy(
+      sql`(${products.productLine} is not distinct from ${product.productLine}) desc`,
+      sql`(${manufacturers.slug} = ${product.manufacturerSlug}) desc`,
+      desc(products.completeness),
+      asc(products.name),
+    )
+    .limit(limit);
+  return rows.map(toSummary);
 }
 
 export async function listManufacturerFacets(

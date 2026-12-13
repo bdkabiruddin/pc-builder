@@ -1,32 +1,17 @@
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import type { DatabaseHandle } from "@/server/db/client";
 import { products } from "@/server/db/schema";
-import { importCatalog, validateImportFile } from "@/server/catalog/seed-import";
+import { validateImportFile } from "@/server/catalog/seed-import";
 import { evaluateDraft } from "@/server/builds/evaluation-service";
 import { NotFoundError, ValidationError } from "@/server/errors/app-error";
 import { compatibilityRuleSettings } from "@/server/db/schema";
 import { createTestDatabase } from "@tests/support/db";
+import { importSeed } from "@tests/support/seed";
 
 let handle: DatabaseHandle;
 const ids = new Map<string, string>();
 const now = new Date("2026-12-13T00:00:00Z");
-
-async function seed(db: DatabaseHandle["db"]) {
-  const dir = path.join(process.cwd(), "data", "seed");
-  const source = JSON.parse(await readFile(path.join(dir, "_source.json"), "utf8")) as unknown;
-  for (const file of (await readdir(dir)).filter(
-    (name) => name.endsWith(".json") && !name.startsWith("_"),
-  )) {
-    const content = JSON.parse(await readFile(path.join(dir, file), "utf8")) as Record<
-      string,
-      unknown
-    >;
-    await importCatalog(db, { ...content, source }, "test:seed");
-  }
-}
 
 function idOf(name: string): string {
   const id = ids.get(name);
@@ -36,7 +21,7 @@ function idOf(name: string): string {
 
 beforeAll(async () => {
   handle = await createTestDatabase();
-  await seed(handle.db);
+  await importSeed(handle.db);
   for (const row of await handle.db.select({ id: products.id, name: products.name }).from(products))
     ids.set(row.name, row.id);
 });

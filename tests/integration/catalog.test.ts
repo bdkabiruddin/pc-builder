@@ -266,6 +266,14 @@ describe("catalog queries", () => {
     expect(toPrefixTsQuery("  ")).toBeNull();
   });
 
+  it("finds products by letter/digit fragments such as model suffixes", async () => {
+    const page = await listProducts(
+      handle.db,
+      ProductListQuery.parse({ q: "9070", category: "gpu" }),
+    );
+    expect(page.items.map((item) => item.slug)).toEqual([productSlug]);
+  });
+
   it("finds products by partial name and filters by category", async () => {
     const page = await listProducts(
       handle.db,

@@ -6,6 +6,7 @@ import type { BuildCompletion } from "@/domain/build/build";
 import type { CompatibilityReport } from "@/domain/compatibility/types";
 import type { AttributeKey } from "@/domain/hardware/attributes";
 import type { CategoryCode } from "@/domain/hardware/categories";
+import type { FacetResult } from "@/domain/hardware/filters";
 import type { SpecSheet } from "@/domain/hardware/spec-sheet";
 import type { PowerEstimate } from "@/domain/power/power";
 import type { BuildPricing, Freshness, PriceKind, Availability } from "@/domain/pricing/prices";
@@ -61,6 +62,36 @@ export interface ProductListResponse {
   readonly page: number;
   readonly pageSize: number;
   readonly currency: string;
+  /** Present when requested (`facets=1`) for a single-category listing. */
+  readonly facets?: readonly FacetResult[];
+}
+
+/** Compatibility of a candidate part with the rest of the current build. */
+export interface CandidateCompatibility {
+  /** Worst blocking status among findings involving the candidate; null = nothing to check against. */
+  readonly status: "compatible" | "limited" | "attention" | "unknown" | "incompatible" | null;
+  /** Title of the finding that determined the status. */
+  readonly reason: string | null;
+  /** Number of findings involving the candidate that are not "compatible". */
+  readonly issues: number;
+}
+
+export interface CandidateItem extends ProductListItem {
+  readonly compatibility: CandidateCompatibility;
+}
+
+export interface CandidateListResponse {
+  readonly items: readonly CandidateItem[];
+  /** Matching candidates after the compatibility filter. */
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly currency: string;
+  readonly facets: readonly FacetResult[];
+  /** Candidates hidden because they are incompatible with the current build. */
+  readonly hiddenIncompatible: number;
+  /** True when more candidates matched than were checked (the check is capped). */
+  readonly truncated: boolean;
 }
 
 export interface ManufacturerFacet {
