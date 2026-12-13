@@ -17,4 +17,10 @@ lists every problem. Next.js loads `.env.local` automatically. The `db:*` script
 | `RATE_LIMIT_SEARCH_PER_MINUTE`   | `240`                      | Product searches per client per minute                                                                                                                                                                                        |
 | `ALLOW_EMBEDDED_DATABASE`        | `false`                    | Allows PGlite under `NODE_ENV=production`. **Only** for local production builds and E2E tests.                                                                                                                                |
 
+Build-time variable (read by `next.config.ts` during `next build`):
+
+| Variable     | Default | Description                                                                                                                                                                                      |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `HTTPS_ONLY` | `true`  | Production security headers assume HTTPS (HSTS and the CSP `upgrade-insecure-requests`). Build with `HTTPS_ONLY=false` only for plain-HTTP previews such as testing from other devices on a LAN. |
+
 Planned with authentication (Phase 2b): `AUTH_SECRET`, `AUTH_URL`, `SMTP_URL`, `MAIL_FROM`.

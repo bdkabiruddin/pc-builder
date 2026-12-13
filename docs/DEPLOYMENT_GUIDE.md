@@ -63,6 +63,17 @@ npm run build
 DATABASE_URL=pglite://./.data/pglite ALLOW_EMBEDDED_DATABASE=true npm start
 ```
 
+## Previewing on a local network (plain HTTP)
+
+Production builds send HSTS and `upgrade-insecure-requests`, so browsers on other devices would try
+to load assets over HTTPS from a plain-HTTP preview. For a LAN preview only:
+
+```bash
+HTTPS_ONLY=false npm run build
+DATABASE_URL=pglite://./.data/pglite ALLOW_EMBEDDED_DATABASE=true npx next start -H 0.0.0.0 -p 3000
+# open http://<this machine's LAN IP>:3000 from another device
+```
+
 ## CI
 
 `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests:
