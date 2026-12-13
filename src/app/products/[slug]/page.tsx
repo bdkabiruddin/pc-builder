@@ -1,0 +1,306 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { DataQualityMeter } from "@/components/catalog/data-quality";
+import { PriceTag } from "@/components/catalog/price-tag";
+import { ConfidenceBadge, sourceLabel, VerificationBadge } from "@/components/compat/provenance";
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { ExternalIcon } from "@/components/ui/icons";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getAttribute } from "@/domain/hardware/attributes";
+import { CATEGORIES } from "@/domain/hardware/categories";
+import { formatSpecValue } from "@/domain/hardware/format";
+import { selectPrice } from "@/domain/pricing/prices";
+import type { PriceTag as PriceTagData } from "@/lib/contracts";
+import { getProductBySlug } from "@/server/catalog/queries";
+import { env } from "@/server/config/env";
+import { getDb } from "@/server/db";
+import { NotFoundError } from "@/server/errors/app-error";
+import { loadCurrentPrices } from "@/server/pricing/queries";
+
+async function loadProduct(slug: string) {
+  if (!/^[a-z0-9-]{1,128}$/.test(slug)) notFound();
+  try {
+    return await getProductBySlug(await getDb(), slug);
+  } catch (error) {
+    if (error instanceof NotFoundError) notFound();
+    throw error;
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/products/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  await connection();
+  try {
+    const product = await getProductBySlug(await getDb(), slug);
+    return { title: `${product.manufacturer.name} ${product.name}` };
+  } catch {
+    return { title: "Product" };
+  }
+}
+
+async function ReferencePrices({ productId }: { productId: string }) {
+  await connection();
+  const db = await getDb();
+  const config = env();
+  const currencies = ["USD", config.DEFAULT_CURRENCY] as const;
+  const now = new Date();
+  const tags: { currency: string; tag: PriceTagData | null }[] = [];
+  for (const currency of [...new Set(currencies)]) {
+    const prices = await loadCurrentPrices(db, [productId], currency);
+    const selected = selectPrice(prices.get(productId) ?? [], {
+      currency,
+      regionCode: config.DEFAULT_REGION,
+      now,
+    });
+    tags.push({
+      currency,
+      tag: selected
+        ? {
+            price: selected.observation.price,
+            kind: selected.observation.kind,
+            freshness: selected.freshness,
+            availability: selected.observation.availability,
+            retailerName: selected.observation.retailerName,
+            observedAt: selected.observation.observedAt.toISOString(),
+            url: selected.observation.url,
+          }
+        : null,
+    });
+  }
+  return (
+    <ul className="space-y-3">
+      {tags.map(({ currency, tag }) => (
+        <li key={currency} className="flex items-center justify-between gap-4">
+          <span className="text-sm text-fg-muted">{currency}</span>
+          <PriceTag price={tag} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  await connection();
+  const product = await loadProduct(slug);
+  const category = CATEGORIES[product.category];
+  // Most values usually share one provenance; state it once and flag only the exceptions per row.
+  const provenanceKey = (spec: (typeof product.provenance)[number]) =>
+    `${spec.verification}|${spec.confidence}|${spec.sourceKind ?? ""}|${spec.sourceName ?? ""}`;
+  const tally = new Map<string, number>();
+  for (const spec of product.provenance)
+    tally.set(provenanceKey(spec), (tally.get(provenanceKey(spec)) ?? 0) + 1);
+  const dominantKey = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const dominant = product.provenance.find((spec) => provenanceKey(spec) === dominantKey);
+  const missingCritical = product.unknownAttributes.filter((key) => getAttribute(key).critical);
+  const missingOther = product.unknownAttributes.filter((key) => !getAttribute(key).critical);
+
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="text-sm text-fg-muted">
+        <Link href="/components" className="hover:text-fg">
+          Components
+        </Link>{" "}
+        /{" "}
+        <Link href={`/components/${category.slug}`} className="hover:text-fg">
+          {category.pluralLabel}
+        </Link>
+      </nav>
+      <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-sm font-medium text-fg-muted">{product.manufacturer.name}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Badge>{category.label}</Badge>
+            {product.productLine ? <Badge>{product.productLine}</Badge> : null}
+            {product.lifecycle !== "active" ? (
+              <Badge tone="attention">{product.lifecycle.replace(/_/g, " ")}</Badge>
+            ) : null}
+            {product.releaseDate ? <Badge>Released {product.releaseDate}</Badge> : null}
+            {product.modelNumber ? (
+              <Badge className="font-mono">{product.modelNumber}</Badge>
+            ) : null}
+          </div>
+        </div>
+        <ButtonLink href={`/builder?add=${product.category}:${product.id}`} variant="primary">
+          Add to build
+        </ButtonLink>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
+        <Card>
+          <CardHeader
+            title="Specifications"
+            description="Values not listed are unknown. Rows with different provenance are marked individually."
+          />
+          {dominant ? (
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-surface-2 px-4 py-2 text-xs text-fg-muted">
+              <span>
+                {tally.get(dominantKey ?? "") === product.provenance.length
+                  ? "All values:"
+                  : "Unless marked:"}
+              </span>
+              <VerificationBadge verification={dominant.verification} />
+              <ConfidenceBadge confidence={dominant.confidence} />
+              <span>
+                {sourceLabel(dominant.sourceKind)}
+                {dominant.sourceName ? ` · ${dominant.sourceName}` : ""}
+              </span>
+            </div>
+          ) : null}
+          {product.provenance.length === 0 ? (
+            <p className="p-4 text-sm text-fg-muted">No specifications recorded yet.</p>
+          ) : (
+            <table className="w-full text-sm">
+              <caption className="sr-only">Specifications of {product.name}</caption>
+              <tbody className="divide-y divide-border">
+                {product.provenance.map((spec) => (
+                  <tr key={spec.key} className="align-top">
+                    <th scope="row" className="w-2/5 px-4 py-2 text-left font-normal text-fg-muted">
+                      {spec.label}
+                    </th>
+                    <td className="px-4 py-2">
+                      <div className="font-mono text-fg tabular">
+                        {formatSpecValue(spec.key, spec.value)}
+                      </div>
+                      {provenanceKey(spec) !== dominantKey ||
+                      spec.sourceUrl ||
+                      spec.alternatives > 0 ? (
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          {provenanceKey(spec) !== dominantKey ? (
+                            <>
+                              <VerificationBadge verification={spec.verification} />
+                              <ConfidenceBadge confidence={spec.confidence} />
+                              <span className="text-xs text-fg-subtle">
+                                {sourceLabel(spec.sourceKind)}
+                                {spec.sourceName ? ` · ${spec.sourceName}` : ""}
+                              </span>
+                            </>
+                          ) : null}
+                          {spec.alternatives > 0 ? (
+                            <span className="text-xs text-fg-subtle">
+                              {spec.alternatives} other recorded value
+                              {spec.alternatives === 1 ? "" : "s"}
+                            </span>
+                          ) : null}
+                          {spec.sourceUrl ? (
+                            <a
+                              href={spec.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-0.5 text-xs text-accent hover:underline"
+                            >
+                              source <ExternalIcon className="size-3" />
+                            </a>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="Data quality" />
+            <div className="space-y-3 p-4 text-sm">
+              <DataQualityMeter
+                completeness={product.completeness}
+                verifiedShare={product.verifiedShare}
+              />
+              <p className="text-fg-muted">
+                {Math.round(product.completeness * 100)}% of the specifications used by
+                compatibility checks are known; {Math.round(product.verifiedShare * 100)}% of those
+                are verified against official documentation.
+              </p>
+              {missingCritical.length > 0 ? (
+                <div>
+                  <p className="font-medium">Missing for compatibility checks</p>
+                  <ul className="mt-1 flex flex-wrap gap-1.5">
+                    {missingCritical.map((key) => (
+                      <li key={key}>
+                        <Badge tone="unknown">{getAttribute(key).label}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-xs text-fg-subtle">
+                    Checks that need these values report &ldquo;Unknown&rdquo; instead of guessing.
+                  </p>
+                </div>
+              ) : null}
+              {missingOther.length > 0 ? (
+                <details className="text-fg-muted">
+                  <summary className="cursor-pointer text-sm">
+                    {missingOther.length} other unknown specifications
+                  </summary>
+                  <p className="mt-1 text-xs">
+                    {missingOther.map((key) => getAttribute(key).label).join(", ")}
+                  </p>
+                </details>
+              ) : null}
+            </div>
+          </Card>
+          <Card>
+            <CardHeader title="Prices" description="Reference prices are not current offers." />
+            <div className="p-4">
+              <Suspense fallback={<Skeleton className="h-12 w-full" />}>
+                <ReferencePrices productId={product.id} />
+              </Suspense>
+            </div>
+          </Card>
+          {product.manufacturerUrl || product.documentationUrl ? (
+            <Card className="space-y-2 p-4 text-sm">
+              {product.manufacturerUrl ? (
+                <a
+                  href={product.manufacturerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-accent hover:underline"
+                >
+                  Manufacturer page <ExternalIcon className="size-3.5" />
+                </a>
+              ) : null}
+              {product.documentationUrl ? (
+                <a
+                  href={product.documentationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-accent hover:underline"
+                >
+                  Documentation <ExternalIcon className="size-3.5" />
+                </a>
+              ) : null}
+            </Card>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <Suspense
+        fallback={
+          <div className="space-y-4">
+            <Skeleton className="h-8 w-1/2" />
+            <Skeleton className="h-96 w-full rounded-xl" />
+          </div>
+        }
+      >
+        <ProductContent params={params} />
+      </Suspense>
+    </div>
+  );
+}

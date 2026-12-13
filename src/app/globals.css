@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Semantic names only; components never use raw palette colors.
+ * See docs/UI_UX_GUIDELINES.md. Theme is selected by [data-theme] on <html>.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: oklch(0.985 0.002 250);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.97 0.004 250);
+  --surface-3: oklch(0.945 0.006 250);
+  --border: oklch(0.915 0.006 250);
+  --border-strong: oklch(0.84 0.01 250);
+  --fg: oklch(0.22 0.018 262);
+  --fg-muted: oklch(0.45 0.017 262);
+  --fg-subtle: oklch(0.52 0.014 262);
+  --accent: oklch(0.53 0.2 266);
+  --accent-hover: oklch(0.47 0.2 266);
+  --accent-fg: oklch(0.99 0 0);
+  --accent-soft: oklch(0.955 0.025 266);
+  --ring: oklch(0.6 0.18 266);
+
+  --ok: oklch(0.48 0.12 155);
+  --ok-soft: oklch(0.96 0.035 155);
+  --limited: oklch(0.48 0.09 220);
+  --limited-soft: oklch(0.96 0.025 215);
+  --attention: oklch(0.5 0.12 60);
+  --attention-soft: oklch(0.965 0.045 85);
+  --unknown: oklch(0.47 0.03 262);
+  --unknown-soft: oklch(0.96 0.008 262);
+  --bad: oklch(0.5 0.18 25);
+  --bad-soft: oklch(0.965 0.025 25);
+
+  --shadow-sm: 0 1px 2px oklch(0.2 0.02 260 / 0.06);
+  --shadow-md: 0 4px 16px -4px oklch(0.2 0.02 260 / 0.12), 0 1px 3px oklch(0.2 0.02 260 / 0.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.155 0.008 262);
+  --surface: oklch(0.19 0.01 262);
+  --surface-2: oklch(0.222 0.011 262);
+  --surface-3: oklch(0.255 0.012 262);
+  --border: oklch(0.285 0.013 262);
+  --border-strong: oklch(0.36 0.015 262);
+  --fg: oklch(0.96 0.004 262);
+  --fg-muted: oklch(0.74 0.012 262);
+  --fg-subtle: oklch(0.6 0.012 262);
+  --accent: oklch(0.7 0.15 266);
+  --accent-hover: oklch(0.76 0.14 266);
+  --accent-fg: oklch(0.17 0.02 266);
+  --accent-soft: oklch(0.29 0.07 266);
+  --ring: oklch(0.72 0.14 266);
+
+  --ok: oklch(0.76 0.14 155);
+  --ok-soft: oklch(0.27 0.05 155);
+  --limited: oklch(0.76 0.1 215);
+  --limited-soft: oklch(0.27 0.04 215);
+  --attention: oklch(0.82 0.13 80);
+  --attention-soft: oklch(0.29 0.05 75);
+  --unknown: oklch(0.74 0.03 262);
+  --unknown-soft: oklch(0.25 0.012 262);
+  --bad: oklch(0.72 0.17 25);
+  --bad-soft: oklch(0.28 0.06 25);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -8px oklch(0 0 0 / 0.6), 0 1px 3px oklch(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-limited: var(--limited);
+  --color-limited-soft: var(--limited-soft);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-unknown: var(--unknown);
+  --color-unknown-soft: var(--unknown-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  dialog::backdrop {
+    background: oklch(0.15 0.02 262 / 0.55);
+    backdrop-filter: blur(2px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media print {
+  [data-print="hide"] {
+    display: none !important;
+  }
+}

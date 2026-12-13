@@ -1,0 +1,361 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { CopyIcon, PrinterIcon, ShareIcon, TrashIcon } from "@/components/ui/icons";
+import { Skeleton } from "@/components/ui/skeleton";
+import { isCategoryCode } from "@/domain/hardware/categories";
+import type { CurrencyCode } from "@/domain/pricing/money";
+import type { DraftEvaluationJson } from "@/lib/contracts";
+import { decodeDraft, encodeDraft } from "@/lib/share-link";
+import { ApiError, evaluateBuildRequest } from "./api-client";
+import { ComponentPicker, type PickerRequest } from "./component-picker";
+import {
+  addItem,
+  type DraftItem,
+  draftStore,
+  removeItem,
+  replaceItem,
+  setQuantity,
+} from "./draft-store";
+import { FindingsPanel } from "./findings-panel";
+import { SlotList } from "./slot-list";
+import { SummaryPanel } from "./summary-panel";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function parseAddParam(value: string | null): DraftItem | null {
+  if (!value) return null;
+  const [category, productId] = value.split(":");
+  if (!category || !productId || !isCategoryCode(category) || !UUID.test(productId)) return null;
+  return { category, productId, quantity: 1 };
+}
+
+interface EvaluationState {
+  readonly key: string;
+  readonly data: DraftEvaluationJson | null;
+  readonly error: ApiError | null;
+}
+
+export function BuilderWorkspace({ defaultCurrency }: { defaultCurrency: CurrencyCode }) {
+  const draft = useSyncExternalStore(
+    draftStore.subscribe,
+    draftStore.getSnapshot,
+    draftStore.getServerSnapshot,
+  );
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [picker, setPicker] = useState<PickerRequest | null>(null);
+  const [evaluation, setEvaluation] = useState<EvaluationState | null>(null);
+  const [shareState, setShareState] = useState<{ url: string; copied: boolean } | null>(null);
+
+  const currency = draft?.currency ?? defaultCurrency;
+  const items = useMemo(() => draft?.items ?? [], [draft]);
+  const requestBody = useMemo(
+    () => ({
+      items: items.map(({ category, productId, quantity }) => ({ category, productId, quantity })),
+      currency,
+    }),
+    [items, currency],
+  );
+  const requestKey = JSON.stringify(requestBody);
+
+  // Incoming links: ?add=<category>:<productId> from catalog pages, ?b=<draft> from share links.
+  const addParam = searchParams.get("add");
+  const sharedParam = searchParams.get("b");
+  const shared = useMemo(() => (sharedParam ? decodeDraft(sharedParam) : null), [sharedParam]);
+  const sharedInvalid = sharedParam !== null && shared === null;
+
+  // URL actions must run exactly once per distinct parameter value: the store update below changes
+  // `draft`, and the URL is only cleaned up asynchronously by router.replace().
+  const hydrated = draft !== null;
+  const handledAdd = useRef<string | null>(null);
+  const handledShare = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!hydrated || addParam === null || handledAdd.current === addParam) return;
+    handledAdd.current = addParam;
+    const item = parseAddParam(addParam);
+    if (item) draftStore.update((current) => addItem(current, item));
+    router.replace(pathname, { scroll: false });
+  }, [addParam, hydrated, pathname, router]);
+
+  useEffect(() => {
+    if (!hydrated || !shared || !sharedParam || handledShare.current === sharedParam) return;
+    if (draftStore.getSnapshot().items.length > 0) return; // ask first (banner below)
+    handledShare.current = sharedParam;
+    draftStore.update((current) => ({ ...current, items: shared }));
+    router.replace(pathname, { scroll: false });
+  }, [hydrated, shared, sharedParam, pathname, router]);
+
+  // Server-authoritative evaluation (D-007): debounced, cancellable, stale responses ignored.
+  useEffect(() => {
+    if (!draft) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const data = await evaluateBuildRequest(requestBody, controller.signal);
+        setEvaluation({ key: requestKey, data, error: null });
+      } catch (caught) {
+        if (controller.signal.aborted) return;
+        const error =
+          caught instanceof ApiError
+            ? caught
+            : new ApiError("Could not reach the server. Check your connection.", 0);
+        setEvaluation((previous) => ({ key: requestKey, data: previous?.data ?? null, error }));
+      }
+    }, 200);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [draft, requestBody, requestKey]);
+
+  const pending = evaluation?.key !== requestKey;
+  // While a new evaluation is in flight, keep showing the previous one (marked as checking).
+  const current = evaluation?.data ?? null;
+  const error = !pending ? (evaluation?.error ?? null) : null;
+
+  // Cache display names from the server so slots render immediately on the next visit.
+  useEffect(() => {
+    const data = evaluation?.data;
+    if (!data || evaluation?.key !== requestKey) return;
+    const needsNames = items.some(
+      (item, index) => !item.name && data.items[index]?.productId === item.productId,
+    );
+    if (!needsNames) return;
+    draftStore.update((state) => ({
+      ...state,
+      items: state.items.map((item, index) => {
+        const evaluated = data.items[index];
+        return !item.name && evaluated?.productId === item.productId
+          ? {
+              ...item,
+              name: evaluated.name,
+              manufacturer: evaluated.manufacturer,
+              slug: evaluated.slug,
+            }
+          : item;
+      }),
+    }));
+  }, [evaluation, requestKey, items]);
+
+  const actions = useMemo(
+    () => ({
+      onAdd: (category: DraftItem["category"]) => setPicker({ category }),
+      onReplace: (index: number) => {
+        const item = items[index];
+        if (item) setPicker({ category: item.category, replaceIndex: index });
+      },
+      onRemove: (index: number) => draftStore.update((state) => removeItem(state, index)),
+      onQuantity: (index: number, quantity: number) =>
+        draftStore.update((state) => setQuantity(state, index, quantity)),
+    }),
+    [items],
+  );
+
+  const onSelect = useCallback(
+    (
+      product: {
+        id: string;
+        name: string;
+        slug: string;
+        category: DraftItem["category"];
+        manufacturer: { name: string };
+      },
+      request: PickerRequest,
+    ) => {
+      const item: DraftItem = {
+        category: product.category,
+        productId: product.id,
+        quantity: 1,
+        name: product.name,
+        manufacturer: product.manufacturer.name,
+        slug: product.slug,
+      };
+      draftStore.update((state) =>
+        request.replaceIndex !== undefined
+          ? replaceItem(state, request.replaceIndex, {
+              ...item,
+              quantity: state.items[request.replaceIndex]?.quantity ?? 1,
+            })
+          : addItem(state, item),
+      );
+      setPicker(null);
+    },
+    [],
+  );
+
+  const share = async () => {
+    const url = `${window.location.origin}/builder?b=${encodeDraft(items)}`;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+    setShareState({ url, copied });
+  };
+
+  if (!draft) {
+    return (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <Skeleton className="h-[640px] w-full rounded-xl" />
+        <Skeleton className="h-[420px] w-full rounded-xl" />
+      </div>
+    );
+  }
+
+  const unavailable =
+    error?.problem?.code === "NOT_FOUND"
+      ? items.filter((item) => error.message.includes(item.productId))
+      : [];
+
+  return (
+    <>
+      {shared && draft.items.length > 0 ? (
+        <div
+          role="status"
+          className="mb-4 flex flex-col gap-3 rounded-xl border border-accent/40 bg-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="text-sm">
+            You opened a shared build with {shared.length} part{shared.length === 1 ? "" : "s"}.
+            Replace your current draft ({draft.items.length} part
+            {draft.items.length === 1 ? "" : "s"})?
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                handledShare.current = sharedParam;
+                draftStore.update((state) => ({ ...state, items: shared }));
+                router.replace(pathname, { scroll: false });
+              }}
+            >
+              Open shared build
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                handledShare.current = sharedParam;
+                router.replace(pathname, { scroll: false });
+              }}
+            >
+              Keep my draft
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      {sharedInvalid ? (
+        <p role="alert" className="mb-4 rounded-xl bg-bad-soft p-3 text-sm text-bad">
+          This share link is invalid or was truncated.
+        </p>
+      ) : null}
+      {error ? (
+        <div
+          role="alert"
+          className="mb-4 flex flex-col gap-2 rounded-xl bg-bad-soft p-3 text-sm text-bad sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            {unavailable.length > 0
+              ? "Some parts in this build are no longer in the catalog."
+              : error.message}
+          </span>
+          {unavailable.length > 0 ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() =>
+                draftStore.update((state) => ({
+                  ...state,
+                  items: state.items.filter((item) => !unavailable.includes(item)),
+                }))
+              }
+            >
+              Remove unavailable parts
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-6">
+          <SlotList items={draft.items} evaluation={current} actions={actions} />
+        </div>
+        <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start" aria-label="Build summary">
+          <SummaryPanel
+            evaluation={current}
+            currency={currency}
+            pending={pending && items.length > 0}
+            onCurrencyChange={(next) =>
+              draftStore.update((state) => ({ ...state, currency: next }))
+            }
+          />
+          <div className="flex flex-wrap gap-2" data-print="hide">
+            <Button size="sm" onClick={share} disabled={items.length === 0}>
+              <ShareIcon className="size-4" /> Share link
+            </Button>
+            <Button size="sm" onClick={() => window.print()} disabled={items.length === 0}>
+              <PrinterIcon className="size-4" /> Print
+            </Button>
+            <Button
+              size="sm"
+              variant="danger"
+              disabled={items.length === 0}
+              onClick={() => {
+                if (window.confirm("Remove all parts from this draft?"))
+                  draftStore.update((state) => ({ ...state, items: [] }));
+              }}
+            >
+              <TrashIcon className="size-4" /> Clear
+            </Button>
+          </div>
+          {shareState ? (
+            <div className="rounded-xl border border-border bg-surface p-3 text-sm" role="status">
+              <p className="flex items-center gap-1.5 font-medium">
+                <CopyIcon className="size-4" />{" "}
+                {shareState.copied ? "Link copied to clipboard" : "Copy this link"}
+              </p>
+              <input
+                readOnly
+                value={shareState.url}
+                onFocus={(event) => event.currentTarget.select()}
+                className="mt-2 w-full rounded-lg border border-border-strong bg-bg px-2 py-1 font-mono text-xs"
+                aria-label="Share link"
+              />
+              <p className="mt-1 text-xs text-fg-muted">
+                Anyone with the link can open a copy of this build. Nothing is stored on our
+                servers.
+              </p>
+            </div>
+          ) : null}
+          <Card>
+            <CardHeader
+              title="Compatibility findings"
+              description="Grouped by outcome. Expand a finding for its evidence."
+            />
+            <div className="p-4">
+              {current ? (
+                <FindingsPanel evaluation={current} />
+              ) : (
+                <Skeleton className="h-24 w-full" />
+              )}
+            </div>
+          </Card>
+        </aside>
+      </div>
+
+      <ComponentPicker
+        request={picker}
+        currency={currency}
+        onSelect={onSelect}
+        onClose={() => setPicker(null)}
+      />
+    </>
+  );
+}
