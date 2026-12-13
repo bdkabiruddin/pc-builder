@@ -1,0 +1,12 @@
+node_modules
+.next
+coverage
+.data
+drizzle/meta
+package-lock.json
+next-env.d.ts
+docs/ORIGINAL_SPECIFICATION.md
+AGENTS.md
+test-results
+playwright-report
+drizzle
