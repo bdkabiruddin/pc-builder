@@ -9,7 +9,31 @@
       "description": "Large computer and gadget chain with a dedicated PC components section and online PC builder.",
       "locations": "Outlets in several cities; head office in Dhaka",
       "sourceUrl": "https://www.startech.com.bd/component",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://www.startech.com.bd/sitemap.xml"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {
+            "visiblePriceSelector": "td.product-price"
+          }
+        }
+      }
     },
     {
       "slug": "ryans-computers",
@@ -20,7 +44,29 @@
       "description": "Nationwide computer store chain with an online shop.",
       "locations": "Branches across Bangladesh (Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, Mymensingh)",
       "sourceUrl": "https://www.ryans.com/page/about-us",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://www.ryans.com/sitemap.xml"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {}
+        }
+      }
     },
     {
       "slug": "techland-bd",
@@ -31,7 +77,11 @@
       "description": "PC components retailer with a large online component catalog.",
       "locations": "Dhaka (New Elephant Road)",
       "sourceUrl": "https://www.techlandbd.com/pc-components",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: the site answers automated requests with a bot challenge (checked 2026-12-13). We do not work around blocks."
+      }
     },
     {
       "slug": "skyland-computer-bd",
@@ -42,7 +92,29 @@
       "description": "Laptops, custom desktops and PC components.",
       "locations": "Dhaka (Multiplan Center, New Elephant Road)",
       "sourceUrl": "https://www.skyland.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://www.skyland.com.bd/sitemap_index.xml"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {}
+        }
+      }
     },
     {
       "slug": "pc-house-bd",
@@ -53,7 +125,29 @@
       "description": "Computer retailer for desktops, laptops, components and accessories.",
       "locations": "Dhaka",
       "sourceUrl": "https://www.pchouse.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://www.pchouse.com.bd/sitemap.xml"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {}
+        }
+      }
     },
     {
       "slug": "dolphin-computers",
@@ -64,7 +158,11 @@
       "description": "Desktop PC and gaming components retailer with an online PC builder.",
       "locations": "Outlets in Bangladesh",
       "sourceUrl": "https://www.dolphin.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "potaka-it",
@@ -75,7 +173,29 @@
       "description": "Laptops, desktop PCs, gaming systems and components.",
       "locations": "Dhaka (head office), Chattogram (showroom)",
       "sourceUrl": "https://potakait.com/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://potakait.com/sitemap.xml"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {}
+        }
+      }
     },
     {
       "slug": "binary-logic",
@@ -86,7 +206,11 @@
       "description": "Desktop, workstation and server builds; PC components.",
       "locations": "Dhaka",
       "sourceUrl": "https://www.binarylogic.com.bd/pc-components",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "ultra-technology",
@@ -97,7 +221,29 @@
       "description": "Custom PC builder and components shop.",
       "locations": "Dhaka (Multiplan Center)",
       "sourceUrl": "https://www.ultratech.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://www.ultratech.com.bd/index.php?route=feed/sitemaps"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {}
+        }
+      }
     },
     {
       "slug": "pc-palace-bd",
@@ -108,7 +254,11 @@
       "description": "PC components, graphics cards, exchange and pre-owned parts.",
       "locations": "Dhaka (Mirpur)",
       "sourceUrl": "https://pcpalacebd.com/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: the sitemap returned a server error (500) on 2026-12-13."
+      }
     },
     {
       "slug": "united-computer-palace",
@@ -119,7 +269,29 @@
       "description": "Processors, motherboards and storage retailer.",
       "locations": "Dhaka (Multiplan Center)",
       "sourceUrl": "https://ucp.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://ucp.com.bd/sitemap.xml"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {}
+        }
+      }
     },
     {
       "slug": "system-palace",
@@ -130,7 +302,11 @@
       "description": "Laptops, desktops, graphics cards, memory, SSDs and motherboards; custom PC builds.",
       "locations": "Dhaka (New Elephant Road, BCS Computer City)",
       "sourceUrl": "https://systempalace.com/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "pc-express",
@@ -141,7 +317,11 @@
       "description": "Peripherals and PC components.",
       "locations": "Dhaka",
       "sourceUrl": "https://pcexpress.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "nexus-computer",
@@ -152,7 +332,11 @@
       "description": "Clone and brand PCs and components.",
       "locations": "Dhaka (BCS Computer City)",
       "sourceUrl": "https://www.nexus.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "samanta-computer",
@@ -163,7 +347,11 @@
       "description": "PCs, mini PCs, laptops and computer parts.",
       "locations": "Dhaka (BCS Computer City, Multiplan Center)",
       "sourceUrl": "https://www.samantacomputer.com/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "computer-mania-bd",
@@ -174,7 +362,11 @@
       "description": "Mainly laptops and accessories; also PC components. Website not confirmed by us.",
       "locations": "Dhaka (Panthapath)",
       "sourceUrl": "https://www.findglocal.com/BD/Dhaka/650858398324687/Computer-Mania-BD",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: no website on record."
+      }
     },
     {
       "slug": "it-palace",
@@ -185,7 +377,11 @@
       "description": "Computer retail store for desktop components.",
       "locations": "Cumilla",
       "sourceUrl": "https://itpalace.com.bd/desktop-component",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "ucc-bd",
@@ -196,7 +392,29 @@
       "description": "Authorized distributor (e.g. Acer, MSI, Sapphire, Transcend, Thermaltake) with an online component catalog.",
       "locations": "Dhaka",
       "sourceUrl": "https://www.ucc.com.bd/computer-components",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; page data checked on 2026-12-13. Shop terms not yet reviewed.",
+        "config": {
+          "sitemaps": ["https://www.ucc.com.bd/sitemap.xml"],
+          "excludeUrlPatterns": [
+            "gaming-pc",
+            "gaming-desktop",
+            "desktop-pc",
+            "budget-pc",
+            "-pc-combo",
+            "combo",
+            "bundle",
+            "laptop",
+            "notebook",
+            "brand-pc"
+          ],
+          "minIntervalSeconds": 6,
+          "refreshHours": 6,
+          "extraction": {}
+        }
+      }
     },
     {
       "slug": "global-brand",
@@ -207,7 +425,11 @@
       "description": "IT distributor (e.g. ASUS, Lenovo, LG).",
       "locations": "Dhaka",
       "sourceUrl": "https://www.globalbrand.com.bd/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "smart-technologies-bd",
@@ -218,7 +440,11 @@
       "description": "ICT distributor for many IT brands.",
       "locations": "Dhaka (Taltola)",
       "sourceUrl": "https://smartbd.com/smleading-ict-distribution-company/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: not configured yet (page data not checked)."
+      }
     },
     {
       "slug": "daraz-bd",
@@ -229,7 +455,11 @@
       "description": "Online marketplace; several computer shops (e.g. Ryans) sell through it.",
       "locations": "Online",
       "sourceUrl": "https://www.daraz.com.bd/shop/ryansgo/",
-      "verifiedOn": "2026-12-13"
+      "verifiedOn": "2026-12-13",
+      "collection": {
+        "enabled": false,
+        "note": "Off: marketplace with many sellers; prices are not collected."
+      }
     },
     {
       "slug": "newegg",

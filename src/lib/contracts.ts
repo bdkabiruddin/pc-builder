@@ -2,6 +2,7 @@
  * Transport contracts shared by the server (which produces them) and the browser (which consumes
  * them as JSON). Types only; no runtime code, so client bundles never pull in server modules.
  */
+import type { BuildByStore } from "@/domain/pricing/store-pricing";
 import type { BuildCompletion } from "@/domain/build/build";
 import type { CompatibilityReport } from "@/domain/compatibility/types";
 import type { AttributeKey } from "@/domain/hardware/attributes";
@@ -52,8 +53,21 @@ export interface PriceTag {
   readonly url: string | null;
 }
 
+/** Shop prices for one product in the chosen country (D-022). */
+export interface OfferRange {
+  /** Lowest and highest price among shops that can sell it now; null when none. */
+  readonly low: Money | null;
+  readonly high: Money | null;
+  readonly pricedStores: number;
+  readonly inStockStores: number;
+  /** Shops that list it at all (also out of stock or without a price). */
+  readonly listedStores: number;
+}
+
 export interface ProductListItem extends ProductSummary {
   readonly price: PriceTag | null;
+  /** Null when no shop in the country lists it, or prices are shown in another currency. */
+  readonly offers: OfferRange | null;
 }
 
 export interface ProductListResponse {
@@ -143,6 +157,12 @@ export interface DraftEvaluation {
   readonly items: readonly EvaluatedItem[];
   readonly pricing: BuildPricing;
   readonly priceCurrencies: readonly { readonly currency: string; readonly products: number }[];
+  /**
+   * What the build costs at each shop in the country, and the cheapest mix across shops (D-022),
+   * counting every buyable offer or in-stock offers only. Null when no shop lists any part, or
+   * prices are shown in another currency than the country's.
+   */
+  readonly byStore: { readonly all: BuildByStore; readonly inStockOnly: BuildByStore } | null;
   readonly evaluatedAt: string;
 }
 

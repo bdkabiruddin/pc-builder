@@ -6,11 +6,12 @@ import { invariant } from "../shared/assert";
  * as integers in minor units to avoid floating-point rounding.
  */
 export const CURRENCIES = {
-  USD: { name: "US Dollar", minorUnits: 2, locale: "en-US" },
-  BDT: { name: "Bangladeshi Taka", minorUnits: 2, locale: "en-BD" },
-  EUR: { name: "Euro", minorUnits: 2, locale: "de-DE" },
-  GBP: { name: "Pound Sterling", minorUnits: 2, locale: "en-GB" },
-  INR: { name: "Indian Rupee", minorUnits: 2, locale: "en-IN" },
+  USD: { name: "US Dollar", minorUnits: 2, locale: "en-US", display: "symbol" },
+  // As Bangladeshi shops write it: ৳1,23,400 (lakh grouping, taka sign).
+  BDT: { name: "Bangladeshi Taka", minorUnits: 2, locale: "en-IN", display: "narrowSymbol" },
+  EUR: { name: "Euro", minorUnits: 2, locale: "de-DE", display: "symbol" },
+  GBP: { name: "Pound Sterling", minorUnits: 2, locale: "en-GB", display: "symbol" },
+  INR: { name: "Indian Rupee", minorUnits: 2, locale: "en-IN", display: "symbol" },
 } as const;
 
 export type CurrencyCode = keyof typeof CURRENCIES;
@@ -67,6 +68,7 @@ export function formatMoney(
   return new Intl.NumberFormat(options.locale ?? meta.locale, {
     style: "currency",
     currency: value.currency,
+    currencyDisplay: meta.display,
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: meta.minorUnits,
     notation: options.compact ? "compact" : "standard",

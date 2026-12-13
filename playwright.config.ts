@@ -21,7 +21,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },
   ],
   webServer: {
-    command: `npm run db:setup && npx next start -p ${PORT}`,
+    command: `npm run db:setup && npm run e2e:fixtures && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/api/v1/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

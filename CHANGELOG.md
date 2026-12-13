@@ -4,6 +4,37 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Automatic shop prices and price by store (2026-12-13)
+
+**Added**
+
+- Scheduled price collection from shop product pages (D-022, [docs/PRICE_COLLECTION.md](docs/PRICE_COLLECTION.md)):
+  `npm run prices:collect` for cron, or `POST /api/internal/jobs/collect-prices` with
+  `JOBS_TOKEN`. It obeys robots.txt, finds pages through sitemaps (never site search), sends one
+  request per shop at a time (6 s apart, or the shop's crawl-delay), identifies itself honestly and
+  pauses a shop that rate-limits or blocks it, with no workarounds.
+- Strict matching of shop pages to catalog products. Bundles, ready-made PCs, other variants and
+  other part types are rejected, and uncertain matches go to a review queue
+  (`npm run listings`). The box part number on a page confirms a match.
+- Price history with safety checks: unchanged values only update "last seen". Large jumps or
+  prices far from other shops wait for a second sighting. "To be announced" means no price. Pages
+  that change product or disappear stop feeding prices.
+- Product pages list each shop's price and stock (in stock and cheapest first) with check time and
+  a link. Catalog, picker and compare show a price range with shop and in-stock counts.
+- Builder and shared builds: **Price by store**, with each shop's total and coverage, the
+  cheapest mixed total, and an "In stock only" switch. The summary and phone status bar show the
+  lowest total.
+- Shops page: each shop's tracking status. Methodology: "How prices are collected".
+- Eight Bangladeshi shops enabled (Star Tech, Ryans, Skyland, PC House, Potaka IT, UCC, UCP,
+  Ultra Technology). TechLand BD is off because it blocks bots.
+- Migration `0003_price_collection`: `retailer_listings`, `collection_runs`, `job_leases`, the
+  `scraped` price kind, and shop collection settings.
+
+**Changed**
+
+- Taka is written the Bangladeshi way: `৳1,23,400`.
+- D-020's "never scraped" is superseded by D-022 (product owner decision). Risk R3 updated.
+
 ### Mobile-optimized layout (2026-12-13)
 
 **Added**

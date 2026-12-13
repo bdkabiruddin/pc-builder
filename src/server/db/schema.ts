@@ -15,8 +15,10 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { SpecSheet } from "@/domain/hardware/spec-sheet";
+import type { RetailerCollectionConfig } from "@/domain/pricing/collection";
 
 /**
  * Database schema. See docs/DATABASE_SCHEMA.md for the rationale behind each table.
@@ -82,7 +84,22 @@ export const lifecycleEnum = pgEnum("product_lifecycle", [
   "discontinued",
 ]);
 export const recordStatusEnum = pgEnum("record_status", ["draft", "published", "archived"]);
-export const priceKindEnum = pgEnum("price_kind", ["live", "feed", "manual", "msrp", "estimated"]);
+export const priceKindEnum = pgEnum("price_kind", [
+  "live",
+  "feed",
+  "scraped",
+  "manual",
+  "msrp",
+  "estimated",
+]);
+/** Link between a catalog product and its page at one shop (D-022). */
+export const listingStatusEnum = pgEnum("listing_status", [
+  "candidate", // found automatically, waiting for review
+  "confirmed", // checked on schedule
+  "rejected", // reviewed: not this product
+  "gone", // the page disappeared (404/410); rediscovery may find a new one
+  "broken", // failed repeatedly; needs a look
+]);
 export const availabilityEnum = pgEnum("availability", [
   "in_stock",
   "limited",
@@ -319,6 +336,18 @@ export const retailers = pgTable(
     sourceUrl: text("source_url"),
     verifiedAt: timestamp("verified_at", { withTimezone: true, mode: "date" }),
     isActive: boolean("is_active").notNull().default(true),
+    /** Automatic price collection from the shop's product pages (D-022). Data-managed. */
+    collectionEnabled: boolean("collection_enabled").notNull().default(false),
+    collectionConfig: jsonbExact<RetailerCollectionConfig>("collection_config"),
+    /** Why collection is on or off (e.g. "site blocks automated access"). */
+    collectionNote: text("collection_note"),
+    /** Runtime state, written by the collector. */
+    collectionBlockedUntil: timestamp("collection_blocked_until", {
+      withTimezone: true,
+      mode: "date",
+    }),
+    collectionLastError: text("collection_last_error"),
+    collectionLastRunAt: timestamp("collection_last_run_at", { withTimezone: true, mode: "date" }),
     ...timestamps,
   },
   (table) => [
@@ -327,7 +356,11 @@ export const retailers = pgTable(
   ],
 );
 
-/** Append-only price history. The current price is derived by query, never stored. */
+/**
+ * Price history. Values are append-only: a new row is written whenever price or availability
+ * changes. For collected (scraped) prices, `last_seen_at` is the only field updated in place: it
+ * records that the same value was seen again.
+ */
 export const priceObservations = pgTable(
   "price_observations",
   {
@@ -345,6 +378,12 @@ export const priceObservations = pgTable(
     availability: availabilityEnum("availability").notNull().default("unknown"),
     url: text("url"),
     observedAt: timestamp("observed_at", { withTimezone: true, mode: "date" }).notNull(),
+    /** Last time this exact value was seen again (collected prices); freshness is based on it. */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true, mode: "date" }),
+    /** The shop page the value was collected from. */
+    listingId: uuid("listing_id").references((): AnyPgColumn => retailerListings.id, {
+      onDelete: "set null",
+    }),
     sourceId: uuid("source_id").references(() => dataSources.id, { onDelete: "restrict" }),
     createdAt: timestamps.createdAt,
   },
@@ -361,6 +400,81 @@ export const priceObservations = pgTable(
     ),
   ],
 );
+
+// ─── Price collection from shop pages (D-022) ───────────────────────────────────
+
+export const retailerListings = pgTable(
+  "retailer_listings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    retailerId: uuid("retailer_id")
+      .notNull()
+      .references(() => retailers.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    status: listingStatusEnum("status").notNull().default("candidate"),
+    /** auto (strict match), manual (a person confirmed it) or import. */
+    matchMethod: text("match_method").notNull(),
+    /** 0–100. */
+    matchScore: smallint("match_score"),
+    matchReasons: jsonbExact<string[]>("match_reasons"),
+    /** The shop's own title and code, kept only for review: never shown as our product name. */
+    externalTitle: text("external_title"),
+    externalSku: text("external_sku"),
+    /** The observation that is the shop's current price; null when the page shows no price. */
+    currentObservationId: uuid("current_observation_id").references(
+      (): AnyPgColumn => priceObservations.id,
+      { onDelete: "set null" },
+    ),
+    /** Latest availability seen, also when the page shows no price. */
+    lastAvailability: availabilityEnum("last_availability"),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true, mode: "date" }),
+    lastSuccessAt: timestamp("last_success_at", { withTimezone: true, mode: "date" }),
+    nextCheckAt: timestamp("next_check_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    consecutiveFailures: smallint("consecutive_failures").notNull().default(0),
+    lastError: text("last_error"),
+    lastHttpStatus: smallint("last_http_status"),
+    /** A large, unconfirmed price jump: applied only if the next check shows it again. */
+    pendingAmountMinor: bigint("pending_amount_minor", { mode: "number" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true, mode: "date" }),
+    reviewedBy: text("reviewed_by"),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("retailer_listings_url_unique").on(table.retailerId, table.url),
+    uniqueIndex("retailer_listings_one_confirmed")
+      .on(table.productId, table.retailerId)
+      .where(sql`${table.status} = 'confirmed'`),
+    index("retailer_listings_product_idx").on(table.productId),
+    index("retailer_listings_due_idx").on(table.status, table.nextCheckAt),
+    check(
+      "retailer_listings_score_range",
+      sql`${table.matchScore} is null or ${table.matchScore} between 0 and 100`,
+    ),
+  ],
+);
+
+/** One run of the collection job, with counts, for monitoring. */
+export const collectionRuns = pgTable("collection_runs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  trigger: text("trigger").notNull(),
+  status: text("status").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true, mode: "date" }),
+  stats: jsonbExact<Record<string, unknown>>("stats"),
+  error: text("error"),
+});
+
+/** Leases so a scheduled job never runs twice at the same time (works across processes). */
+export const jobLeases = pgTable("job_leases", {
+  name: text("name").primaryKey(),
+  holder: text("holder").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+});
 
 // ─── Saved builds (no accounts: shared by link, edited with a secret token) ─────
 

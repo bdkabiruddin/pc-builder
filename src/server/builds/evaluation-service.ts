@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { priceBuildByStore, rankOffer, type StoreOffer } from "@/domain/pricing/store-pricing";
 import { REGION_CODES, regionByCode } from "@/domain/pricing/regions";
 import {
   type BuildComponent,
@@ -14,6 +15,7 @@ import type { DraftEvaluation } from "@/lib/contracts";
 import { loadComponentSnapshots, type ResolvedComponent } from "../catalog/queries";
 import type { Executor } from "../db/client";
 import { NotFoundError, ValidationError, issuesFromZod } from "../errors/app-error";
+import { loadStoreOffers } from "../pricing/store-offers";
 import { availablePriceCurrencies, loadCurrentPrices } from "../pricing/queries";
 import { loadRuleSettings } from "./rule-settings";
 
@@ -90,10 +92,33 @@ export async function evaluateDraft(
     (request.region ? regionByCode(request.region)?.currency : undefined) ??
     defaults.currency;
   const productIds = request.items.map((item) => item.productId);
-  const [prices, priceCurrencies] = await Promise.all([
+  const regionInfo = regionByCode(region);
+  const [prices, priceCurrencies, storeOffers] = await Promise.all([
     loadCurrentPrices(db, productIds, currency),
     availablePriceCurrencies(db, productIds),
+    regionInfo && regionInfo.currency === currency
+      ? loadStoreOffers(db, productIds, regionInfo)
+      : Promise.resolve(null),
   ]);
+  const now = defaults.now ?? new Date();
+  const lines = components.map((component) => ({
+    itemId: component.itemId,
+    productId: component.product.id,
+    quantity: component.quantity,
+  }));
+  const ranked = new Map(
+    [...(storeOffers ?? new Map<string, StoreOffer[]>())].map(([productId, offers]) => [
+      productId,
+      offers.map((offer) => rankOffer(offer, now)),
+    ]),
+  );
+  const byStore =
+    storeOffers && storeOffers.size > 0
+      ? {
+          all: priceBuildByStore(lines, ranked, { currency }),
+          inStockOnly: priceBuildByStore(lines, ranked, { currency, inStockOnly: true }),
+        }
+      : null;
   const pricing = priceBuild(
     components.map((component) => ({
       itemId: component.itemId,
@@ -118,6 +143,7 @@ export async function evaluateDraft(
     })),
     pricing,
     priceCurrencies,
-    evaluatedAt: (defaults.now ?? new Date()).toISOString(),
+    byStore,
+    evaluatedAt: now.toISOString(),
   };
 }

@@ -16,6 +16,9 @@ const PAGES = [
 ];
 
 async function seriousViolations(page: Page): Promise<string[]> {
+  // Measure settled colours: buttons fade between styles when a requirement changes.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(50);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();

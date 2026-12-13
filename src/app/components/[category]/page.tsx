@@ -11,7 +11,7 @@ import {
 } from "@/components/catalog/catalog-form";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
 import { FilterPanel } from "@/components/catalog/filter-panel";
-import { PriceTag } from "@/components/catalog/price-tag";
+import { OfferRangeTag } from "@/components/pricing/offer-range";
 import { SpecSummary } from "@/components/catalog/spec-summary";
 import { CompareButton } from "@/components/compare/compare-button";
 import { Badge } from "@/components/ui/badge";
@@ -379,7 +379,7 @@ async function Listing({
                     verifiedShare={item.verifiedShare}
                   />
                   <div className="w-28 text-right">
-                    <PriceTag price={item.price} />
+                    <OfferRangeTag offers={item.offers} fallback={item.price} />
                   </div>
                   <CompareButton
                     category={item.category}

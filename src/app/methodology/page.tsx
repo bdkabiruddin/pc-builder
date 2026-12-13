@@ -187,20 +187,58 @@ export default function MethodologyPage() {
 
         <Section id="pricing" title="Prices">
           <p>
-            Every price has a kind: <em>live</em> (authorized API), <em>feed</em> (permitted
-            retailer feed), <em>manual</em> (checked by a curator), <em>MSRP</em> (launch reference)
+            Every price has a kind: <em>live</em> (authorized API), <em>feed</em> (a shop&apos;s own
+            data feed), <em>from shop page</em> (read automatically from the shop&apos;s public
+            product page), <em>manual</em> (checked by a curator), <em>MSRP</em> (launch reference)
             or <em>estimated</em>. MSRP and estimates are references, not offers. Freshness
             thresholds in days (fresh / aging, older is stale): live{" "}
             {FRESHNESS_THRESHOLDS_DAYS.live.join(" / ")}, feed{" "}
-            {FRESHNESS_THRESHOLDS_DAYS.feed.join(" / ")}, manual{" "}
+            {FRESHNESS_THRESHOLDS_DAYS.feed.join(" / ")}, from shop page{" "}
+            {FRESHNESS_THRESHOLDS_DAYS.scraped.join(" / ")}, manual{" "}
             {FRESHNESS_THRESHOLDS_DAYS.manual.join(" / ")}.
           </p>
           <p>
-            Build totals only add up priced parts and always say how many parts are priced. A
-            missing price is never counted as zero, and prices are never converted between
-            currencies without being labelled as estimates. We do not scrape retailer websites.
-            Retail prices (including Bangladeshi retailers in BDT) will come from permitted feeds
-            and manual curation.
+            Product pages show each shop&apos;s current price and stock in the country you chose.
+            The builder shows what the whole build costs at each shop, and the lowest total when
+            every part is bought where it is cheapest. Totals only add up parts a shop can sell now
+            (not out of stock, not stale) and always say how many parts they cover. A missing price
+            is never counted as zero or guessed.
+          </p>
+        </Section>
+
+        <Section id="price-collection" title="How prices are collected">
+          <p>
+            Our price bot (<code className="font-mono text-sm">PCBuilderPriceBot</code>) visits the
+            public product pages of shops that allow it, every few hours, and reads the price and
+            stock that a shopper sees there. It:
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              reads <code className="font-mono text-sm">robots.txt</code> first and never requests
+              anything it disallows, including site search;
+            </li>
+            <li>
+              finds product pages through the shop&apos;s sitemap, one request at a time, waiting at
+              least a few seconds between requests (longer if the shop asks for it);
+            </li>
+            <li>
+              identifies itself honestly and stops for the day if a shop rate-limits or blocks it:
+              blocks and challenges are never worked around;
+            </li>
+            <li>
+              links a shop page to a product only on a strict match (the same model, not a bundle or
+              a variant); uncertain matches wait for a person to review them;
+            </li>
+            <li>
+              holds back implausible prices (a large jump, or far from other shops) until the next
+              check confirms them, and shows &ldquo;no price&rdquo; when the page says &ldquo;to be
+              announced&rdquo;.
+            </li>
+          </ul>
+          <p>
+            Product names always come from the manufacturer, never from a shop&apos;s listing title.
+            A shop that prefers not to be included, or wants to provide a data feed instead, can
+            contact the site operator; collection for a shop can be switched off at any time.
           </p>
         </Section>
 

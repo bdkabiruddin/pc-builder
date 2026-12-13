@@ -326,3 +326,37 @@ dev server is used from a phone; errors still show.
 **Consequences.** Fixed bars use about 56 px (tab bar) plus 56 px (builder status) of a phone's
 height. Pages pad their bottom accordingly. Two elements are named "Main" navigation, but only one
 is ever displayed.
+
+## D-022 Collect shop prices and stock automatically from public product pages
+
+**Date:** 2026-12-13 · **Status:** Accepted (product owner decision). Supersedes the "never
+scraped" part of D-020.
+
+**Context.** The product owner wants prices and stock gathered automatically and regularly from
+the shops, shown as a price range per product and as a build price per shop. Bangladeshi shops
+offer no price APIs or feeds. The original brief says not to _assume_ that scraping retailer
+websites is permitted (risk R3). A survey of 12 shops on 2026-12-13 found that their robots.txt
+allows product pages but disallows site search, that they publish sitemaps, and that most pages
+carry structured product data (JSON-LD or microdata). One shop (TechLand BD) answers bots with a
+challenge page.
+
+**Decision.**
+
+- A scheduled collector (cron → CLI, or an authenticated endpoint) reads the public product pages
+  of shops that are explicitly enabled in the catalog data, under strict rules: robots.txt first
+  and on every request, sitemaps instead of search, one request per shop at a time with at least
+  6 s between requests (or the site's crawl-delay), an honest User-Agent linking to an explanation
+  page, and no circumvention of blocks of any kind (a block pauses the shop).
+- Pages are linked to catalog products by strict matching (D-019 names stay the manufacturer's).
+  Only unambiguous matches are confirmed automatically; the rest wait for review.
+- Values are append-only history; implausible values wait for a second sighting; a page that no
+  longer shows the product stops feeding prices.
+- The UI shows per-store prices and stock with their check time, ranges in lists, and build totals
+  per store plus the cheapest mix. Out-of-stock and stale offers are never counted in totals.
+
+**Consequences.** Prices exist for Bangladesh without shop cooperation, and they are as fresh as
+the schedule (default 6 h). The legal risk (R3) is reduced by the rules above but not removed:
+shops' terms of service still need review, and a shop's request to stop is honoured by switching
+it off. Matching needs a review step for uncertain pages (CLI today, admin screen later). Shop
+markup changes can break extraction for a shop. Repeated failures surface as `broken` links and
+in run statistics.

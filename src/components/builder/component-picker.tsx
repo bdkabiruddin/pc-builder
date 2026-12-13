@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
 import { FilterPanel, formParams } from "@/components/catalog/filter-panel";
-import { PriceTag } from "@/components/catalog/price-tag";
+import { OfferRangeTag } from "@/components/pricing/offer-range";
 import { SpecSummary } from "@/components/catalog/spec-summary";
 import { StatusBadge } from "@/components/compat/status";
 import { Badge } from "@/components/ui/badge";
@@ -457,7 +457,7 @@ export function ComponentPicker({
                             verifiedShare={item.verifiedShare}
                           />
                           <div className="w-24">
-                            <PriceTag price={item.price} />
+                            <OfferRangeTag offers={item.offers} fallback={item.price} />
                           </div>
                           <Button
                             variant="primary"

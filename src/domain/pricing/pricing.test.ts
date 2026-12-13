@@ -36,7 +36,8 @@ describe("money", () => {
   it("formats with the currency's conventions", () => {
     expect(formatMoney(money(44900, "USD"))).toBe("$449");
     expect(formatMoney(money(44999, "USD"))).toBe("$449.99");
-    expect(formatMoney(money(5_250_000, "BDT"))).toContain("52,500");
+    expect(formatMoney(money(5_250_000, "BDT"))).toBe("৳52,500");
+    expect(formatMoney(money(12_340_000, "BDT"))).toBe("৳1,23,400");
   });
 });
 

@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { CurrencyCode } from "@/domain/pricing/money";
 import type { PriceObservation } from "@/domain/pricing/prices";
 import type { Executor } from "../db/client";
-import { priceObservations, retailers } from "../db/schema";
+import { priceObservations, retailerListings, retailers } from "../db/schema";
 
 /** How many observations per product/currency/retailer are considered "current" candidates. */
 const LATEST_PER_RETAILER = 1;
@@ -30,7 +30,11 @@ export async function loadCurrentPrices(
       regionCode: priceObservations.regionCode,
       retailerName: retailers.name,
       availability: priceObservations.availability,
-      observedAt: priceObservations.observedAt,
+      // Collected prices are as fresh as their last sighting (D-022).
+      observedAt:
+        sql<Date>`coalesce(${priceObservations.lastSeenAt}, ${priceObservations.observedAt})`
+          .mapWith(priceObservations.observedAt)
+          .as("observed_at"),
       url: priceObservations.url,
       rank: sql<number>`row_number() over (partition by ${priceObservations.productId}, ${priceObservations.retailerId}, ${priceObservations.kind}, ${priceObservations.regionCode} order by ${priceObservations.observedAt} desc)`.as(
         "rank",
@@ -42,6 +46,11 @@ export async function loadCurrentPrices(
       and(
         inArray(priceObservations.productId, unique),
         eq(priceObservations.currencyCode, currency),
+        // A collected price counts only while it is its shop page's current value.
+        sql`(${priceObservations.kind} <> 'scraped' or ${priceObservations.id} in (
+          select ${retailerListings.currentObservationId} from ${retailerListings}
+          where ${retailerListings.status} = 'confirmed'
+            and ${retailerListings.currentObservationId} is not null))`,
       ),
     )
     .as("ranked");

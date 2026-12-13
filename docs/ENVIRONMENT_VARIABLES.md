@@ -17,6 +17,9 @@ lists every problem. Next.js loads `.env.local` automatically. The `db:*` script
 | `RATE_LIMIT_SEARCH_PER_MINUTE`   | `240`                      | Product searches per client per minute                                                                                                                                                                                        |
 | `RATE_LIMIT_SAVE_PER_MINUTE`     | `30`                       | Build saves (create + update) per client per minute                                                                                                                                                                           |
 | `ALLOW_EMBEDDED_DATABASE`        | `false`                    | Allows PGlite under `NODE_ENV=production`. **Only** for local production builds and E2E tests.                                                                                                                                |
+| `JOBS_TOKEN`                     | —                          | Bearer token (≥ 32 characters) for `POST/GET /api/internal/jobs/collect-prices`. While unset the endpoint answers 404. Generate with `openssl rand -hex 32`; keep it in the server environment, never in the repository.      |
+| `PRICE_COLLECTION_ENABLED`       | `true`                     | Global switch for collecting prices from shop pages (D-022).                                                                                                                                                                  |
+| `PUBLIC_BASE_URL`                | —                          | Public address of the site, e.g. `https://pc.example.com`. The price bot's User-Agent links to `<PUBLIC_BASE_URL>/methodology#price-collection`.                                                                              |
 
 Build-time variable (read by `next.config.ts` during `next build`):
 

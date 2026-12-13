@@ -2,6 +2,8 @@ import "server-only";
 import type { FilterSelection } from "@/domain/hardware/filters";
 import type { CurrencyCode } from "@/domain/pricing/money";
 import { selectPrice } from "@/domain/pricing/prices";
+import { regionByCode } from "@/domain/pricing/regions";
+import { rankOffer, type StoreOffer, summarizeOffers } from "@/domain/pricing/store-pricing";
 import type {
   PriceTag,
   ProductListItem,
@@ -10,6 +12,7 @@ import type {
 } from "@/lib/contracts";
 import type { Executor } from "../db/client";
 import { loadCurrentPrices } from "../pricing/queries";
+import { loadStoreOffers } from "../pricing/store-offers";
 import { listFacets, listProducts, type ProductListQuery } from "./queries";
 
 export interface PricingContext {
@@ -24,11 +27,14 @@ export async function withPrices(
   items: readonly ProductSummary[],
   pricing: PricingContext,
 ): Promise<ProductListItem[]> {
-  const prices = await loadCurrentPrices(
-    db,
-    items.map((item) => item.id),
-    pricing.currency,
-  );
+  const ids = items.map((item) => item.id);
+  const region = regionByCode(pricing.region);
+  const [prices, storeOffers] = await Promise.all([
+    loadCurrentPrices(db, ids, pricing.currency),
+    region && region.currency === pricing.currency
+      ? loadStoreOffers(db, ids, region)
+      : Promise.resolve(new Map<string, StoreOffer[]>()),
+  ]);
   const now = pricing.now ?? new Date();
   return items.map((item) => {
     const selected = selectPrice(prices.get(item.id) ?? [], {
@@ -47,7 +53,8 @@ export async function withPrices(
           url: selected.observation.url,
         }
       : null;
-    return { ...item, price };
+    const offers = (storeOffers.get(item.id) ?? []).map((offer) => rankOffer(offer, now));
+    return { ...item, price, offers: offers.length > 0 ? summarizeOffers(offers) : null };
   });
 }
 

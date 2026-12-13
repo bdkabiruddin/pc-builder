@@ -98,7 +98,10 @@
   --color-bad-soft: var(--bad-soft);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Bengali system fonts supply the taka sign (৳), which Geist does not have. No download. */
+  --font-sans:
+    var(--font-geist-sans), ui-sans-serif, system-ui, "Noto Sans Bengali", "Nirmala UI",
+    "Kohinoor Bangla", "Bangla Sangam MN", "Vrinda", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 

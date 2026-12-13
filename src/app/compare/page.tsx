@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { type CSSProperties, Suspense } from "react";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
-import { PriceTag } from "@/components/catalog/price-tag";
+import { OfferRangeTag } from "@/components/pricing/offer-range";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { XIcon } from "@/components/ui/icons";
@@ -179,7 +179,7 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
                     </Link>
                   ) : null}
                 </div>
-                <PriceTag price={product.price} align="start" />
+                <OfferRangeTag offers={product.offers} fallback={product.price} align="start" />
                 <DataQualityMeter
                   completeness={product.completeness}
                   verifiedShare={product.verifiedShare}

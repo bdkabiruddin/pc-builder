@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { FindingsPanel } from "@/components/builder/findings-panel";
+import { PriceByStore } from "@/components/pricing/price-by-store";
 import { ShareActions } from "@/components/builder/share-actions";
 import { PriceTag } from "@/components/catalog/price-tag";
 import { VERDICT_META, VerdictBadge } from "@/components/compat/status";
@@ -244,6 +245,7 @@ async function SharedBuild({
               </p>
             </div>
           </Card>
+          <PriceByStore evaluation={evaluation} countryName={region.name} />
           <Card>
             <CardHeader
               title="Compatibility findings"

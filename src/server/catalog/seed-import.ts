@@ -5,6 +5,7 @@ import { CATEGORY_CODES } from "@/domain/hardware/categories";
 import { SOURCE_KINDS } from "@/domain/hardware/spec-sheet";
 import { CURRENCIES, CurrencyCodeSchema, fromMajor } from "@/domain/pricing/money";
 import { AVAILABILITY } from "@/domain/pricing/prices";
+import { RetailerCollectionConfig } from "@/domain/pricing/collection";
 import { REGIONS } from "@/domain/pricing/regions";
 import type { Executor } from "../db/client";
 import {
@@ -51,6 +52,18 @@ export const CatalogImportFile = z.object({
         /** Where the shop and its website were confirmed. */
         sourceUrl: z.url().nullish(),
         verifiedOn: z.iso.date().nullish(),
+        /** Automatic price collection from the shop's product pages (D-022). */
+        collection: z
+          .object({
+            enabled: z.boolean(),
+            /** Why it is on or off, e.g. "robots.txt allows product pages (checked 2026-12-13)". */
+            note: z.string().max(300).nullish(),
+            config: RetailerCollectionConfig.nullish(),
+          })
+          .refine((value) => !value.enabled || value.config, {
+            message: "an enabled shop needs a collection config",
+          })
+          .nullish(),
       }),
     )
     .default([]),
@@ -221,6 +234,9 @@ async function upsertRetailer(
     locations: retailer.locations ?? null,
     sourceUrl: retailer.sourceUrl ?? null,
     verifiedAt: retailer.verifiedOn ? new Date(`${retailer.verifiedOn}T00:00:00Z`) : null,
+    collectionEnabled: retailer.collection?.enabled ?? false,
+    collectionConfig: retailer.collection?.config ?? null,
+    collectionNote: retailer.collection?.note ?? null,
   };
   await db
     .insert(retailers)

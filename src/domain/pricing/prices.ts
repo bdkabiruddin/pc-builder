@@ -5,11 +5,12 @@ import { addMoney, type CurrencyCode, type Money, money, multiplyMoney } from ".
  * Price kinds, strongest to weakest:
  *  live      – from an authorized real-time API
  *  feed      – from a permitted retailer/partner data feed (batch)
+ *  scraped   – read automatically from the shop's public product page (D-022)
  *  manual    – entered by a curator from a retailer listing
  *  msrp      – manufacturer's suggested/launch price: a reference, not a current offer
  *  estimated – derived value (e.g. currency conversion); never presented as an offer
  */
-export const PRICE_KINDS = ["live", "feed", "manual", "msrp", "estimated"] as const;
+export const PRICE_KINDS = ["live", "feed", "scraped", "manual", "msrp", "estimated"] as const;
 export type PriceKind = (typeof PRICE_KINDS)[number];
 
 export const AVAILABILITY = ["in_stock", "limited", "preorder", "out_of_stock", "unknown"] as const;
@@ -36,6 +37,8 @@ export const FRESHNESS_THRESHOLDS_DAYS: Readonly<
 > = {
   live: [1, 3],
   feed: [2, 7],
+  // Checked every few hours: a value not confirmed for 3 days is stale.
+  scraped: [1, 3],
   manual: [14, 45],
 };
 
@@ -54,9 +57,10 @@ export function priceFreshness(
 const KIND_RANK: Readonly<Record<PriceKind, number>> = {
   live: 0,
   feed: 1,
-  manual: 2,
-  msrp: 3,
-  estimated: 4,
+  scraped: 2,
+  manual: 3,
+  msrp: 4,
+  estimated: 5,
 };
 const FRESHNESS_RANK: Readonly<Record<Freshness, number>> = {
   fresh: 0,

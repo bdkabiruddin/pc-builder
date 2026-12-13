@@ -41,6 +41,21 @@ const EnvSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((value) => value === "true"),
+    /**
+     * Bearer token for scheduled jobs (POST /api/internal/jobs/collect-prices). The endpoint
+     * answers 404 while unset. Generate with `openssl rand -hex 32`.
+     */
+    JOBS_TOKEN: z.string().min(32, "JOBS_TOKEN must be at least 32 characters").optional(),
+    /** Global switch for collecting prices from shop pages (D-022). */
+    PRICE_COLLECTION_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
+    /**
+     * Public address of this site. The price bot's User-Agent links to its info page here
+     * (/methodology#price-collection) so shops can see who is visiting and how to opt out.
+     */
+    PUBLIC_BASE_URL: z.url().optional(),
   })
   .superRefine((env, ctx) => {
     if (

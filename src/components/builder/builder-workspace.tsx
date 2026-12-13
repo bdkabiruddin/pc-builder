@@ -32,6 +32,7 @@ import { FindingsPanel } from "./findings-panel";
 import { SavePanel } from "./save-panel";
 import { savedBuildsStore } from "./saved-builds-store";
 import { SlotList } from "./slot-list";
+import { PriceByStore } from "@/components/pricing/price-by-store";
 import { MobileBuildBar } from "./mobile-build-bar";
 import { SummaryPanel } from "./summary-panel";
 
@@ -420,6 +421,7 @@ export function BuilderWorkspace({ defaultRegion }: { defaultRegion: RegionCode 
               draftStore.update((state) => ({ ...state, currency: next }))
             }
           />
+          <PriceByStore evaluation={current} countryName={country.name} />
           <SavePanel draft={draft} />
           <div className="flex flex-wrap gap-2" data-print="hide">
             <Button size="sm" onClick={() => window.print()} disabled={items.length === 0}>

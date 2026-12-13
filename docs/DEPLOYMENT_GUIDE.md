@@ -31,6 +31,25 @@ readiness probes.
    additive by policy; destructive changes are split across releases).
 3. The command is idempotent. Re-running applies nothing new.
 
+### Scheduled price collection (cron)
+
+Shop prices and stock are collected by a scheduled job (D-022, details in
+[PRICE_COLLECTION.md](./PRICE_COLLECTION.md)). Set `PUBLIC_BASE_URL`, then schedule one of:
+
+```cron
+# Preferred: a separate process on the app host
+0 */6 * * *  cd /srv/pc-builder && DATABASE_URL=… PUBLIC_BASE_URL=https://… npm run prices:collect >> /var/log/pc-builder-prices.log 2>&1
+```
+
+```cron
+# Containers: call the protected endpoint (JOBS_TOKEN set in the app's environment)
+0 */6 * * *  curl -fsS -X POST -H "Authorization: Bearer $JOBS_TOKEN" https://<host>/api/internal/jobs/collect-prices
+```
+
+Runs never overlap (a database lease). The run history is in `collection_runs` and at
+`GET /api/internal/jobs/collect-prices`. Do not run the collector from the CI runner: it needs the
+production database and should leave from the app's own address.
+
 ### Scaling notes
 
 - The app is stateless except for the in-process rate limiter. With more than one instance,

@@ -15,6 +15,7 @@ import {
   retailerCountsByRegion,
 } from "@/server/pricing/retailers";
 import { userRegion } from "@/server/pricing/user-region";
+import { timeAgo } from "@/lib/time-ago";
 
 export const metadata: Metadata = {
   title: "Where to buy",
@@ -59,6 +60,7 @@ function ShopCard({ shop }: { shop: RetailerSummary }) {
           {shop.locations}
         </p>
       ) : null}
+      <TrackingStatus shop={shop} />
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm">
         {shop.websiteUrl ? (
           <a
@@ -101,6 +103,34 @@ function ShopCard({ shop }: { shop: RetailerSummary }) {
   );
 }
 
+function TrackingStatus({ shop }: { shop: RetailerSummary }) {
+  const { tracking } = shop;
+  if (tracking.blockedReason) {
+    return (
+      <p className="text-xs text-fg-muted">
+        <Badge tone="attention">Paused</Badge> The shop limited automated visits; we try again
+        later.
+      </p>
+    );
+  }
+  if (tracking.enabled) {
+    return (
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+        <Badge tone="ok">Prices tracked</Badge>
+        {tracking.trackedProducts > 0
+          ? `${tracking.trackedProducts} products${tracking.lastRunAt ? ` · checked ${timeAgo(tracking.lastRunAt)}` : ""}`
+          : "Linking products…"}
+      </p>
+    );
+  }
+  return (
+    <p className="text-xs text-fg-muted" title={tracking.note ?? undefined}>
+      <Badge>Prices not tracked</Badge>{" "}
+      {tracking.note?.startsWith("Off: ") ? tracking.note.slice(5) : (tracking.note ?? "")}
+    </p>
+  );
+}
+
 async function ShopDirectory({
   searchParams,
 }: {
@@ -130,8 +160,15 @@ async function ShopDirectory({
           {priced > 0
             ? `; ${priced} of them have prices recorded with us.`
             : ". None of them has prices recorded with us yet."}{" "}
-          We never copy prices from shop websites automatically. Each price is entered from the
-          shop&apos;s page or comes from the shop&apos;s own feed, with its date and link.
+          Where a shop allows it, prices and stock are read from its public product pages every few
+          hours, politely and{" "}
+          <Link
+            href="/methodology#price-collection"
+            className="font-medium text-accent hover:underline"
+          >
+            as described here
+          </Link>
+          .
         </p>
         {requested && requested.code !== chosen.code ? (
           <p className="text-sm text-fg-muted">

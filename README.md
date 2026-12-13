@@ -13,9 +13,10 @@ A PC configuration platform built around an **explainable hardware compatibility
 - Power estimates label each number as spec, vendor-formula derived, or modeled.
 - Save and share builds by link, with no account needed. A private edit key lets only you change them, and every save
   is kept as a revision.
-- Pick your country (Bangladesh first) to see its shops and prices in its currency. Prices carry
-  their kind (feed / manual / MSRP …) and age, are never scraped, and totals never count a missing
-  price as zero.
+- Pick your country (Bangladesh first) to see its shops, each shop's price and stock, and what
+  your build costs at each shop (plus the cheapest mix). Prices are collected from shops' public
+  pages every few hours, politely and transparently ([how](docs/PRICE_COLLECTION.md)), carry their
+  kind and age, and totals never count a missing price as zero.
 - Product names are the manufacturers' official names, never shop listing titles.
 
 > **Data status:** the bundled catalog is a curated seed of real products whose specifications are

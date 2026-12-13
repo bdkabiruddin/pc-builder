@@ -67,10 +67,11 @@ hurt the product:
    Until benchmark datasets are imported, the UI shows "no benchmark data" instead of a number.
 
 4. **Bangladesh pricing has no public retailer APIs.** Large BD retailers do not publish open
-   pricing APIs, and scraping is not assumed to be permitted. Pricing is built on a **provider
-   abstraction** that supports manual curation, partner CSV/JSON feeds, and official APIs where
-   agreements exist. Each price shows its kind (live / feed / manual / MSRP / estimated) and its
-   age.
+   pricing APIs. By the product owner's decision (D-022), prices and stock are collected from
+   shops' public product pages on a schedule, under strict rules (robots.txt, sitemaps only,
+   slow and identified, never around blocks), alongside manual entry and shop feeds. Each price
+   shows its kind (live / feed / from shop page / manual / MSRP / estimated) and its age. See
+   [PRICE_COLLECTION.md](./PRICE_COLLECTION.md).
 
 5. **Redis on day one adds operations without benefit.** At this scale PostgreSQL covers caching
    (Next.js cache plus materialized projections), job queues (pg-boss when needed) and rate limiting.

@@ -34,13 +34,23 @@ shop you confirmed, `sourceUrl` (the page that confirms it) and `verifiedOn` (th
 `npm run db:seed`. Shops are matched by `slug`, so editing an entry updates it. To add a country,
 add it to `src/domain/pricing/regions.ts` (with its currency) and run the seed.
 
-### Record shop prices
+### Shop prices
 
-Never scrape shop websites. Open the shop's product page and add an entry to a `prices` array in an
-import file: product slug, shop slug, amount and currency as shown, `availability`, the page `url`
-and `observedAt` (the date you looked). Then run `npm run db:seed`. Prices are append-only history,
-and the newest per shop is shown. A price older than the freshness window is marked as possibly out
-of date. Feeds that a shop provides itself use `kind: "feed"`.
+Prices and stock are collected automatically from enabled shops' product pages (D-022). See
+[PRICE_COLLECTION.md](./PRICE_COLLECTION.md) for the schedule, the rules the bot follows, and how
+to enable a shop. Day to day:
+
+- `npm run listings` shows shop pages waiting for review. Confirm or reject them with
+  `npm run listings -- confirm <id>` or `reject <id>`. `--status=broken` lists pages that keep
+  failing or now show another product.
+- Run history: `GET /api/internal/jobs/collect-prices` (with `JOBS_TOKEN`) or the
+  `collection_runs` table.
+- To stop collecting from a shop, set its `collection.enabled` to `false` in `retailers.json` and
+  run `npm run db:seed`. `PRICE_COLLECTION_ENABLED=false` stops all collection.
+
+Prices for shops that are not collected can still be added by hand: put an entry in a `prices`
+array of an import file (product slug, shop slug, amount and currency as shown, `availability`,
+page `url`, `observedAt`), then run `npm run db:seed`.
 
 ### Correct a wrong value
 

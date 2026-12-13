@@ -31,9 +31,11 @@ test.describe("country, shops and prices", () => {
   test("a product without shop prices says so and links to the country's shops", async ({
     page,
   }) => {
-    await page.goto("/products/amd-ryzen-5-5600g");
+    await page.goto("/products/amd-ryzen-7-5700g");
     await expect(page.getByRole("heading", { name: "Prices in Bangladesh" })).toBeVisible();
-    await expect(page.getByText("No shop prices recorded for Bangladesh yet.")).toBeVisible();
+    await expect(
+      page.getByText("No shop in Bangladesh lists this product with us yet."),
+    ).toBeVisible();
     await page.getByRole("link", { name: "See shops in Bangladesh" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Where to buy in Bangladesh");
   });

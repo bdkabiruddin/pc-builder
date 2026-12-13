@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 const KIND_LABEL: Record<string, string> = {
   live: "Live",
   feed: "Retailer feed",
+  scraped: "From shop page",
   manual: "Manually checked",
   msrp: "Launch MSRP",
   estimated: "Estimate",

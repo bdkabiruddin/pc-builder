@@ -94,7 +94,27 @@ use the sans font with `tabular-nums` (the mono comma reads poorly).
   Reference prices (launch MSRP) are always labelled as references.
 - Shop cards show what we know and how we know it: kind, locations, website (opens in a new tab,
   `nofollow`), and "Checked <date> · source" or "Not yet checked by us". Listing a shop is not an
-  endorsement.
+  endorsement. Each card also says whether its prices are tracked ("Prices tracked · 128
+  products · checked 2 h ago", "Paused", or why not).
+
+## Prices by store (D-022)
+
+- **Lists** (catalog, picker, compare) show a range and coverage: `৳13,599 – ৳14,500`, then
+  `4 shops · 3 in stock` ("none in stock" when none). A product listed only without a price says
+  "No current price · Listed at N shops". Taka uses the local form: `৳1,23,400`.
+- **Product page:** the range and counts on top, then one row per shop: in stock and cheapest
+  first, then pre-order, out of stock (price struck through), no price ("No price shown"), stale.
+  Each row has a stock badge, "checked 2 h ago", and "Visit shop" (new tab, `nofollow`). "Lowest"
+  marks the cheapest in-stock offer when there are several. The launch MSRP stays a labelled
+  reference.
+- **Builder and shared builds:** "Price by store" shows the **lowest total** (each part from the
+  cheapest shop, with the shops needed), then one row per shop with its total and coverage ("All
+  9 parts" or "7 of 9 parts", "8 in stock"); "Best single shop" marks the cheapest complete shop.
+  Each row expands to its parts with stock, check time and links. A toggle counts "All offers" or
+  "In stock only". The summary and the phone status bar show the same lowest total.
+- Totals never count out-of-stock or stale offers and always say how many parts they cover.
+  Every price area says when prices were checked and that they should be confirmed on the shop's
+  page.
 
 ## Accessibility checklist
 

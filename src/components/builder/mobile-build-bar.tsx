@@ -39,12 +39,15 @@ export function MobileBuildBar({
   const meta = VERDICT_META[verdict];
   const pricing = evaluation?.pricing;
   const watts = evaluation?.power.sustainedW;
+  const best = evaluation?.byStore?.all.bestMix;
   const price =
-    !pricing || pricing.pricedCount === 0
-      ? "no prices yet"
-      : pricing.isComplete
-        ? formatMoney(pricing.subtotal)
-        : `${formatMoney(pricing.subtotal)} for ${pricing.pricedCount}/${pricing.itemCount}`;
+    best && best.pricedItems > 0
+      ? `from ${formatMoney(best.total)}${best.complete ? "" : ` for ${best.pricedItems}/${best.itemCount}`}`
+      : !pricing || pricing.pricedCount === 0
+        ? "no prices yet"
+        : pricing.isComplete
+          ? formatMoney(pricing.subtotal)
+          : `${formatMoney(pricing.subtotal)} for ${pricing.pricedCount}/${pricing.itemCount}`;
   return (
     <div
       data-print="hide"

@@ -69,7 +69,9 @@ Example: `/api/v1/products?category=gpu&f.gpu.chip_vendor=NVIDIA&f.gpu.length_mm
 
 Response: `{ items: ProductListItem[], total, page, pageSize, currency, facets? }`. Each item includes
 the `specs` sheet (with provenance per value), `completeness`, `verifiedShare` and `price` (the best
-current price in the currency, with `kind`, `freshness` and `availability`, or `null`). Each facet
+current price in the currency, with `kind`, `freshness` and `availability`, or `null`) and
+`offers` (shop prices in the region: `low`, `high`, `pricedStores`, `inStockStores`,
+`listedStores`; `null` when no shop lists it or `currency` is not the region's). Each facet
 has `options` (value, label, count, selected) or a `range` (min/max of known values), plus
 `knownCount` / `unknownCount`. Counts apply every _other_ active filter. Rate limited:
 `RATE_LIMIT_SEARCH_PER_MINUTE`.
@@ -144,15 +146,16 @@ be a supported country; without `currency`, that country's currency is used.
 
 Response (`DraftEvaluation`):
 
-| Field             | Content                                                                                                                                            |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatibility`   | `CompatibilityReport`: verdict, findings with evidence, counts, rule versions, errors. See [COMPATIBILITY_ENGINE.md](./COMPATIBILITY_ENGINE.md).   |
-| `power`           | Lines with basis (`spec`, `derived`, `modeled`), `sustainedW`, `recommendedPsuW`, `gpuVendorRecommendationW`, `confidence`, `modelVersion`         |
-| `completion`      | `percent`, `requirements[]` (with reasons for conditional slots), `missing[]`                                                                      |
-| `pricing`         | `subtotal` (priced lines only), `pricedCount`, `itemCount`, `unpricedItemIds`, `referencePricedCount`, `stalePricedCount`, per-line selected price |
-| `priceCurrencies` | Currencies with price data for these products, and how many products each covers                                                                   |
-| `items`           | Resolved names, slugs and manufacturers (`itemId` = `<category>-<index>`)                                                                          |
-| `evaluatedAt`     | ISO timestamp                                                                                                                                      |
+| Field             | Content                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `compatibility`   | `CompatibilityReport`: verdict, findings with evidence, counts, rule versions, errors. See [COMPATIBILITY_ENGINE.md](./COMPATIBILITY_ENGINE.md).                                                                                                                                                                                                                                           |
+| `power`           | Lines with basis (`spec`, `derived`, `modeled`), `sustainedW`, `recommendedPsuW`, `gpuVendorRecommendationW`, `confidence`, `modelVersion`                                                                                                                                                                                                                                                 |
+| `completion`      | `percent`, `requirements[]` (with reasons for conditional slots), `missing[]`                                                                                                                                                                                                                                                                                                              |
+| `pricing`         | `subtotal` (priced lines only), `pricedCount`, `itemCount`, `unpricedItemIds`, `referencePricedCount`, `stalePricedCount`, per-line selected price                                                                                                                                                                                                                                         |
+| `priceCurrencies` | Currencies with price data for these products, and how many products each covers                                                                                                                                                                                                                                                                                                           |
+| `byStore`         | `{ all, inStockOnly }` or `null`. Each has `stores[]` (per shop: `lines[]` with the shop's offer or `null`, `total` of what it can sell, `pricedItems`, `inStockItems`, `complete`; complete shops first, then by total) and `bestMix` (each part from the cheapest shop that can sell it: `total`, `pricedItems`, `complete`, `stores`). Out-of-stock and stale offers are never counted. |
+| `items`           | Resolved names, slugs and manufacturers (`itemId` = `<category>-<index>`)                                                                                                                                                                                                                                                                                                                  |
+| `evaluatedAt`     | ISO timestamp                                                                                                                                                                                                                                                                                                                                                                              |
 
 Rate limited: `RATE_LIMIT_EVALUATE_PER_MINUTE`.
 
@@ -176,6 +179,22 @@ for the latest revision, or revision `n`. Unknown slugs or revisions → 404.
 
 Header `x-edit-token: <editToken>`, same body as POST. Saves a new revision and returns
 `{ slug, revision }`. A missing or wrong token → 403. More than 200 revisions → 409 (save as new).
+
+## Scheduled jobs
+
+### `POST /api/internal/jobs/collect-prices`
+
+Starts a price collection run (D-022) for a scheduler. Requires `Authorization: Bearer
+<JOBS_TOKEN>`; answers 404 when `JOBS_TOKEN` is not configured and 401 for a wrong token. Optional
+body: `{ "retailers": ["star-tech"], "discover": true, "maxMinutes": 50 }`. Answers `202 {
+accepted: true }` at once; the run continues after the response. A run already in progress makes
+the new one a no-op.
+
+### `GET /api/internal/jobs/collect-prices`
+
+Same token. The latest 10 runs: `trigger`, `status` (`running`/`succeeded`/`partial`/`failed`),
+times and per-shop counts (`stats.shops[]`: refreshed, changed, unchanged, noPrice, suspect,
+failed, gone, discoveryPages, confirmed, candidates).
 
 ## Countries and shops
 

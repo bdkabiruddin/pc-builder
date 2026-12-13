@@ -30,6 +30,7 @@ export function SummaryPanel({
   const completion = evaluation?.completion;
   const power = evaluation?.power;
   const pricing = evaluation?.pricing;
+  const bestMix = evaluation?.byStore?.all.bestMix;
   const otherCurrencies = (evaluation?.priceCurrencies ?? []).filter(
     (entry) => entry.currency !== currency,
   );
@@ -154,7 +155,20 @@ export function SummaryPanel({
             ))}
           </select>
         </div>
-        {pricing ? (
+        {bestMix && bestMix.pricedItems > 0 ? (
+          <>
+            <p className="text-2xl font-semibold tabular">{formatMoney(bestMix.total)}</p>
+            <p className="text-xs text-fg-muted">
+              Lowest total from {bestMix.stores.length}{" "}
+              {bestMix.stores.length === 1 ? "shop" : "shops"} · {bestMix.pricedItems} of{" "}
+              {bestMix.itemCount} parts priced
+              {bestMix.complete ? "" : "; the total leaves the rest out"}.{" "}
+              <a href="#price-by-store" className="font-medium text-accent hover:underline">
+                Compare shops
+              </a>
+            </p>
+          </>
+        ) : pricing ? (
           <>
             <p className="text-2xl font-semibold tabular">
               {pricing.pricedCount > 0 ? formatMoney(pricing.subtotal) : "—"}
