@@ -102,6 +102,8 @@ type ProductRow = {
   officialCheckedAt: Date | null;
   recordStatus: string;
   specs: unknown;
+  /** Fields a person corrected (D-024); the job leaves those links alone. */
+  corrections: Record<string, unknown>;
 };
 
 /** What to look for on the official site; family pages omit capacity, wattage and speed. */
@@ -226,6 +228,8 @@ async function recheckOfficialLinks(
     if (!product || (product.manufacturerUrl !== page.url && product.manufacturerUrl !== null)) {
       continue;
     }
+    // A person checked this product's part number or official page: keep it.
+    if (product.corrections.modelNumber || product.corrections.manufacturerUrl) continue;
     const own = [page.modelNumber, page.title, page.url].filter(Boolean).join(" ");
     if (containsModelNumber(own, product.modelNumber)) continue;
     await db
@@ -312,6 +316,7 @@ async function runManufacturer(
       officialCheckedAt: products.officialCheckedAt,
       recordStatus: products.recordStatus,
       specs: products.specs,
+      corrections: products.corrections,
     })
     .from(products)
     .where(

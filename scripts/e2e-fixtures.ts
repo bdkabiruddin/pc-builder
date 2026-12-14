@@ -5,7 +5,13 @@
 import { eq } from "drizzle-orm";
 import { env } from "@/server/config/env";
 import { openDatabase } from "@/server/db/client";
-import { priceObservations, products, retailerListings, retailers } from "@/server/db/schema";
+import {
+  contributions,
+  priceObservations,
+  products,
+  retailerListings,
+  retailers,
+} from "@/server/db/schema";
 
 const SHOPS = [
   { slug: "test-shop-alpha", name: "Test Shop Alpha", websiteUrl: "https://alpha.example" },
@@ -29,6 +35,8 @@ async function main(): Promise<void> {
   const handle = await openDatabase(config.DATABASE_URL, { poolMax: 1 });
   try {
     const now = new Date();
+    // Each run starts with an empty review queue (the suggestion tests count what they send).
+    await handle.db.delete(contributions);
     const shopIds = new Map<string, string>();
     for (const shop of SHOPS) {
       const [row] = await handle.db

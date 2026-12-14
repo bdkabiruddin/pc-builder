@@ -15,7 +15,14 @@ export function SiteFooter() {
           </Link>
         </p>
         <p className="text-fg-subtle">
-          MIT licensed · Prices are references, not offers, unless marked live.
+          <Link
+            href="/open-data"
+            className="font-medium text-fg underline-offset-4 hover:underline"
+          >
+            Open data
+          </Link>{" "}
+          (CC BY-SA 4.0) · Code MIT licensed · Prices are references, not offers, unless marked
+          live.
         </p>
       </div>
     </footer>

@@ -18,6 +18,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { SpecSheet } from "@/domain/hardware/spec-sheet";
+import type { ProductCorrections } from "@/domain/catalog/contributions";
 import type { ManufacturerSyncConfig } from "@/domain/catalog/official";
 import type { RetailerCollectionConfig } from "@/domain/pricing/collection";
 
@@ -200,6 +201,10 @@ export const products = pgTable(
     /** The official page's own title, kept for review of our name. */
     officialTitle: text("official_title"),
     officialCheckedAt: timestamp("official_checked_at", { withTimezone: true, mode: "date" }),
+    /** Accepted community corrections of name, part number, official page or date (D-024). */
+    corrections: jsonbExact<ProductCorrections>("corrections")
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     description: text("description"),
     manufacturerUrl: text("manufacturer_url"),
     documentationUrl: text("documentation_url"),
@@ -521,6 +526,54 @@ export const manufacturerPages = pgTable(
     check(
       "manufacturer_pages_status_valid",
       sql`${table.status} in ('linked', 'created', 'candidate', 'ignored', 'error')`,
+    ),
+  ],
+);
+
+/**
+ * Community suggestions (D-024). Anyone can send one with a source link; nothing changes until a
+ * person has checked the source and accepted it. No personal data is stored.
+ */
+export const contributions = pgTable(
+  "contributions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Public reference, shown as C-<number>. */
+    number: integer("number").notNull().generatedAlwaysAsIdentity(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    /** spec | product | report */
+    kind: text("kind").notNull(),
+    /** Attribute key, product field or report topic. */
+    field: text("field").notNull(),
+    /** Validated value, or null when a reviewer must convert proposedText. */
+    proposedValue: jsonbExact<unknown>("proposed_value"),
+    proposedText: text("proposed_text"),
+    /** What the product showed when the suggestion was sent. */
+    currentValue: jsonbExact<unknown>("current_value"),
+    sourceUrl: text("source_url"),
+    note: text("note"),
+    /** pending | accepted | rejected */
+    status: text("status").notNull().default("pending"),
+    appliedValue: jsonbExact<unknown>("applied_value"),
+    reviewNote: text("review_note"),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true, mode: "date" }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("contributions_number_unique").on(table.number),
+    index("contributions_status_idx").on(table.status, table.createdAt),
+    index("contributions_product_idx").on(table.productId, table.status),
+    check("contributions_kind_valid", sql`${table.kind} in ('spec', 'product', 'report')`),
+    check(
+      "contributions_status_valid",
+      sql`${table.status} in ('pending', 'accepted', 'rejected')`,
+    ),
+    check(
+      "contributions_reviewed_consistent",
+      sql`(${table.status} = 'pending') = (${table.reviewedAt} is null)`,
     ),
   ],
 );

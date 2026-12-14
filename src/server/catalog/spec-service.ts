@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { ATTRIBUTES, isAttributeKey, parseAttributeValue } from "@/domain/hardware/attributes";
 import type { CategoryCode } from "@/domain/hardware/categories";
 import {
@@ -124,10 +124,33 @@ export async function recordSpecValues(
           jsonEquals(current.value, value) &&
           current.sourceId === write.sourceId &&
           current.verification === write.verification &&
-          current.confidence === write.confidence
+          current.confidence === write.confidence &&
+          // Adding or changing a value's source link is a change too (history keeps the old row).
+          (current.sourceUrl ?? null) === (write.sourceUrl ?? null)
         ) {
           unchanged += 1;
           continue;
+        }
+        // A source repeating what it said before does not undo a newer value from another source
+        // (e.g. a reviewed community correction, D-024); a source changing its value does.
+        if (current && write.sourceId && current.sourceId !== write.sourceId) {
+          const [lastFromSource] = await tx
+            .select({ value: specValues.value })
+            .from(specValues)
+            .where(
+              and(
+                eq(specValues.productId, product.id),
+                eq(specValues.attributeKey, write.key),
+                eq(specValues.sourceId, write.sourceId),
+                ne(specValues.status, "candidate"),
+              ),
+            )
+            .orderBy(desc(specValues.recordedAt))
+            .limit(1);
+          if (lastFromSource && jsonEquals(lastFromSource.value, value)) {
+            unchanged += 1;
+            continue;
+          }
         }
         if (current) {
           await tx

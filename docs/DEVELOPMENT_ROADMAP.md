@@ -56,9 +56,12 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 - Workload-specific limiting-resource analysis
 - Alternative configurations & replacement suggestions with data-backed deltas
 
-## Phase 6: Community & administration ⬜
+## Phase 6: Community & administration 🟡
 
-- Public gallery, featured builds, ratings, comments, moderation queue, reports
+- ✅ Open data under CC BY-SA 4.0: JSON with per-value provenance and CSV per category (D-024)
+- ✅ Correction suggestions without accounts, with a source link, reviewed before they change
+  anything (CLI review queue, reports for photos, shop prices and duplicates) (D-024)
+- ⬜ Public gallery, featured builds, ratings, comments
 - Admin: users, retailers, rule settings, benchmarks, templates, audit log viewer, analytics
 
 ## Phase 7: Advanced ⬜
@@ -82,7 +85,7 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 | B-02 | P0  | CI on the self-hosted runner (CT 106): **done**. All jobs, including real PostgreSQL 17 and Playwright, pass on the runner.                                                                                                                                            | R6                                            |
 | B-03 | —   | ~~Authentication & RBAC~~: dropped (no accounts, D-018). Admin access control to be designed separately.                                                                                                                                                               | D-018                                         |
 | B-04 | P1  | Saved builds with revisions + share pages: **done** without accounts (D-018)                                                                                                                                                                                           |                                               |
-| B-05 | P1  | Admin catalog editing, verification workflow, conflict view                                                                                                                                                                                                            | Needed to fix data at scale                   |
+| B-05 | P1  | Admin catalog editing, verification workflow, conflict view (suggestion review: B-24)                                                                                                                                                                                  | Needed to fix data at scale                   |
 | B-06 | P1  | Admin rule settings UI with history                                                                                                                                                                                                                                    | Engine and table already support settings     |
 | B-07 | P1  | Spec facet filters: **done**. Remaining: expression indexes for hot numeric facets once usage is measured                                                                                                                                                              | D-015                                         |
 | B-08 | P1  | Complete motherboard data (slots, M.2 lane sharing, headers, EPS) for seed boards                                                                                                                                                                                      | Most "unverified" verdicts come from this gap |
@@ -101,3 +104,6 @@ milestone review (see [../CHANGELOG.md](../CHANGELOG.md) for measured results).
 | B-21 | P2  | Alerts when a shop's extraction breaks (many links failing at once) and a per-shop health view                                                                                                                                                                         | D-022                                         |
 | B-22 | P1  | Official pages for manufacturers still off: Intel, Kingston, Samsung, WD, Seagate, NVIDIA, Fractal (config) and AMD, MSI, Gigabyte (blocked: ask for feeds or add links by hand)                                                                                       | D-023                                         |
 | B-23 | P1  | Specifications for products added from official pages (they start unknown): per-manufacturer spec-table readers or a reviewed data entry flow                                                                                                                          | D-023, D-010                                  |
+| B-24 | P1  | Admin screen to review suggestions (source page side by side, accept/reject, bulk reject), until then `npm run contributions`; notify the maintainer when the queue grows                                                                                              | D-024, R15                                    |
+| B-25 | P2  | Export accepted on-site corrections to `data/` (with their links) so fresh installs and the repository get them                                                                                                                                                        | D-024                                         |
+| B-26 | P2  | Public history per product (accepted and rejected suggestions, superseded values) and a contributors' credit page                                                                                                                                                      | D-024                                         |

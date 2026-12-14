@@ -1,6 +1,7 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import type { ProductCorrections, ProductField } from "@/domain/catalog/contributions";
 import { ManufacturerSyncConfig } from "@/domain/catalog/official";
 import { CATEGORIES, CATEGORY_CODES } from "@/domain/hardware/categories";
 import { validateProductName } from "@/domain/hardware/naming";
@@ -124,6 +125,32 @@ export interface UpsertProductResult {
   readonly changed: boolean;
 }
 
+type CorrectableFields = Record<ProductField, string | null>;
+
+/**
+ * Keeps reviewed corrections (D-024) through re-imports: an import that still states the value a
+ * correction replaced keeps the correction; an import that states another value wins, and the
+ * correction marker is dropped.
+ */
+function keepCorrections(
+  found: CorrectableFields & { readonly corrections: ProductCorrections },
+  stated: CorrectableFields,
+): { fields: CorrectableFields; corrections: ProductCorrections } {
+  const fields = { ...stated };
+  const corrections: Record<string, unknown> = {};
+  for (const field of Object.keys(found.corrections) as ProductField[]) {
+    const marker = found.corrections[field];
+    if (!marker) continue;
+    if (stated[field] === marker.from) {
+      fields[field] = found[field];
+      corrections[field] = marker;
+    } else if (stated[field] === found[field]) {
+      corrections[field] = marker;
+    }
+  }
+  return { fields, corrections: corrections as ProductCorrections };
+}
+
 /**
  * Creates or updates a product's core record. Products are matched by manufacturer + model number
  * when a model number exists, otherwise by slug. Specifications are written separately through
@@ -160,6 +187,20 @@ export async function upsertProduct(
           )
           .limit(1)
       : await tx.select().from(products).where(eq(products.slug, slug)).limit(1);
+    if (existing.length === 0 && input.modelNumber) {
+      // The part number may have been corrected since (D-024): match on the corrected product.
+      const corrected = await tx
+        .select()
+        .from(products)
+        .where(
+          and(
+            eq(products.manufacturerId, manufacturer.id),
+            sql`${products.corrections} -> 'modelNumber' ->> 'from' = ${input.modelNumber}`,
+          ),
+        )
+        .limit(1);
+      existing.push(...corrected);
+    }
     if (existing.length === 0) {
       for (const former of input.formerNames) {
         const formerSlug = slugify(`${manufacturer.name} ${former}`);
@@ -183,30 +224,40 @@ export async function upsertProduct(
       );
     }
 
+    const found = existing[0];
+    const stated: Record<ProductField, string | null> = {
+      name: input.name,
+      modelNumber: input.modelNumber ?? null,
+      // An official link found by the catalog job (D-023) survives re-imports of data without one.
+      manufacturerUrl: input.manufacturerUrl ?? found?.manufacturerUrl ?? null,
+      releaseDate: input.releaseDate ?? null,
+    };
+    const { fields, corrections } = found
+      ? keepCorrections(found, stated)
+      : { fields: stated, corrections: {} };
+
     const values = {
       categoryCode: input.category,
       manufacturerId: manufacturer.id,
-      name: input.name,
-      modelNumber: input.modelNumber ?? null,
+      name: fields.name ?? input.name,
+      modelNumber: fields.modelNumber,
       productLine: input.productLine ?? null,
       generation: input.generation ?? null,
-      releaseDate: input.releaseDate ?? null,
+      releaseDate: fields.releaseDate,
       lifecycle: input.lifecycle,
       description: input.description ?? null,
-      // An official link found by the catalog job (D-023) survives re-imports of data without one.
-      manufacturerUrl: input.manufacturerUrl ?? existing[0]?.manufacturerUrl ?? null,
+      manufacturerUrl: fields.manufacturerUrl,
       documentationUrl: input.documentationUrl ?? null,
       searchText: searchText([
         manufacturer.name,
-        input.name,
+        fields.name ?? input.name,
         input.productLine,
-        input.modelNumber,
+        fields.modelNumber,
         input.generation,
         CATEGORIES[input.category].label,
       ]),
     };
 
-    const found = existing[0];
     if (found) {
       if (found.categoryCode !== input.category) {
         throw new ConflictError(
@@ -216,7 +267,7 @@ export async function upsertProduct(
       // A corrected (official) name also gets its canonical URL slug, so fresh and existing
       // databases agree. Saved builds reference products by id and are unaffected.
       let nextSlug = found.slug;
-      if (found.name !== input.name && found.slug !== slug) {
+      if (found.name !== values.name && found.slug !== slug && !corrections.name) {
         const [taken] = await tx
           .select({ id: products.id })
           .from(products)
@@ -227,11 +278,15 @@ export async function upsertProduct(
       const changed = (Object.keys(values) as (keyof typeof values)[]).filter(
         (key) => found[key] !== values[key],
       );
-      if (changed.length > 0) {
+      const correctionsChanged =
+        Object.keys(corrections).length !== Object.keys(found.corrections).length;
+      if (changed.length > 0 || correctionsChanged) {
         await tx
           .update(products)
-          .set({ ...values, slug: nextSlug, updatedAt: new Date() })
+          .set({ ...values, corrections, slug: nextSlug, updatedAt: new Date() })
           .where(eq(products.id, found.id));
+      }
+      if (changed.length > 0) {
         await writeAudit(tx, {
           actor,
           action: "product.update",

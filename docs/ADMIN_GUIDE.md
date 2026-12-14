@@ -63,9 +63,35 @@ off in `data/seed/manufacturers.json`.
 
 ### Correct a wrong value
 
-Import the corrected value from a better source. The previous value becomes `superseded` and stays
-visible in history (`spec_values`). Never edit `products.specs` directly: it is a projection and is
-rebuilt from `spec_values`.
+Import the corrected value from a better source, with the link in `specSources`. The previous value
+becomes `superseded` and stays visible in history (`spec_values`). Never edit `products.specs`
+directly: it is a projection and is rebuilt from `spec_values`.
+
+### Review suggestions from visitors
+
+Visitors suggest corrections from product pages (D-024, [OPEN_DATA.md](./OPEN_DATA.md)). Product
+pages show how many are waiting. Review them regularly:
+
+```bash
+npm run contributions -- list                      # pending, oldest first (--status=accepted|rejected)
+npm run contributions -- show C-12                 # details, note, official page
+npm run contributions -- accept C-12 --by=<your-name>
+npm run contributions -- reject C-12 --reason="the source shows 65 W" --by=<your-name>
+```
+
+1. Open the source link. Accept only if it shows the suggested value for **this** product (same
+   part number, not a sibling model).
+2. Values from the manufacturer's own site become verified/high; others unverified/medium.
+   Override with `--verification=` and `--confidence=` only with a reason (`--note=`).
+3. Slot and port lists arrive as text: accept with the value in the catalog format,
+   `--value='<json>'` (the same JSON as in `data/seed`); it is validated before it is saved.
+4. A part number another product already has is refused: the two are probably the same product.
+   Fix the duplicate by hand.
+5. Reports (photo, shop price, shop page, duplicate, other) change nothing by themselves: fix the
+   problem (e.g. `npm run listings`, `npm run catalog:review`), then `accept` with a `--note`.
+
+Accepted corrections keep working when the seed is imported again. To carry them into `data/` (so
+fresh installs get them), copy them into the seed files with their links (B-25).
 
 ### Disable or tune a compatibility rule (kill switch)
 

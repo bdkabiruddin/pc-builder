@@ -20,6 +20,7 @@ Base path: `/api/v1`. All responses are JSON. Errors use RFC 9457 problem detail
 | `NOT_FOUND`         | 404    | Unknown product or resource                                                         |
 | `CONFLICT`          | 409    | Duplicate or conflicting data                                                       |
 | `RATE_LIMITED`      | 429    | Too many requests. See `Retry-After`.                                               |
+| `UNAVAILABLE`       | 503    | Temporarily refused (e.g. the review queue is full). Try again later.               |
 | `INTERNAL`          | 500    | Unexpected error. Details are logged server-side under `requestId`, never returned. |
 
 Every response carries `x-request-id`. Clients may send their own `x-request-id` (≤ 64 chars).
@@ -181,6 +182,48 @@ for the latest revision, or revision `n`. Unknown slugs or revisions → 404.
 Header `x-edit-token: <editToken>`, same body as POST. Saves a new revision and returns
 `{ slug, revision }`. A missing or wrong token → 403. More than 200 revisions → 409 (save as new).
 
+## Corrections and open data (D-024)
+
+### `POST /api/v1/products/{slug}/contributions`
+
+Suggests a correction for a published product. No account; nothing changes until a reviewer
+accepts it ([OPEN_DATA.md](OPEN_DATA.md)). One of:
+
+```json
+{ "kind": "spec", "field": "cpu.tdp_w", "value": 65, "sourceUrl": "https://…", "note": "optional" }
+{ "kind": "spec", "field": "motherboard.m2_slots", "text": "2 x M.2 2280 PCIe 4.0 x4", "sourceUrl": "https://…" }
+{ "kind": "product", "field": "name", "value": "Ryzen 5 5600G", "sourceUrl": "https://…" }
+{ "kind": "report", "field": "shop-price", "text": "Star Tech shows a different price", "sourceUrl": "https://… (optional)" }
+```
+
+- `spec`: `field` is an attribute key of the product's category; `value` must match the attribute's
+  type and vocabulary. Structured attributes (slot and port lists) take `text` instead.
+- `product`: `field` is `name` (checked against the naming rule), `modelNumber`,
+  `manufacturerUrl` or `releaseDate` (`YYYY-MM-DD`).
+- `report`: `field` is `photo`, `shop-price`, `shop-link`, `duplicate` or `other`; `text` is 10–1000
+  characters.
+- `sourceUrl` (http/https, ≤ 500 characters) is required except for reports; `note` ≤ 500.
+  `website` must be absent or empty.
+
+Response `201 { number, reference: "C-12", duplicate: false, status: "pending" }`, or `200` with
+`duplicate: true` and the existing reference when the same suggestion is already pending. A value
+equal to the current one → 422. Limits: `RATE_LIMIT_CONTRIBUTE_PER_MINUTE` (5) and
+`RATE_LIMIT_CONTRIBUTE_PER_DAY` (50) per client → 429; `CONTRIBUTIONS_MAX_PENDING` (2000) pending
+in total → 503.
+
+### `GET /api/v1/open-data`
+
+The open dataset under CC BY-SA 4.0: `{ name, description, license, excluded[], contribute,
+generatedAt, counts, attributes[], manufacturers[], shops[], products[] }`. Each product has
+`specs: { "<key>": { value, verification, confidence, source: { kind, name }, sourceUrl } }`.
+Published products only; no photos or prices. Built from the live data and cached for 10
+minutes. `?download` adds `Content-Disposition: attachment`. 30 requests per minute per client.
+
+### `GET /api/v1/open-data/{category}.csv`
+
+One category as CSV (`text/csv`, UTF-8 with BOM): `slug, manufacturer, name, part_number,
+official_page`, then one column per attribute key. Values only. Unknown categories → 404.
+
 ## Scheduled jobs
 
 ### `POST /api/internal/jobs/collect-prices`
@@ -228,5 +271,5 @@ yet checked). `pricedProducts` counts products with a recorded price from that s
 
 ## Planned endpoints
 
-Admin catalog, shop and price entry, rule settings, and price feeds. See the roadmap. There is no
+Admin catalog, review of suggestions, shop and price entry, rule settings, and price feeds. See the roadmap. There is no
 authentication API: the product has no user accounts (D-018).

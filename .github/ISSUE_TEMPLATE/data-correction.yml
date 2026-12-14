@@ -1,0 +1,55 @@
+name: Data correction
+description: A wrong or missing specification, official name, part number or official page.
+title: "Data: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make the data accurate. You can also suggest a correction directly on
+        the product's page on the site ("Suggest a correction"), no account needed.
+
+        Please link to where the value is published. The manufacturer's product page,
+        specification sheet or manual is best; shop listings are not reliable sources.
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      description: The product's page on the site, or its manufacturer and name.
+      placeholder: https://…/products/amd-ryzen-5-5600g
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: What is wrong or missing?
+      placeholder: "e.g. TDP, socket, official name, part number"
+    validations:
+      required: true
+  - type: input
+    id: value
+    attributes:
+      label: Correct value
+      placeholder: "e.g. 65 W"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: Where this value is published.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that helps check it, e.g. where on the page the value is.
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License
+      options:
+        - label: I agree that my contribution is published under CC BY-SA 4.0 as part of the open data.
+          required: true

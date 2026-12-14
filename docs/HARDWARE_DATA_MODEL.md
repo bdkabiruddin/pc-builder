@@ -90,10 +90,15 @@ Invariants (enforced in the database and in `spec-service.ts`):
 - At most one `selected` value per product and attribute (partial unique index).
 - Values are never updated in place. A new selected value marks the previous one `superseded`.
 - Every write records an actor and an audit-log entry.
-- **Community submissions use `mode: "candidate"`** and never change what users see until a
-  reviewer selects them.
-- Re-importing an identical value from the same source is a no-op, using key-order-independent
-  JSON comparison, so imports are idempotent.
+- **Community suggestions never touch `spec_values` until reviewed.** They wait in the
+  `contributions` queue (D-024, [OPEN_DATA.md](./OPEN_DATA.md)); an accepted one is recorded as the
+  selected value from the "Community contributions (reviewed)" source with the contributor's link,
+  verified only when that link is on the manufacturer's own site.
+- Re-importing an identical value from the same source (same value, verification, confidence and
+  source link) is a no-op, using key-order-independent JSON comparison, so imports are idempotent.
+- **A source repeating itself does not undo a newer value.** When the selected value came from
+  another source, an import whose value equals what that import's source last stated is a no-op;
+  only a changed value replaces it. This keeps reviewed corrections through re-imports of the seed.
 
 `products.specs` is a projection of the selected values: `{ [key]: { value, confidence,
 verification, sourceKind } }`. That is exactly the domain `SpecSheet`, rebuilt in the same
@@ -130,14 +135,17 @@ stored on `products` and shown in the catalog.
       "generation": "...",
       "releaseDate": "2024-11-07",
       "specs": { "cpu.socket": "AM5" },
+      "specSources": { "cpu.socket": "https://…" },
       "msrp": { "amount": 479, "currency": "USD", "date": "2024-11-07" }
     }
   ]
 }
 ```
 
-The whole file is validated before anything is written: schema, every spec value against its
-attribute, category membership, and duplicates within the file. The import then runs in one
+`specSources` (optional) gives the link where a value can be checked, per attribute key; it is
+stored as the value's `source_url`. The whole file is validated before anything is written: schema,
+every spec value against its attribute, category membership, source links only for values in the
+file, and duplicates within the file. The import then runs in one
 transaction. Products are matched by manufacturer + model number, or by slug when there is no model
 number. A slug collision with a different product is reported as a possible duplicate.
 

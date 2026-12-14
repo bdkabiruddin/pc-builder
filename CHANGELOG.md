@@ -4,6 +4,49 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Open data and community corrections (2026-12-14)
+
+**Added**
+
+- **Open data** (D-024, [docs/OPEN_DATA.md](docs/OPEN_DATA.md)): the catalog under CC BY-SA 4.0
+  (`data/LICENSE`; code stays MIT). `GET /api/v1/open-data` gives everything with each value's
+  source, link, verification and confidence; `/api/v1/open-data/<category>.csv` gives one
+  category for spreadsheets. Photos, shop prices and drafts are excluded. New `/open-data` page,
+  linked from the footer; `data/README.md` explains the files and rules.
+- **Suggest a correction** on every product page, no account: any specification of the category
+  (missing ones first, inputs by type and unit), official name, part number, official page,
+  release date, or a report (photo, shop price, shop page, duplicate). A source link is required
+  for values. Missing values in "Data quality" open the form with that value chosen; product pages
+  show how many suggestions are waiting. `POST /api/v1/products/{slug}/contributions`.
+- Nothing changes until a person reviews: `npm run contributions -- list | show | accept | reject`.
+  Accepted values come from the "community" source with the contributor's link, are verified only
+  when the link is on the manufacturer's site, and supersede (never delete) the old value. Every
+  decision is audited.
+- Abuse limits: hidden-field bot trap, duplicate detection, 5 per minute and 50 per day per client,
+  503 when 2000 are pending (`RATE_LIMIT_CONTRIBUTE_PER_MINUTE`, `RATE_LIMIT_CONTRIBUTE_PER_DAY`,
+  `CONTRIBUTIONS_MAX_PENDING`). No personal data is stored.
+- GitHub "Data correction" issue form; `specSources` in data files for per-value links.
+- Migration `0005_community_contributions`: `contributions`, `products.corrections`.
+
+**Changed**
+
+- Re-imports keep reviewed corrections: a source repeating its earlier value no longer replaces a
+  newer value from another source, corrected product details are kept while imports still state
+  the old value, and a corrected part number still matches the old one in data files. The catalog
+  job's link re-check skips products whose part number or official page a person corrected.
+- Adding or changing a value's source link counts as a change (the old row stays in history).
+- Methodology explains suggestions and review; risks R15 (wrong accepted values, unwatched queue)
+  and R16 (data license) added.
+
+**Measured** (local, 2026-12-14)
+
+- `npm run check`: 44 files, 373 unit and integration tests, lint, types, format and build pass.
+- `npm run test:postgres` (PostgreSQL 17): 9 files, 92 tests pass.
+- Playwright: 56 passed, 5 skipped (phone-only tests on desktop), including axe on `/open-data`
+  and the suggestion form in light and dark.
+- Dev database: the seed re-import changed nothing; the open dataset has 234 products and 2,693
+  values with sources (576 KB).
+
 ### Official pages, photos and automatic new components (2026-12-13)
 
 **Added**

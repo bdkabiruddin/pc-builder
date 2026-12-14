@@ -7,6 +7,7 @@ export type ErrorCode =
   | "UNAUTHORIZED"
   | "FORBIDDEN"
   | "RATE_LIMITED"
+  | "UNAVAILABLE"
   | "INTERNAL";
 
 export interface ErrorIssue {
@@ -67,4 +68,11 @@ export function issuesFromZod(error: {
     path: issue.path.map(String).join("."),
     message: issue.message,
   }));
+}
+
+/** The service cannot take the request right now (e.g. the review queue is full). */
+export class UnavailableError extends AppError {
+  constructor(message: string) {
+    super("UNAVAILABLE", message, 503);
+  }
 }

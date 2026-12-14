@@ -108,6 +108,24 @@ use the sans font with `tabular-nums` (the mono comma reads poorly).
 - Photos load lazily from the manufacturer's site without a referrer. A neutral placeholder
   replaces a missing or failing photo, so layouts never jump.
 
+## Suggesting corrections and open data (D-024)
+
+- Every product page ends its specifications with "See a wrong or missing value? **Suggest a
+  correction**", plus how many suggestions are waiting. Missing values in "Data quality" are links
+  that open the form with that value chosen.
+- The form asks one thing at a time: what needs fixing (missing specifications first, then
+  specifications, product details, other problems; each option shows the current value), the
+  correct value in an input that matches its type (list, yes/no, number with unit, checkboxes,
+  text), a source link (required for values, with a hint about good sources) and an optional note.
+- Errors are checked in the browser first and shown under each field (`aria-invalid`,
+  `aria-describedby`), with one summary line in an alert; the server's reasons (e.g. a shop-style
+  name) land under the same field.
+- The result replaces the form, takes focus, gives the reference (C-12) and says plainly that
+  nothing changes until a person has checked the source.
+- The form says what is stored (no name, email or IP) and the license before sending.
+- `/open-data` (linked in the footer) explains downloads, the license in plain words, what is
+  excluded, how to contribute and how review works.
+
 ## Prices by store (D-022)
 
 - **Lists** (catalog, picker, compare) show a range and coverage: `৳13,599 – ৳14,500`, then

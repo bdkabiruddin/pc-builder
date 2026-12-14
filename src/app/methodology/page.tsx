@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { STATUS_META, VERDICT_META } from "@/components/compat/status";
 import { Badge, TONE_SURFACE } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -122,9 +123,16 @@ export default function MethodologyPage() {
             supersedes the old one instead of overwriting it, so the full history is preserved.
           </p>
           <p>
-            Community submissions are stored as <em>candidates</em>. They never replace a selected
-            value until a reviewer approves them. Specifications we don&apos;t have are shown as
-            unknown. We never fill them in with assumptions.
+            Anyone can suggest a correction from a product page, with a link to the source.
+            Suggestions wait in a review queue and never replace a value until a reviewer has opened
+            the source and accepted them. An accepted value is recorded with the source
+            &ldquo;Community&rdquo; and the contributor&apos;s link. It is marked verified only when
+            that link is on the manufacturer&apos;s own site. Specifications we don&apos;t have are
+            shown as unknown. We never fill them in with assumptions. The data is{" "}
+            <Link href="/open-data" className="font-medium text-accent hover:underline">
+              open
+            </Link>{" "}
+            (CC BY-SA 4.0).
           </p>
           <p>
             The current catalog is a curated{" "}

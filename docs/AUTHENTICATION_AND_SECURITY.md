@@ -2,20 +2,21 @@
 
 ## Current state (honest summary)
 
-| Area                     | Status                                                                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accounts, sessions, RBAC | **Not implemented yet** (Phase 2b, D-012). There are no user accounts, so no personal data is stored.                                                                                                         |
-| Anonymous drafts         | Stored only in the browser (`localStorage`) or encoded in share links. Nothing is stored server-side.                                                                                                         |
-| Input validation         | ✅ Zod at every boundary (HTTP bodies and queries, env, imports, spec values, share links)                                                                                                                    |
-| Output encoding / XSS    | ✅ React escapes all output. The only `dangerouslySetInnerHTML` is the static theme script. No user HTML is ever rendered.                                                                                    |
-| SQL injection            | ✅ All queries are parameterized through Drizzle. Full-text input is reduced to letters/digits before `to_tsquery`.                                                                                           |
-| Security headers         | ✅ CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy; COOP and HSTS on HTTPS production builds (not on `HTTPS_ONLY=false` previews or in development) (`next.config.ts`) |
-| Rate limiting            | ✅ Per-client fixed window on search and evaluation endpoints (in-process; Redis-backed version needed for multi-instance, D-006)                                                                             |
-| Error handling           | ✅ Internal errors are logged with a request id and returned as generic 500s. No stack traces or SQL in responses.                                                                                            |
-| Logging                  | ✅ Structured JSON (pino) with redaction of password/token/cookie/authorization fields                                                                                                                        |
-| Secrets                  | ✅ Only via environment variables. `.env*` is git-ignored except `.env.example`. Config is validated at startup.                                                                                              |
-| Request size limits      | ✅ JSON bodies ≤ 64 KiB; build ≤ 64 items; share links ≤ 8 KiB                                                                                                                                                |
-| Dependency audit         | `npm audit`: 4 moderate advisories, all in dev-only `drizzle-kit` → `@esbuild-kit` (esbuild dev-server issue). Not shipped to production. Re-check when drizzle-kit updates.                                  |
+| Area                     | Status                                                                                                                                                                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts, sessions, RBAC | **Not implemented yet** (Phase 2b, D-012). There are no user accounts, so no personal data is stored.                                                                                                                                                                       |
+| Anonymous drafts         | Stored only in the browser (`localStorage`) or encoded in share links. Nothing is stored server-side.                                                                                                                                                                       |
+| Correction suggestions   | Anonymous, no personal data stored (no name, email or IP). Reviewed before anything changes (D-024). Plain text only; links limited to http(s); hidden-field bot trap; duplicate detection; per-client limits per minute and per day; pending queue capped (503 when full). |
+| Input validation         | ✅ Zod at every boundary (HTTP bodies and queries, env, imports, spec values, share links)                                                                                                                                                                                  |
+| Output encoding / XSS    | ✅ React escapes all output. The only `dangerouslySetInnerHTML` is the static theme script. No user HTML is ever rendered.                                                                                                                                                  |
+| SQL injection            | ✅ All queries are parameterized through Drizzle. Full-text input is reduced to letters/digits before `to_tsquery`.                                                                                                                                                         |
+| Security headers         | ✅ CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy; COOP and HSTS on HTTPS production builds (not on `HTTPS_ONLY=false` previews or in development) (`next.config.ts`)                                                               |
+| Rate limiting            | ✅ Per-client fixed window on search, evaluation, saving, open data downloads and suggestions (suggestions also per day) (in-process; Redis-backed version needed for multi-instance, D-006)                                                                                |
+| Error handling           | ✅ Internal errors are logged with a request id and returned as generic 500s. No stack traces or SQL in responses.                                                                                                                                                          |
+| Logging                  | ✅ Structured JSON (pino) with redaction of password/token/cookie/authorization fields                                                                                                                                                                                      |
+| Secrets                  | ✅ Only via environment variables. `.env*` is git-ignored except `.env.example`. Config is validated at startup.                                                                                                                                                            |
+| Request size limits      | ✅ JSON bodies ≤ 64 KiB; build ≤ 64 items; share links ≤ 8 KiB                                                                                                                                                                                                              |
+| Dependency audit         | `npm audit`: 4 moderate advisories, all in dev-only `drizzle-kit` → `@esbuild-kit` (esbuild dev-server issue). Not shipped to production. Re-check when drizzle-kit updates.                                                                                                |
 
 ## Content Security Policy
 
@@ -54,7 +55,10 @@ Deploy behind a reverse proxy that overwrites these headers and set `TRUST_PROXY
 ## Data integrity safeguards
 
 - Spec values are append-only with full history, and every change writes an audit-log entry.
-- Community data can only become a _candidate_ value.
+- Community suggestions are kept apart in `contributions` and never touch catalog data until a
+  reviewer accepts them. Accepted values are recorded with the community source and the
+  contributor's link; they count as verified only when the link is on the manufacturer's site.
+- Re-imports cannot undo a reviewed correction by repeating an old value (D-024).
 - One selected value per attribute is enforced by a partial unique index.
 - Price amounts are positive integers in minor units (CHECK constraint). Offers must reference a
   retailer.

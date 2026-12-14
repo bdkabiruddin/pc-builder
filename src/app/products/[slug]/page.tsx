@@ -21,6 +21,7 @@ import { timeAgo } from "@/lib/time-ago";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/domain/pricing/money";
 import { isInStock, rankOffer, sortOffers, summarizeOffers } from "@/domain/pricing/store-pricing";
+import { pendingContributionCount } from "@/server/catalog/contribution-service";
 import { getProductBySlug, listSimilarProducts } from "@/server/catalog/queries";
 import { getDb } from "@/server/db";
 import { NotFoundError } from "@/server/errors/app-error";
@@ -249,6 +250,8 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
     tally.set(provenanceKey(spec), (tally.get(provenanceKey(spec)) ?? 0) + 1);
   const dominantKey = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const dominant = product.provenance.find((spec) => provenanceKey(spec) === dominantKey);
+  const pending = await pendingContributionCount(await getDb(), product.id);
+  const suggestHref = `/products/${product.slug}/suggest`;
   const missingCritical = product.unknownAttributes.filter((key) => getAttribute(key).critical);
   const missingOther = product.unknownAttributes.filter((key) => !getAttribute(key).critical);
 
@@ -408,6 +411,22 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
               </tbody>
             </table>
           )}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm">
+            <p className="text-fg-muted">
+              See a wrong or missing value?{" "}
+              {pending > 0 ? (
+                <span className="text-fg-subtle">
+                  {pending} suggestion{pending === 1 ? " is" : "s are"} waiting for review.
+                </span>
+              ) : null}
+            </p>
+            <Link
+              href={suggestHref}
+              className="font-medium text-accent hover:underline pointer-coarse:py-2"
+            >
+              Suggest a correction
+            </Link>
+          </div>
         </Card>
 
         <div className="space-y-6">
@@ -440,12 +459,19 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                   <ul className="mt-1 flex flex-wrap gap-1.5">
                     {missingCritical.map((key) => (
                       <li key={key}>
-                        <Badge tone="unknown">{getAttribute(key).label}</Badge>
+                        <Link
+                          href={`${suggestHref}?field=${encodeURIComponent(`spec:${key}`)}`}
+                          className="rounded-md hover:opacity-80"
+                          aria-label={`Add ${getAttribute(key).label} (suggest a value with a source)`}
+                        >
+                          <Badge tone="unknown">{getAttribute(key).label}</Badge>
+                        </Link>
                       </li>
                     ))}
                   </ul>
                   <p className="mt-2 text-xs text-fg-subtle">
                     Checks that need these values report &ldquo;Unknown&rdquo; instead of guessing.
+                    Know one? Select it to suggest the value with a source.
                   </p>
                 </div>
               ) : null}

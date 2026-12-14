@@ -393,3 +393,42 @@ names, and products gain links and photos. New products have no specifications, 
 results for them are unknown until data is added. Manufacturer photos are copyrighted (risk R14):
 they are credited and linked and can be removed per manufacturer. Site changes can break a
 manufacturer's configuration; the run statistics and the review queue show it.
+
+## D-024 Open data and reviewed community corrections
+
+**Date:** 2026-12-14 · **Status:** Accepted (product owner request)
+
+**Context.** The product owner wants the data open so that users can contribute updates and make
+it more accurate. The site has no accounts (D-018). The brief requires that unverified community
+submissions never overwrite official specifications, and that verified, community, imported and
+estimated data stay distinguishable. Most products' specifications come from an unverified
+curated seed (D-010), and products added from official pages start without specifications (D-023),
+so outside help is where accuracy will come from.
+
+**Decision.**
+
+- **License.** Data (`data/` and the live downloads) under CC BY-SA 4.0, attribution "PC Builder
+  contributors"; code stays MIT. Share-alike keeps improvements open; 4.0 covers database rights.
+  Manufacturer photos, shop prices and drafts are excluded.
+- **Downloads.** `GET /api/v1/open-data` (JSON with per-value provenance) and
+  `/api/v1/open-data/<category>.csv`, built from the live database and cached for 10 minutes.
+- **Suggestions without accounts.** A form on every product page (and the same API) takes one
+  value, product detail or problem report with a source link. Validation uses the attribute
+  registry and the naming rule; abuse is limited by a hidden field, per-client limits (minute and
+  day), duplicate detection and a cap on the pending queue. No personal data is stored.
+- **Review before change.** Suggestions wait in a `contributions` queue. A reviewer accepts or
+  rejects each with the CLI (`npm run contributions`) until an admin screen exists (B-05).
+  Accepted values become the selected value from a "community" source with the contributor's link;
+  the previous value is superseded, never deleted. Verification is derived from the source: the
+  manufacturer's own site → verified/high, anything else → unverified/medium.
+- **Corrections survive imports.** A source repeating its earlier value no longer replaces a newer
+  value from another source; a source stating a new value still does. Accepted product-detail
+  corrections are kept as markers on the product with the same "latest claim wins" rule, and
+  imports still find a product by its corrected-away part number.
+- **GitHub too.** An issue form for data corrections, and per-value `specSources` links in data
+  files for pull requests.
+
+**Consequences.** Accuracy can improve without accounts while nothing changes unreviewed. Review
+is manual work, and the queue needs someone to watch it (R15). On-site corrections live in the
+database until they are exported to `data/` (B-25). Changing the data license later needs the
+agreement of every contributor, so it should be settled before contributions arrive (R16).

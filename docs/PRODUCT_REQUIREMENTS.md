@@ -83,17 +83,17 @@ The roadmap holds the authoritative status. This table is updated at each milest
 
 ### C. Catalog & data governance
 
-| Feature                                                                      | Priority | Status                                                                                                 |
-| ---------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| Category and attribute registry (code-defined, mirrored to DB)               | P0       | ✅                                                                                                     |
-| Per-attribute provenance, confidence, verification, history                  | P0       | ✅ (schema + service)                                                                                  |
-| Products with manufacturer, model, line, generation, release date, lifecycle | P1       | ✅                                                                                                     |
-| Full-text search, category and manufacturer filters, spec facets, sort       | P1       | ✅ (facets with counts and unknown counts, spec sort, data-quality filter; price-range filter planned) |
-| Product detail with specification provenance badges                          | P1       | ✅                                                                                                     |
-| Data completeness score per product                                          | P1       | ✅                                                                                                     |
-| Admin CRUD, verification workflow, conflict resolution                       | P1       | ⬜                                                                                                     |
-| CSV/JSON bulk import with validation and duplicate detection                 | P1       | 🟡 (JSON seed importer; admin upload planned)                                                          |
-| Community-submitted candidate values (never overwrite official)              | P2       | ⬜                                                                                                     |
+| Feature                                                                                                          | Priority | Status                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| Category and attribute registry (code-defined, mirrored to DB)                                                   | P0       | ✅                                                                                                     |
+| Per-attribute provenance, confidence, verification, history                                                      | P0       | ✅ (schema + service)                                                                                  |
+| Products with manufacturer, model, line, generation, release date, lifecycle                                     | P1       | ✅                                                                                                     |
+| Full-text search, category and manufacturer filters, spec facets, sort                                           | P1       | ✅ (facets with counts and unknown counts, spec sort, data-quality filter; price-range filter planned) |
+| Product detail with specification provenance badges                                                              | P1       | ✅                                                                                                     |
+| Data completeness score per product                                                                              | P1       | ✅                                                                                                     |
+| Admin CRUD, verification workflow, conflict resolution                                                           | P1       | ⬜                                                                                                     |
+| CSV/JSON bulk import with validation and duplicate detection                                                     | P1       | 🟡 (JSON seed importer; admin upload planned)                                                          |
+| Community-submitted corrections with a source, reviewed before they change anything (never overwrite unreviewed) | P2       | ✅ D-024 (review by CLI; admin screen B-24)                                                            |
 
 ### D. Pricing
 

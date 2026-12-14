@@ -102,6 +102,8 @@ export const CatalogImportFile = z.object({
         manufacturerUrl: z.url().nullish(),
         documentationUrl: z.url().nullish(),
         specs: z.record(z.string(), z.unknown()),
+        /** Where individual values can be checked: attribute key → link (manual, spec sheet…). */
+        specSources: z.record(z.string(), z.url({ protocol: /^https?$/ })).optional(),
         msrp: z
           .object({
             amount: z.number().positive(),
@@ -207,6 +209,13 @@ export function validateImportFile(raw: unknown): z.output<typeof CatalogImportF
     const { issues: specIssues } = validateSpecWrites(product.category, writes);
     for (const issue of specIssues) {
       issues.push({ path: `products.${index}(${product.name}).specs`, message: issue.message });
+    }
+    for (const key of Object.keys(product.specSources ?? {})) {
+      if (!(key in product.specs))
+        issues.push({
+          path: `products.${index}(${product.name}).specSources.${key}`,
+          message: "A source link for a value that is not in specs",
+        });
     }
   });
   if (issues.length > 0)
@@ -353,6 +362,7 @@ export async function importCatalog(
           confidence: file.source.confidence,
           verification: file.source.verification,
           sourceId,
+          sourceUrl: product.specSources?.[key] ?? null,
         })),
       });
       specsInserted += specs.inserted;

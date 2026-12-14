@@ -44,6 +44,15 @@ A rendering page is not done by itself.
 If Playwright's Chromium fails with missing shared libraries, run
 `npx playwright install --with-deps chromium` (requires sudo).
 
+## Contributing data
+
+The data in `data/` is open data under CC BY-SA 4.0 (`data/LICENSE`); see `data/README.md` for
+the format and rules. In short: official names and box-label part numbers, a source link for
+every value (`specSources`), and nothing estimated. Run `npm run check`: it imports every data
+file into a test database and refuses unknown keys, wrong types and shop-style names. Visitors
+can also suggest corrections on the site; maintainers review them with `npm run contributions`
+(see `docs/ADMIN_GUIDE.md`). By contributing data you agree to publish it under CC BY-SA 4.0.
+
 ## Database changes
 
 Edit `src/server/db/schema.ts`, run `npm run db:generate`, review the generated SQL in `drizzle/`,

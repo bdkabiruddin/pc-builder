@@ -20,6 +20,9 @@ A PC configuration platform built around an **explainable hardware compatibility
 - Product names are the manufacturers' official names, never shop listing titles. Products link
   to their official page and show the official photo. New models are found on manufacturers'
   sites and added automatically ([how](docs/OFFICIAL_PAGES.md)).
+- **Open data:** the catalog is downloadable as JSON (with a source for every value) or CSV under
+  CC BY-SA 4.0. Anyone can suggest a correction from a product page with a source link, no account
+  needed; a person checks the source before anything changes ([how](docs/OPEN_DATA.md)).
 
 > **Data status:** the bundled catalog is a curated seed of real products whose specifications are
 > **unverified** and deliberately incomplete. See [docs/DECISION_LOG.md](docs/DECISION_LOG.md) D-010.
@@ -58,7 +61,7 @@ src/server/      config, logging, errors, DB schema/client, catalog/pricing/buil
 src/app/         pages and /api/v1 route handlers
 src/components/  UI primitives and feature components
 src/lib/         client-safe shared code (API contracts, share-link codec)
-data/seed/       curated seed dataset
+data/            open data (CC BY-SA 4.0, see data/README.md); data/seed/ is the curated dataset
 drizzle/         SQL migrations
 tests/, e2e/     integration and end-to-end tests
 docs/            documentation (start with PROJECT_OVERVIEW.md)
@@ -73,4 +76,12 @@ Start with [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md). Then read
 
 ## License
 
-[MIT](LICENSE)
+- Code: [MIT](LICENSE).
+- Data in `data/` and the site's open data downloads: [CC BY-SA 4.0](data/LICENSE). Credit
+  "PC Builder contributors". Manufacturer photos and shop prices are not included.
+
+## Contributing data
+
+Suggest a correction on any product page, open a "Data correction" issue, or send a pull request
+that edits `data/` (see [data/README.md](data/README.md)). Contributions are published under
+CC BY-SA 4.0.

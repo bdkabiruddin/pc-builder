@@ -29,7 +29,8 @@
     "listings": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/listings.ts",
     "e2e:fixtures": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/e2e-fixtures.ts",
     "catalog:sync": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/sync-catalog.ts",
-    "catalog:review": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/catalog-review.ts"
+    "catalog:review": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/catalog-review.ts",
+    "contributions": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/contributions.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
