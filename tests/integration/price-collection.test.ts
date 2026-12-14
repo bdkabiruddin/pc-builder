@@ -276,3 +276,34 @@ describe("price collection from shop pages", () => {
     await releaseLease(handle.db, "price-collection", "someone-else");
   });
 });
+
+describe("re-checking part-number links", () => {
+  it("sends a link confirmed by page text back to review", async () => {
+    const id = await productId("NV2 1TB");
+    const [shop] = await handle.db
+      .select()
+      .from(retailers)
+      .where(eq(retailers.slug, "fixture-shop"));
+    await handle.db.insert(retailerListings).values({
+      productId: id,
+      retailerId: shop!.id,
+      url: `${origin}/kingston-nv1-500gb`,
+      status: "confirmed",
+      matchMethod: "auto",
+      matchReasons: ["box part number found on the page"],
+      externalTitle: "Kingston NV1 500GB",
+    });
+    await handle.db
+      .update(retailers)
+      .set({ collectionBlockedUntil: null })
+      .where(eq(retailers.id, shop!.id));
+    pages.set("/robots.txt", { status: 200, body: "User-agent: *\nAllow: /\n" });
+    const summary = await run(hours(200), { discover: false });
+    expect(summary.shops[0]?.rechecked).toBe(1);
+    const [listing] = await handle.db
+      .select()
+      .from(retailerListings)
+      .where(eq(retailerListings.url, `${origin}/kingston-nv1-500gb`));
+    expect(listing?.status).toBe("candidate");
+  });
+});

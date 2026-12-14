@@ -18,6 +18,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { SpecSheet } from "@/domain/hardware/spec-sheet";
+import type { ManufacturerSyncConfig } from "@/domain/catalog/official";
 import type { RetailerCollectionConfig } from "@/domain/pricing/collection";
 
 /**
@@ -148,6 +149,17 @@ export const manufacturers = pgTable("manufacturers", {
   slug: text("slug").notNull().unique(),
   name: text("name").notNull().unique(),
   websiteUrl: text("website_url"),
+  /** Reading the manufacturer's official product pages (D-023). Data-managed. */
+  catalogSyncEnabled: boolean("catalog_sync_enabled").notNull().default(false),
+  catalogSyncConfig: jsonbExact<ManufacturerSyncConfig>("catalog_sync_config"),
+  catalogSyncNote: text("catalog_sync_note"),
+  /** Runtime state, written by the job. */
+  catalogSyncLastRunAt: timestamp("catalog_sync_last_run_at", { withTimezone: true, mode: "date" }),
+  catalogSyncBlockedUntil: timestamp("catalog_sync_blocked_until", {
+    withTimezone: true,
+    mode: "date",
+  }),
+  catalogSyncLastError: text("catalog_sync_last_error"),
   ...timestamps,
 });
 
@@ -181,6 +193,13 @@ export const products = pgTable(
     releaseDate: date("release_date", { mode: "string" }),
     lifecycle: lifecycleEnum("lifecycle").notNull().default("active"),
     recordStatus: recordStatusEnum("record_status").notNull().default("published"),
+    /** curated (catalog data) or official (added automatically from the manufacturer's page). */
+    origin: text("origin").notNull().default("curated"),
+    /** Product image as published on the official page; shown from there, with credit (D-023). */
+    imageUrl: text("image_url"),
+    /** The official page's own title, kept for review of our name. */
+    officialTitle: text("official_title"),
+    officialCheckedAt: timestamp("official_checked_at", { withTimezone: true, mode: "date" }),
     description: text("description"),
     manufacturerUrl: text("manufacturer_url"),
     documentationUrl: text("documentation_url"),
@@ -458,9 +477,10 @@ export const retailerListings = pgTable(
   ],
 );
 
-/** One run of the collection job, with counts, for monitoring. */
+/** One run of a scheduled job (price collection, catalog sync), with counts, for monitoring. */
 export const collectionRuns = pgTable("collection_runs", {
   id: uuid("id").primaryKey().defaultRandom(),
+  job: text("job").notNull().default("price-collection"),
   trigger: text("trigger").notNull(),
   status: text("status").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
@@ -468,6 +488,42 @@ export const collectionRuns = pgTable("collection_runs", {
   stats: jsonbExact<Record<string, unknown>>("stats"),
   error: text("error"),
 });
+
+/**
+ * Every official product page the catalog job has read (D-023): what it showed, and what became of
+ * it (linked to a product, created as a draft, held for review, or ignored).
+ */
+export const manufacturerPages = pgTable(
+  "manufacturer_pages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    manufacturerId: uuid("manufacturer_id")
+      .notNull()
+      .references(() => manufacturers.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    /** linked | created | candidate | ignored | error */
+    status: text("status").notNull(),
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    categoryCode: text("category_code"),
+    title: text("title"),
+    /** Our cleaned name for the page's product. */
+    name: text("name"),
+    modelNumber: text("model_number"),
+    imageUrl: text("image_url"),
+    score: smallint("score"),
+    reasons: jsonbExact<string[]>("reasons"),
+    checkedAt: timestamp("checked_at", { withTimezone: true, mode: "date" }).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("manufacturer_pages_url_unique").on(table.manufacturerId, table.url),
+    index("manufacturer_pages_status_idx").on(table.status),
+    check(
+      "manufacturer_pages_status_valid",
+      sql`${table.status} in ('linked', 'created', 'candidate', 'ignored', 'error')`,
+    ),
+  ],
+);
 
 /** Leases so a scheduled job never runs twice at the same time (works across processes). */
 export const jobLeases = pgTable("job_leases", {

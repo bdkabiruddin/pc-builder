@@ -52,6 +52,15 @@ Prices for shops that are not collected can still be added by hand: put an entry
 array of an import file (product slug, shop slug, amount and currency as shown, `availability`,
 page `url`, `observedAt`), then run `npm run db:seed`.
 
+### Official pages, photos and new components
+
+The weekly catalog sync (D-023, [OFFICIAL_PAGES.md](./OFFICIAL_PAGES.md)) links products to their
+official page and photo and adds new models as drafts. `npm run catalog:review -- list` shows the
+drafts and the pages waiting for review. `publish <slug>` puts a draft live (drafts go live by
+themselves once a Bangladeshi shop sells them), `archive <slug>` drops it, and `link <page-id>
+<product-slug>` uses a reviewed page as a product's official page. Manufacturers are switched on or
+off in `data/seed/manufacturers.json`.
+
 ### Correct a wrong value
 
 Import the corrected value from a better source. The previous value becomes `superseded` and stays

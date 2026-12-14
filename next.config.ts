@@ -34,7 +34,8 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
+  // Product photos are shown from the manufacturers' own sites (D-023): any https image host.
+  "img-src 'self' blob: data: https:",
   "font-src 'self'",
   "connect-src 'self'",
   "object-src 'none'",

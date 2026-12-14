@@ -1,7 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, lte, sql } from "drizzle-orm";
+import { and, asc, eq, lte, or, sql } from "drizzle-orm";
 import { CATEGORY_CODES, type CategoryCode } from "@/domain/hardware/categories";
+import { containsModelNumber } from "@/domain/pricing/matching";
 import { RetailerCollectionConfig } from "@/domain/pricing/collection";
 import { regionByCode } from "@/domain/pricing/regions";
 import { env } from "../config/env";
@@ -18,7 +19,7 @@ import { logger } from "../logging/logger";
 import { buildUrlIndex, type DiscoverySubject, discoverForShop } from "./discovery";
 import { extractOffer } from "./extract";
 import { PoliteFetcher } from "./fetcher";
-import { acquireLease, releaseLease } from "./lease";
+import { acquireLease, keepLeaseAlive, releaseLease } from "./lease";
 import { applyExtraction, markGone, recordFailure, type ShopContext } from "./listings";
 import { collectSitemapUrls } from "./sitemaps";
 
@@ -28,7 +29,8 @@ import { collectSitemapUrls } from "./sitemaps";
  */
 export const BOT_PRODUCT_TOKEN = "PCBuilderPriceBot";
 const LEASE_NAME = "price-collection";
-const LEASE_TTL_MS = 3 * 60 * 60 * 1000;
+/** Short, renewed while running: a dead run frees the job within this time. */
+const LEASE_TTL_MS = 20 * 60 * 1000;
 
 export interface CollectionOptions {
   readonly trigger: "cron" | "cli" | "api" | "test";
@@ -60,6 +62,8 @@ export interface ShopStats {
   discoveryPages: number;
   confirmed: number;
   candidates: number;
+  /** Links sent back to review by the part-number re-check. */
+  rechecked: number;
 }
 
 export interface CollectionSummary {
@@ -108,7 +112,13 @@ async function loadSubjects(db: Executor): Promise<DiscoverySubject[]> {
     })
     .from(products)
     .innerJoin(manufacturers, eq(manufacturers.id, products.manufacturerId))
-    .where(eq(products.recordStatus, "published"));
+    // Drafts added from official pages too: a confirmed shop page is what publishes them (D-023).
+    .where(
+      or(
+        eq(products.recordStatus, "published"),
+        and(eq(products.recordStatus, "draft"), eq(products.origin, "official")),
+      ),
+    );
   const order = new Map(CATEGORY_CODES.map((code, index) => [code, index]));
   return rows
     .map(({ generation, productLine, specs, ...row }) => ({
@@ -151,6 +161,47 @@ const CONTEXT_SPECS = [
   "case.size_class",
 ];
 
+/**
+ * Links once confirmed by a part number found anywhere on the page are re-checked against the
+ * page's own identifiers (address, title, code): page text lists related products' part numbers.
+ * Failures go back to review. No network needed.
+ */
+async function recheckPartNumberLinks(
+  db: Executor,
+  retailerId: string,
+  subjects: readonly DiscoverySubject[],
+  now: Date,
+): Promise<number> {
+  const rows = await db
+    .select()
+    .from(retailerListings)
+    .where(
+      and(
+        eq(retailerListings.retailerId, retailerId),
+        eq(retailerListings.status, "confirmed"),
+        eq(retailerListings.matchMethod, "auto"),
+        sql`${retailerListings.matchReasons} @> '["box part number found on the page"]'::jsonb`,
+      ),
+    );
+  const modelNumbers = new Map(subjects.map((subject) => [subject.productId, subject.modelNumber]));
+  let demoted = 0;
+  for (const listing of rows) {
+    const own = [listing.url, listing.externalTitle, listing.externalSku].filter(Boolean).join(" ");
+    if (containsModelNumber(own, modelNumbers.get(listing.productId))) continue;
+    await db
+      .update(retailerListings)
+      .set({
+        status: "candidate",
+        currentObservationId: null,
+        lastError: "re-check: the part number was only in the page text",
+        updatedAt: now,
+      })
+      .where(eq(retailerListings.id, listing.id));
+    demoted += 1;
+  }
+  return demoted;
+}
+
 function emptyStats(slug: string): ShopStats {
   return {
     slug,
@@ -166,6 +217,7 @@ function emptyStats(slug: string): ShopStats {
     discoveryPages: 0,
     confirmed: 0,
     candidates: 0,
+    rechecked: 0,
   };
 }
 
@@ -204,6 +256,7 @@ async function runShop(
   };
   const shouldStop = () => Date.now() > deadline || fetcher.blockedReason(origin) !== null;
 
+  stats.rechecked = await recheckPartNumberLinks(db, shop.id, subjects, started);
   await fetcher.robots(origin);
   fetcher.setMinInterval(origin, config.minIntervalSeconds * 1000);
 
@@ -317,9 +370,11 @@ export async function runCollection(
       requests: 0,
     };
   }
+  const stopRenewing = keepLeaseAlive(db, LEASE_NAME, holder, LEASE_TTL_MS);
+  await closeAbandonedRuns(db, LEASE_NAME, now());
   const [run] = await db
     .insert(collectionRuns)
-    .values({ trigger: options.trigger, status: "running", startedAt: now() })
+    .values({ job: LEASE_NAME, trigger: options.trigger, status: "running", startedAt: now() })
     .returning({ id: collectionRuns.id });
   const runId = run!.id;
   const fetcher =
@@ -372,8 +427,24 @@ export async function runCollection(
       .where(eq(collectionRuns.id, runId));
     throw error;
   } finally {
+    stopRenewing();
     await releaseLease(db, LEASE_NAME, holder);
   }
+}
+
+/**
+ * Runs still marked "running" when a new run gets the lease belong to a process that stopped
+ * (only the lease holder runs): record them as failed.
+ */
+export async function closeAbandonedRuns(db: Executor, job: string, now: Date): Promise<void> {
+  await db
+    .update(collectionRuns)
+    .set({
+      status: "failed",
+      finishedAt: now,
+      error: "the process stopped before the run finished",
+    })
+    .where(and(eq(collectionRuns.job, job), eq(collectionRuns.status, "running")));
 }
 
 /** Latest runs, for monitoring. */

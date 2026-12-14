@@ -46,6 +46,13 @@ Shop prices and stock are collected by a scheduled job (D-022, details in
 0 */6 * * *  curl -fsS -X POST -H "Authorization: Bearer $JOBS_TOKEN" https://<host>/api/internal/jobs/collect-prices
 ```
 
+Weekly, the catalog sync adds official links, photos and new components (D-023,
+[OFFICIAL_PAGES.md](./OFFICIAL_PAGES.md)):
+
+```cron
+30 3 * * 0  cd /srv/pc-builder && DATABASE_URL=… npm run catalog:sync >> /var/log/pc-builder-catalog.log 2>&1
+```
+
 Runs never overlap (a database lease). The run history is in `collection_runs` and at
 `GET /api/internal/jobs/collect-prices`. Do not run the collector from the CI runner: it needs the
 production database and should leave from the app's own address.

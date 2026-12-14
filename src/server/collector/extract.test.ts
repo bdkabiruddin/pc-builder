@@ -82,3 +82,33 @@ describe("simple selectors", () => {
     expect(() => selectAll(document, "p:first-child")).toThrow(SelectorError);
   });
 });
+
+describe("extractOfficialPage", () => {
+  it("prefers JSON-LD name and image, resolving relative image paths", async () => {
+    const { extractOfficialPage } = await import("./extract");
+    const html = `<head><meta property="og:title" content="Marketing title"><meta property="og:image" content="/img/og.png"></head>
+      <script type="application/ld+json">{"@type":"Product","name":"AMD Ryzen™ 5 5600G","image":["/img/5600g.png"],"mpn":"100-100000252BOX"}</script>`;
+    expect(extractOfficialPage(html, "https://www.amd.example/en/p/5600g")).toMatchObject({
+      title: "AMD Ryzen™ 5 5600G",
+      imageUrl: "https://www.amd.example/img/5600g.png",
+      mpn: "100-100000252BOX",
+    });
+  });
+
+  it("never uses a site logo as the product image", async () => {
+    const { extractOfficialPage } = await import("./extract");
+    const html = `<meta property="og:title" content="LANCOOL 216"><meta property="og:image" content="https://cdn.example/uploads/cropped-logo_w-4.png">`;
+    expect(
+      extractOfficialPage(html, "https://lian-li.example/product/lancool-216/").imageUrl,
+    ).toBeNull();
+  });
+
+  it("falls back to Open Graph and refuses non-https images", async () => {
+    const { extractOfficialPage } = await import("./extract");
+    const html = `<head><meta property="og:title" content="TUF GAMING B650-PLUS WIFI | ASUS"><meta property="og:image" content="http://cdn.example/x.png"></head><h1>Ignored</h1>`;
+    expect(extractOfficialPage(html, "https://www.asus.example/p")).toMatchObject({
+      title: "TUF GAMING B650-PLUS WIFI | ASUS",
+      imageUrl: null,
+    });
+  });
+});

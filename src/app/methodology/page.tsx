@@ -206,7 +206,7 @@ export default function MethodologyPage() {
           </p>
         </Section>
 
-        <Section id="price-collection" title="How prices are collected">
+        <Section id="price-collection" title="How prices and product data are collected">
           <p>
             Our price bot (<code className="font-mono text-sm">PCBuilderPriceBot</code>) visits the
             public product pages of shops that allow it, every few hours, and reads the price and
@@ -235,6 +235,15 @@ export default function MethodologyPage() {
               announced&rdquo;.
             </li>
           </ul>
+          <p>
+            A second bot (<code className="font-mono text-sm">PCBuilderCatalogBot</code>) follows
+            the same rules on manufacturers&apos; own sites. It links every component to its
+            official product page and photo, and finds new models there. A new model is added under
+            its official name as a draft. It goes live once a shop in Bangladesh is confirmed to
+            sell it; its specifications stay unknown until they are checked. Photos are shown
+            straight from the manufacturer&apos;s site with a credit and a link back, never copied
+            to our servers, and are removed on request.
+          </p>
           <p>
             Product names always come from the manufacturer, never from a shop&apos;s listing title.
             A shop that prefers not to be included, or wants to provide a data feed instead, can

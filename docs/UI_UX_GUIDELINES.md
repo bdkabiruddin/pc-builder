@@ -97,6 +97,17 @@ use the sans font with `tabular-nums` (the mono comma reads poorly).
   endorsement. Each card also says whether its prices are tracked ("Prices tracked · 128
   products · checked 2 h ago", "Paused", or why not).
 
+## Product photos and official pages (D-023)
+
+- The product page shows the official photo next to the title (on phones, above it), with the
+  credit "Image: <Manufacturer>" linking to the official page. "Official product page" sits under
+  the title (new tab).
+- Catalog cards and picker rows show a small thumbnail from `sm` up. Compare columns show one at
+  the top. Decorative thumbnails have empty `alt` (the name is next to them); the product page
+  photo has the product's name as `alt`.
+- Photos load lazily from the manufacturer's site without a referrer. A neutral placeholder
+  replaces a missing or failing photo, so layouts never jump.
+
 ## Prices by store (D-022)
 
 - **Lists** (catalog, picker, compare) show a range and coverage: `৳13,599 – ৳14,500`, then

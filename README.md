@@ -17,7 +17,9 @@ A PC configuration platform built around an **explainable hardware compatibility
   your build costs at each shop (plus the cheapest mix). Prices are collected from shops' public
   pages every few hours, politely and transparently ([how](docs/PRICE_COLLECTION.md)), carry their
   kind and age, and totals never count a missing price as zero.
-- Product names are the manufacturers' official names, never shop listing titles.
+- Product names are the manufacturers' official names, never shop listing titles. Products link
+  to their official page and show the official photo. New models are found on manufacturers'
+  sites and added automatically ([how](docs/OFFICIAL_PAGES.md)).
 
 > **Data status:** the bundled catalog is a curated seed of real products whose specifications are
 > **unverified** and deliberately incomplete. See [docs/DECISION_LOG.md](docs/DECISION_LOG.md) D-010.

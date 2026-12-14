@@ -34,6 +34,8 @@ export interface ProductSummary {
   readonly specs: SpecSheet;
   readonly completeness: number;
   readonly verifiedShare: number;
+  /** Photo on the manufacturer's official page (shown from there, with credit), or null. */
+  readonly imageUrl: string | null;
 }
 
 export interface ProductPage {

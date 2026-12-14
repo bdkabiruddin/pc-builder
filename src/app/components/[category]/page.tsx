@@ -11,6 +11,7 @@ import {
 } from "@/components/catalog/catalog-form";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
 import { FilterPanel } from "@/components/catalog/filter-panel";
+import { ProductImage } from "@/components/catalog/product-image";
 import { OfferRangeTag } from "@/components/pricing/offer-range";
 import { SpecSummary } from "@/components/catalog/spec-summary";
 import { CompareButton } from "@/components/compare/compare-button";
@@ -354,23 +355,26 @@ async function Listing({
                 key={item.id}
                 className="flex flex-col gap-3 p-4 transition-colors hover:bg-surface-2 xl:flex-row xl:items-center"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/products/${item.slug}`}
-                      className="font-semibold hover:text-accent"
-                    >
-                      <span className="text-fg-muted">{item.manufacturer.name}</span> {item.name}
-                    </Link>
-                    {item.lifecycle !== "active" ? (
-                      <Badge>{item.lifecycle.replace(/_/g, " ")}</Badge>
-                    ) : null}
-                    {item.verifiedShare === 0 ? (
-                      <Badge tone="attention">Unverified data</Badge>
-                    ) : null}
-                  </div>
-                  <div className="mt-1.5">
-                    <SpecSummary category={item.category} specs={item.specs} />
+                <div className="flex min-w-0 flex-1 gap-3">
+                  <ProductImage src={item.imageUrl} alt="" size="sm" className="hidden sm:flex" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/products/${item.slug}`}
+                        className="font-semibold hover:text-accent"
+                      >
+                        <span className="text-fg-muted">{item.manufacturer.name}</span> {item.name}
+                      </Link>
+                      {item.lifecycle !== "active" ? (
+                        <Badge>{item.lifecycle.replace(/_/g, " ")}</Badge>
+                      ) : null}
+                      {item.verifiedShare === 0 ? (
+                        <Badge tone="attention">Unverified data</Badge>
+                      ) : null}
+                    </div>
+                    <div className="mt-1.5">
+                      <SpecSummary category={item.category} specs={item.specs} />
+                    </div>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 xl:justify-end">

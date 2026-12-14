@@ -24,6 +24,8 @@ export interface MatchResult {
   /** 0–100. */
   readonly score: number;
   readonly reasons: readonly string[];
+  /** Words beyond our name and the brand, neutral ones included: fewer means a closer page. */
+  readonly extraWords?: number;
 }
 
 /** Words that mark a different product: ready-made PCs, bundles, laptops. */
@@ -233,6 +235,7 @@ export function matchTokens(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/https?:\/\/[^/]+\//, "")
+    .replace(/\bwi-?fi\b/g, "wifi")
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
     .map(normalizeToken);
@@ -258,11 +261,27 @@ function compact(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-/** Whether a text (page title, SKU, page body) contains the box part number. */
+/**
+ * Whether a text (page title, SKU, address) contains the box part number as a whole: separators
+ * may differ ("100-100000252BOX" = "100100000252box"), but the number must not continue into a
+ * longer one ("CMH32GX5M2E6000C36" is not "CMH32GX5M2E6000C36C", a different kit).
+ */
 export function containsModelNumber(text: string, modelNumber: string | null | undefined): boolean {
   if (!modelNumber) return false;
-  const needle = compact(modelNumber);
-  return needle.length >= 5 && compact(text).includes(needle);
+  const target = compact(modelNumber);
+  if (target.length < 5) return false;
+  const tokens = text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  for (let start = 0; start < tokens.length; start += 1) {
+    let joined = "";
+    for (let end = start; end < tokens.length && joined.length < target.length; end += 1) {
+      joined += tokens[end];
+      if (joined === target) return true;
+    }
+  }
+  return false;
 }
 
 export function scoreListing(subject: MatchSubject, candidate: string): MatchResult {
@@ -319,5 +338,8 @@ export function scoreListing(subject: MatchSubject, candidate: string): MatchRes
   if (!tokens.some((token) => manufacturer.has(token))) reasons.push("manufacturer not named");
   const verdict: MatchVerdict =
     variants.length === 0 && softMissing.length === 0 && score >= 84 ? "strong" : "weak";
-  return { verdict, score: Math.max(0, score), reasons };
+  const extraWords = tokens.filter(
+    (token) => !hard.has(token) && !soft.has(token) && !manufacturer.has(token),
+  ).length;
+  return { verdict, score: Math.max(0, score), reasons, extraWords };
 }

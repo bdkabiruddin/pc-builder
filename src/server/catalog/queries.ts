@@ -76,6 +76,7 @@ const summaryColumns = {
   specs: products.specs,
   completeness: products.completeness,
   verifiedShare: products.verifiedShare,
+  imageUrl: products.imageUrl,
 };
 
 type SummaryRow = {
@@ -91,6 +92,7 @@ type SummaryRow = {
   specs: SpecSheet;
   completeness: number;
   verifiedShare: number;
+  imageUrl: string | null;
 };
 
 function toSummary(row: SummaryRow): ProductSummary {
@@ -106,6 +108,7 @@ function toSummary(row: SummaryRow): ProductSummary {
     specs: row.specs,
     completeness: Number(row.completeness),
     verifiedShare: Number(row.verifiedShare),
+    imageUrl: row.imageUrl,
   };
 }
 

@@ -182,3 +182,62 @@ export function extractOffer(html: string, config: ExtractionConfig = {}): Extra
     pageText: textOf(body ?? document).slice(0, 100_000),
   };
 }
+
+export interface OfficialPageInfo {
+  /** The product name as the page states it (JSON-LD name, else og:title, else h1, else <title>). */
+  readonly title: string | null;
+  /** Absolute https URL of the main product image, or null. */
+  readonly imageUrl: string | null;
+  readonly mpn: string | null;
+  readonly sku: string | null;
+  readonly pageText: string;
+}
+
+/** Site logos and icons are often the page's share image: never use them as a product photo. */
+const NOT_A_PRODUCT_IMAGE =
+  /logo|favicon|icon|placeholder|default[-_]?(?:image|og)|share[-_]?image/i;
+
+function absoluteHttps(value: string | null | undefined, pageUrl: string): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim(), pageUrl);
+    if (url.protocol !== "https:" || url.href.length > 1000) return null;
+    if (NOT_A_PRODUCT_IMAGE.test(url.pathname)) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function imageValue(value: Json | undefined): string | null {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return imageValue(value[0]);
+  if (value && typeof value === "object" && typeof value.url === "string") return value.url;
+  return null;
+}
+
+/** Official name, image and identifiers from a manufacturer's product page (D-023). */
+export function extractOfficialPage(html: string, pageUrl: string): OfficialPageInfo {
+  const document = parseHtml(html);
+  const product = jsonLdProducts(document)[0];
+  const meta = (property: string) =>
+    attrOf(selectFirst(document, `meta[property=${property}]`), "content") ??
+    attrOf(selectFirst(document, `meta[name=${property}]`), "content");
+  const title =
+    stringValue(product?.name) ??
+    meta("og:title") ??
+    (textOf(selectFirst(document, "h1")) || null) ??
+    (textOf(selectFirst(document, "title")) || null);
+  const image =
+    absoluteHttps(imageValue(product?.image as Json | undefined), pageUrl) ??
+    absoluteHttps(meta("og:image"), pageUrl) ??
+    absoluteHttps(meta("twitter:image"), pageUrl);
+  const body = selectFirst(document, "body");
+  return {
+    title: title?.replace(/\s+/g, " ").trim() || null,
+    imageUrl: image,
+    mpn: stringValue(product?.mpn) ?? null,
+    sku: stringValue(product?.sku) ?? null,
+    pageText: textOf(body ?? document).slice(0, 100_000),
+  };
+}

@@ -4,6 +4,36 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Official pages, photos and automatic new components (2026-12-13)
+
+**Added**
+
+- Weekly catalog sync from manufacturers' own sites (D-023, [docs/OFFICIAL_PAGES.md](docs/OFFICIAL_PAGES.md)):
+  `npm run catalog:sync` for cron, or `POST /api/internal/jobs/sync-catalog`. It follows the same
+  rules as the price bot, under its own name (`PCBuilderCatalogBot`).
+- Every product can show its **official product page** and **photo**, taken from the
+  manufacturer's page. Photos are shown from there with a credit, never copied. Product pages,
+  catalog cards, picker rows and compare columns show photos.
+- **New components are added automatically** under their official names (trademark signs, brand,
+  site and category words removed; checked against the naming rules), with part number, link and
+  photo, as drafts. A draft goes live when a shop in Bangladesh is confirmed to sell it.
+  Specifications are never guessed.
+- Nine manufacturers enabled (ASUS with its Bangladesh pages, Corsair, be quiet!, NZXT, Cooler
+  Master, Thermaltake, Seasonic; Lian Li and Thermalright for links only). The others are off,
+  each with the reason (blocked, no sitemap, or not configured yet).
+- Exact part-number matching (a longer number is another variant; page text never counts) with
+  self-checks: links made by part number, to shop or official pages, are re-checked each run and
+  sent back to review if they fail.
+- Job leases are short (20 minutes) and renewed while a run is alive: a run that dies frees its
+  job within 20 minutes, and the next run marks it as failed instead of leaving it "running".
+- `npm run catalog:review` for drafts and pages waiting for review. Migration
+  `0004_official_pages`.
+
+**Changed**
+
+- Content Security Policy allows https images (manufacturer photos).
+- Re-importing catalog data no longer clears official links found by the catalog job.
+
 ### Automatic shop prices and price by store (2026-12-13)
 
 **Added**

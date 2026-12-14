@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
 import { FilterPanel, formParams } from "@/components/catalog/filter-panel";
+import { ProductImage } from "@/components/catalog/product-image";
 import { OfferRangeTag } from "@/components/pricing/offer-range";
 import { SpecSummary } from "@/components/catalog/spec-summary";
 import { StatusBadge } from "@/components/compat/status";
@@ -434,6 +435,12 @@ export function ComponentPicker({
                           item.compatibility.status === "incompatible" && "bg-bad-soft/40",
                         )}
                       >
+                        <ProductImage
+                          src={item.imageUrl}
+                          alt=""
+                          size="xs"
+                          className="hidden sm:flex"
+                        />
                         <div className="min-w-0 flex-1">
                           <p className="font-medium">
                             <span className="text-fg-muted">{item.manufacturer.name}</span>{" "}

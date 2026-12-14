@@ -360,3 +360,36 @@ shops' terms of service still need review, and a shop's request to stop is honou
 it off. Matching needs a review step for uncertain pages (CLI today, admin screen later). Shop
 markup changes can break extraction for a shop. Repeated failures surface as `broken` links and
 in run statistics.
+
+## D-023 Official pages, photos and automatic new components from manufacturers' sites
+
+**Date:** 2026-12-13 · **Status:** Accepted (product owner request)
+
+**Context.** The product owner wants components added automatically on a schedule, named as the
+manufacturer names them (D-019), and every component to show its official page and photo.
+Manufacturer sites differ a lot. A survey of 27 of them on 2026-12-13 found that some block bots
+(MSI, Gigabyte, Montech 403; Noctua 429), one disallows product pages in robots.txt (G.Skill), and
+some have no usable sitemap. Others work: ASUS (with Bangladesh pages), Corsair, be quiet!, NZXT,
+Cooler Master, Thermaltake, Seasonic, Lian Li and Thermalright. Memory and SSD makers publish one
+page per family, not per model. Pages rarely state specifications in a form that can be read
+reliably.
+
+**Decision.**
+
+- A weekly catalog job (cron → CLI, or authenticated endpoint) reads enabled manufacturers' sites
+  under the D-022 rules, with its own User-Agent (`PCBuilderCatalogBot`).
+- It links products to their official page and photo by strict matching (box part number, or
+  official title), and creates **drafts** for models not in the catalog, under the cleaned
+  official name, with part number, link and photo. Specifications are never guessed: new products
+  start with unknown specifications.
+- Drafts go live automatically once a shop in the default country is confirmed to sell them (the
+  price collector looks for drafts' shop pages too). Before that, a person can publish or drop them.
+- Family pages (memory, SSDs, some PSUs) only give links and photos, matched by family name.
+- Photos are shown from the manufacturer's site (no copy, no proxy, no referrer), credited and
+  linked; the CSP allows https images.
+
+**Consequences.** The catalog grows with what Bangladeshi shops actually sell, under official
+names, and products gain links and photos. New products have no specifications, so compatibility
+results for them are unknown until data is added. Manufacturer photos are copyrighted (risk R14):
+they are credited and linked and can be removed per manufacturer. Site changes can break a
+manufacturer's configuration; the run statistics and the review queue show it.

@@ -88,7 +88,18 @@ async function main(): Promise<void> {
         .set({ currentObservationId: observation!.id })
         .where(eq(retailerListings.id, listing.id));
     }
-    console.log(`E2E fixtures: ${SHOPS.length} shops, ${OFFERS.length} offers`);
+    // An official page and photo (an inline image, so tests need no network).
+    await handle.db
+      .update(products)
+      .set({
+        manufacturerUrl: "https://www.amd.example/en/products/ryzen-5-5600g",
+        imageUrl:
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' fill='%23888'/%3E%3C/svg%3E",
+        officialTitle: "AMD Ryzen 5 5600G",
+        officialCheckedAt: now,
+      })
+      .where(eq(products.slug, "amd-ryzen-5-5600g"));
+    console.log(`E2E fixtures: ${SHOPS.length} shops, ${OFFERS.length} offers, 1 official page`);
   } finally {
     await handle.close();
   }

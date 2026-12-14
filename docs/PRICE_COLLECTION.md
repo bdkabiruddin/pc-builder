@@ -76,9 +76,13 @@ The top three candidates are read, and the **page title** is judged:
   types ("RAM", "SSD" in a CPU title), capacities in CPU/GPU titles, SO-DIMM for desktop memory,
   enclosures for SSDs;
 - variant words we don't have ("Ti", "OC", "White", "Tray", "Chinese") → review;
-- the **box part number** on the page (SKU, MPN or text) confirms the match.
+- the **box part number** confirms the match, but only in the page's own identifiers (structured
+  SKU/MPN, title or address), never in the page text: pages list related products' part numbers
+  (a Corsair CL16 kit's page names the C18 kit, which once caused a wrong link in testing). The number must match exactly: a longer number that starts with ours is
+  another variant ("CMH32GX5M2E6000C36C" is not "CMH32GX5M2E6000C36"). Links confirmed by part
+  number are re-checked before every run; any that fail go back to review.
 
-Only a single strong match is confirmed automatically. Weak or ambiguous matches are stored as
+Only a single strong match is confirmed automatically; when sibling pages also match ("H9 Flow" and "H9 Flow RGB"), the one with the fewest extra words wins, and a tie goes to review. Weak or ambiguous matches are stored as
 `candidate` for review; rejected pages are remembered so they are not read again.
 
 ### Recording values (listings.ts)
@@ -109,7 +113,9 @@ curl -fsS -X POST -H "Authorization: Bearer $JOBS_TOKEN" https://<host>/api/inte
 curl -fsS -H "Authorization: Bearer $JOBS_TOKEN" https://<host>/api/internal/jobs/collect-prices   # recent runs
 ```
 
-A run stops starting new requests after 50 minutes; whatever is left is due next time.
+A run stops starting new requests after 50 minutes; whatever is left is due next time. The job's
+lease lasts 20 minutes and is renewed while the run is alive, so a crashed or restarted process
+frees the job within 20 minutes; the next run records the dead one as failed.
 Discovery reads at most 40 pages per shop per run, so a new shop is covered over a few runs. For
 a first fill: `npm run prices:collect -- --shop=star-tech --discovery-pages=300 --max-minutes=120`.
 

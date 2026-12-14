@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { ManufacturerSyncConfig } from "@/domain/catalog/official";
 import { CATEGORIES, CATEGORY_CODES } from "@/domain/hardware/categories";
 import { validateProductName } from "@/domain/hardware/naming";
 import type { Executor } from "../db/client";
@@ -22,6 +23,20 @@ export const ManufacturerInput = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   name: z.string().trim().min(1).max(120),
   websiteUrl: z.url().nullish(),
+  /**
+   * Reading the manufacturer's official product pages (D-023). Optional: an entry without it
+   * leaves the stored setting unchanged, so one file can own it.
+   */
+  catalogSync: z
+    .object({
+      enabled: z.boolean(),
+      note: z.string().max(300).nullish(),
+      config: ManufacturerSyncConfig.nullish(),
+    })
+    .refine((value) => !value.enabled || value.config, {
+      message: "an enabled manufacturer needs a catalog sync config",
+    })
+    .optional(),
 });
 
 export const ProductInput = z.object({
@@ -34,6 +49,9 @@ export const ProductInput = z.object({
    */
   formerNames: z.array(z.string().trim().min(2).max(200)).max(10).default([]),
   modelNumber: z.string().trim().min(1).max(120).nullish(),
+  /** Only set by the official-page job: new products start as drafts there (D-023). */
+  recordStatus: z.enum(["draft", "published", "archived"]).optional(),
+  origin: z.enum(["curated", "official"]).optional(),
   productLine: z.string().trim().min(1).max(120).nullish(),
   generation: z.string().trim().min(1).max(120).nullish(),
   releaseDate: z.iso.date().nullish(),
@@ -52,12 +70,24 @@ export async function upsertManufacturer(
   if (!parsed.success)
     throw new ValidationError("Invalid manufacturer", issuesFromZod(parsed.error));
   const input = parsed.data;
+  const sync = input.catalogSync
+    ? {
+        catalogSyncEnabled: input.catalogSync.enabled,
+        catalogSyncConfig: input.catalogSync.config ?? null,
+        catalogSyncNote: input.catalogSync.note ?? null,
+      }
+    : {};
   const [row] = await db
     .insert(manufacturers)
-    .values({ slug: input.slug, name: input.name, websiteUrl: input.websiteUrl ?? null })
+    .values({ slug: input.slug, name: input.name, websiteUrl: input.websiteUrl ?? null, ...sync })
     .onConflictDoUpdate({
       target: manufacturers.slug,
-      set: { name: input.name, websiteUrl: input.websiteUrl ?? null, updatedAt: new Date() },
+      set: {
+        name: input.name,
+        websiteUrl: input.websiteUrl ?? null,
+        ...sync,
+        updatedAt: new Date(),
+      },
     })
     .returning({ id: manufacturers.id });
   if (!row) throw new Error("Manufacturer upsert returned no row");
@@ -163,7 +193,8 @@ export async function upsertProduct(
       releaseDate: input.releaseDate ?? null,
       lifecycle: input.lifecycle,
       description: input.description ?? null,
-      manufacturerUrl: input.manufacturerUrl ?? null,
+      // An official link found by the catalog job (D-023) survives re-imports of data without one.
+      manufacturerUrl: input.manufacturerUrl ?? existing[0]?.manufacturerUrl ?? null,
       documentationUrl: input.documentationUrl ?? null,
       searchText: searchText([
         manufacturer.name,
@@ -229,7 +260,12 @@ export async function upsertProduct(
 
     const [row] = await tx
       .insert(products)
-      .values({ ...values, slug })
+      .values({
+        ...values,
+        slug,
+        ...(input.recordStatus ? { recordStatus: input.recordStatus } : {}),
+        ...(input.origin ? { origin: input.origin } : {}),
+      })
       .returning({ id: products.id });
     if (!row) throw new Error("Product insert returned no row");
     await writeAudit(tx, {

@@ -39,7 +39,7 @@ export function toShopOrigin(url: string, origin: string): string | null {
 export async function collectSitemapUrls(
   fetcher: PoliteFetcher,
   roots: readonly string[],
-  limits: { maxFiles?: number; maxUrls?: number } = {},
+  limits: { maxFiles?: number; maxUrls?: number; childPattern?: RegExp } = {},
 ): Promise<SitemapResult> {
   const maxFiles = limits.maxFiles ?? 40;
   const origin = new URL(roots[0] ?? "https://invalid.example").origin;
@@ -76,6 +76,7 @@ export async function collectSitemapUrls(
         .sort((a, b) => Number(/product/i.test(b)) - Number(/product/i.test(a)));
       queue.unshift(
         ...children
+          .filter((child) => !limits.childPattern || limits.childPattern.test(child))
           .map((child) => toShopOrigin(child, origin))
           .filter((child): child is string => child !== null),
       );

@@ -71,7 +71,8 @@ Response: `{ items: ProductListItem[], total, page, pageSize, currency, facets? 
 the `specs` sheet (with provenance per value), `completeness`, `verifiedShare` and `price` (the best
 current price in the currency, with `kind`, `freshness` and `availability`, or `null`) and
 `offers` (shop prices in the region: `low`, `high`, `pricedStores`, `inStockStores`,
-`listedStores`; `null` when no shop lists it or `currency` is not the region's). Each facet
+`listedStores`; `null` when no shop lists it or `currency` is not the region's). Every product
+summary also has `imageUrl`: the photo on the manufacturer's official page, or `null` (D-023). Each facet
 has `options` (value, label, count, selected) or a `range` (min/max of known values), plus
 `knownCount` / `unknownCount`. Counts apply every _other_ active filter. Rate limited:
 `RATE_LIMIT_SEARCH_PER_MINUTE`.
@@ -189,6 +190,13 @@ Starts a price collection run (D-022) for a scheduler. Requires `Authorization: 
 body: `{ "retailers": ["star-tech"], "discover": true, "maxMinutes": 50 }`. Answers `202 {
 accepted: true }` at once; the run continues after the response. A run already in progress makes
 the new one a no-op.
+
+### `POST /api/internal/jobs/sync-catalog`
+
+Starts a catalog sync from official manufacturer pages (D-023): official links and photos, new
+components as drafts. Same token and behaviour as `collect-prices`. Optional body:
+`{ "manufacturers": ["asus"], "discover": true, "maxMinutes": 50 }`. `GET` lists the latest runs
+of both jobs (`job` field).
 
 ### `GET /api/internal/jobs/collect-prices`
 

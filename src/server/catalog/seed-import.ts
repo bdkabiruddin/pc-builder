@@ -17,7 +17,7 @@ import {
   retailers,
 } from "../db/schema";
 import { ValidationError, issuesFromZod, type ErrorIssue } from "../errors/app-error";
-import { upsertManufacturer, upsertProduct } from "./product-service";
+import { ManufacturerInput, upsertManufacturer, upsertProduct } from "./product-service";
 import { recordSpecValues, validateSpecWrites } from "./spec-service";
 
 /**
@@ -35,9 +35,7 @@ export const CatalogImportFile = z.object({
     verification: z.enum(["verified", "unverified"]),
     confidence: z.enum(["low", "medium", "high"]),
   }),
-  manufacturers: z
-    .array(z.object({ slug: z.string(), name: z.string(), websiteUrl: z.url().nullish() }))
-    .default([]),
+  manufacturers: z.array(ManufacturerInput).default([]),
   /** Shops: one country each. */
   retailers: z
     .array(

@@ -61,4 +61,16 @@ test.describe("prices by store", () => {
       "৳29,100",
     );
   });
+
+  test("a product page shows the official photo and links the official page", async ({ page }) => {
+    await page.goto("/products/amd-ryzen-5-5600g");
+    await expect(page.getByRole("img", { name: "AMD Ryzen 5 5600G" })).toBeVisible();
+    const official = page.getByRole("link", { name: /^Official product page/ }).first();
+    await expect(official).toHaveAttribute(
+      "href",
+      "https://www.amd.example/en/products/ryzen-5-5600g",
+    );
+    await expect(official).toHaveAttribute("target", "_blank");
+    await expect(page.getByText("Image:")).toBeVisible();
+  });
 });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { type CSSProperties, Suspense } from "react";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
+import { ProductImage } from "@/components/catalog/product-image";
 import { OfferRangeTag } from "@/components/pricing/offer-range";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
@@ -155,6 +156,7 @@ async function ComparisonTable({ searchParams }: { searchParams: SearchParams })
                   index === 0 && "max-sm:border-l-0",
                 )}
               >
+                <ProductImage src={product.imageUrl} alt="" size="md" className="max-sm:size-16" />
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     href={`/products/${product.slug}`}

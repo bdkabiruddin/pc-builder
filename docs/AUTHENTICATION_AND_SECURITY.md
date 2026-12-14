@@ -20,8 +20,11 @@
 ## Content Security Policy
 
 `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
-img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none';
+img-src 'self' blob: data: https:; font-src 'self'; connect-src 'self'; object-src 'none';
 base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`
+
+`img-src https:` lets product photos load from manufacturers' sites (D-023). Images cannot run
+code, and they are requested without a referrer.
 
 `'unsafe-inline'` for scripts is needed by Next.js' inline bootstrap and the no-flash theme script
 while pages stay statically prerendered. **Phase 8:** move to nonce- or hash-based CSP (Next.js

@@ -65,6 +65,20 @@ describe("containsModelNumber", () => {
     expect(containsModelNumber("sku 100100000252box", "100-100000252BOX")).toBe(true);
     expect(containsModelNumber("Model: 100-100000263BOX", "100-100000252BOX")).toBe(false);
     expect(containsModelNumber("anything", null)).toBe(false);
+    expect(containsModelNumber("SNV2S/1000G", "SNV2S/1000G")).toBe(true);
+  });
+
+  it("never matches a longer part number that starts with ours", () => {
+    const url =
+      "/us/en/p/memory/cmh32gx5m2e6000c36c/vengeance-rgb-32gb-memory-kit-cmh32gx5m2e6000c36c";
+    expect(containsModelNumber(url, "CMH32GX5M2E6000C36")).toBe(false);
+    expect(containsModelNumber(`${url} CMH32GX5M2E6000C36W`, "CMH32GX5M2E6000C36")).toBe(false);
+    expect(
+      containsModelNumber(
+        "/us/en/p/ddr5-ram/cmh32gx5m2e6000c36/vengeance-rgb",
+        "CMH32GX5M2E6000C36",
+      ),
+    ).toBe(true);
   });
 });
 

@@ -1,0 +1,482 @@
+{
+  "manufacturers": [
+    {
+      "slug": "asus",
+      "name": "ASUS",
+      "websiteUrl": "https://www.asus.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "Bangladesh pages (/bd/). robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://www.asus.com/sitemap.xml"],
+          "sitemapChildPattern": "/bd/sitemap/bd\\d+\\.xml$",
+          "maxSitemapFiles": 130,
+          "categories": [
+            {
+              "category": "motherboard",
+              "pathPattern": "^/bd/motherboards-components/motherboards/[^/]+/[^/]+/$"
+            },
+            {
+              "category": "gpu",
+              "pathPattern": "^/bd/motherboards-components/graphics-cards/[^/]+/[^/]+/$"
+            },
+            {
+              "category": "psu",
+              "pathPattern": "^/bd/motherboards-components/power-supply-units/[^/]+/[^/]+/$"
+            },
+            {
+              "category": "case",
+              "pathPattern": "^/bd/motherboards-components/cases/[^/]+/[^/]+/$"
+            },
+            {
+              "category": "cpu_cooler",
+              "pathPattern": "^/bd/motherboards-components/cooling/[^/]+/[^/]+/$"
+            }
+          ],
+          "excludeUrlPatterns": [
+            "/techspec/",
+            "/review/",
+            "/helpdesk",
+            "/gallery/",
+            "/where-to-buy/",
+            "/support/"
+          ],
+          "nameAliases": ["ASUS"]
+        }
+      }
+    },
+    {
+      "slug": "corsair",
+      "name": "Corsair",
+      "websiteUrl": "https://www.corsair.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://www.corsair.com/us-sitemap.xml"],
+          "sitemapChildPattern": "us-sitemap-products",
+          "categories": [
+            {
+              "category": "psu",
+              "pathPattern": "^/us/en/p/psu/"
+            },
+            {
+              "category": "memory",
+              "pathPattern": "^/us/en/p/(?:memory|ddr5-ram|ddr4-ram)/"
+            },
+            {
+              "category": "case",
+              "pathPattern": "^/us/en/p/pc-cases/"
+            },
+            {
+              "category": "cpu_cooler",
+              "pathPattern": "^/us/en/p/cpu-coolers/"
+            },
+            {
+              "category": "case_fan",
+              "pathPattern": "^/us/en/p/case-fans/"
+            },
+            {
+              "category": "storage",
+              "pathPattern": "^/us/en/p/data-storage/"
+            },
+            {
+              "category": "keyboard",
+              "pathPattern": "^/us/en/p/keyboards/"
+            },
+            {
+              "category": "mouse",
+              "pathPattern": "^/us/en/p/gaming-mouse/"
+            },
+            {
+              "category": "audio",
+              "pathPattern": "^/us/en/p/gaming-headsets/"
+            }
+          ],
+          "excludeUrlPatterns": ["refurbished", "revival", "bundle"],
+          "nameAliases": ["CORSAIR"],
+          "stripTitlePatterns": [
+            "\\s+80 PLUS.*$",
+            "\\s+(?:Fully|Semi)[- ]Modular.*$",
+            "\\s+Low[- ]Noise.*$",
+            "\\s+(?:Mid|Full)[- ]Tower.*$",
+            "\\s+Memory Kit.*$",
+            "\\s+(?:Liquid\\s+|Air\\s+)?CPU Cooler.*$",
+            "\\s+PCIe.*$",
+            "\\s+(?:Ultra-Thin\\s+|Low-Profile\\s+)?(?:Optical-Mechanical|Mechanical|Optical|Hall Effect)?\\s*(?:Gaming\\s+)?Keyboard\\b.*$",
+            "\\s+(?:Wireless\\s+)?(?:Ultra-?Lightweight\\s+|Lightweight\\s+)?(?:FPS\\s+|MMO\\s+|MOBA\\s+)?(?:Optical\\s+)?(?:Gaming\\s+)?Mouse\\b.*$",
+            "\\s+(?:Wireless\\s+)?(?:Premium\\s+)?(?:Multiplatform\\s+)?(?:Gaming\\s+)?Headset\\b.*$",
+            ",\\s.*$",
+            "\\s+[—–]\\s+.*$",
+            "\\s+-\\s+(?:Black|White|Grey|Gray)(?:/\\w+)?$"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "be-quiet",
+      "name": "be quiet!",
+      "websiteUrl": "https://www.bequiet.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://www.bequiet.com/sitemap.xml"],
+          "sitemapChildPattern": "^https://www\\.bequiet\\.com/sitemap_products_",
+          "categories": [
+            {
+              "category": "psu",
+              "pathPattern": "^/products/(?:pure-power|straight-power|dark-power|system-power|power-zone|sfx-power|tfx-power)-"
+            },
+            {
+              "category": "cpu_cooler",
+              "pathPattern": "^/products/(?:dark-rock|pure-rock|shadow-rock|silent-loop|pure-loop|light-loop)"
+            },
+            {
+              "category": "case",
+              "pathPattern": "^/products/(?:pure-base|dark-base|silent-base|shadow-base|light-base)-"
+            },
+            {
+              "category": "case_fan",
+              "pathPattern": "^/products/(?:silent-wings|pure-wings|light-wings|shadow-wings)"
+            }
+          ],
+          "excludeUrlPatterns": [
+            "window-side-panel",
+            "mounting",
+            "bracket",
+            "adapter",
+            "cable",
+            "kit"
+          ],
+          "nameAliases": ["be quiet!", "be quiet"]
+        }
+      }
+    },
+    {
+      "slug": "nzxt",
+      "name": "NZXT",
+      "websiteUrl": "https://nzxt.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://nzxt.com/en-intl/sitemap.xml"],
+          "sitemapChildPattern": "product",
+          "categories": [
+            {
+              "category": "case",
+              "pathPattern": "^/en-intl/products/h\\d"
+            },
+            {
+              "category": "cpu_cooler",
+              "pathPattern": "^/en-intl/products/kraken"
+            },
+            {
+              "category": "psu",
+              "pathPattern": "^/en-intl/products/c\\d{3,4}"
+            },
+            {
+              "category": "case_fan",
+              "pathPattern": "^/en-intl/products/f\\d{3}"
+            }
+          ],
+          "excludeUrlPatterns": ["bundle", "-kit"],
+          "nameAliases": ["NZXT"]
+        }
+      }
+    },
+    {
+      "slug": "cooler-master",
+      "name": "Cooler Master",
+      "websiteUrl": "https://www.coolermaster.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://www.coolermaster.com/sitemap_index.xml"],
+          "sitemapChildPattern": "product",
+          "categories": [
+            {
+              "category": "case",
+              "pathPattern": "^/en-global/products/(?:masterbox|nr200|q300|td500|haf|cosmos|n400|n600|qube|silencio|masterframe|mastercase)"
+            },
+            {
+              "category": "psu",
+              "pathPattern": "^/en-global/products/(?:mwe|v-sfx|v-platinum|v-gold|x-silent|x-mighty|xg|gx|elite-v)"
+            },
+            {
+              "category": "cpu_cooler",
+              "pathPattern": "^/en-global/products/(?:hyper|masterair|masterliquid|ml\\d|atmos)"
+            },
+            {
+              "category": "case_fan",
+              "pathPattern": "^/en-global/products/(?:sickleflow|mobius|masterfan)"
+            }
+          ],
+          "nameAliases": ["Cooler Master"]
+        }
+      }
+    },
+    {
+      "slug": "thermaltake",
+      "name": "Thermaltake",
+      "websiteUrl": "https://www.thermaltake.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://thermaltake.com/sitemap.xml"],
+          "sitemapChildPattern": "^https://thermaltake\\.com/sitemap_products_",
+          "categories": [
+            {
+              "category": "psu",
+              "pathPattern": "^/products/(?:smart-|toughpower|litepower)"
+            }
+          ],
+          "excludeUrlPatterns": ["cable", "regional-only", "adapter"],
+          "nameAliases": ["Thermaltake"]
+        }
+      }
+    },
+    {
+      "slug": "seasonic",
+      "name": "Seasonic",
+      "websiteUrl": "https://seasonic.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "One page per family (every wattage): links and images only. robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://seasonic.com/sitemap_index.xml"],
+          "categories": [
+            {
+              "category": "psu",
+              "pathPattern": "^/(?:atx3-)?(?:focus|prime|vertex|core|g12|s12|b12|connect|syncro)",
+              "family": true
+            }
+          ],
+          "nameAliases": ["Seasonic"]
+        }
+      }
+    },
+    {
+      "slug": "lian-li",
+      "name": "Lian Li",
+      "websiteUrl": "https://lian-li.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "Page paths carry no category: links and images only. robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://lian-li.com/sitemap.xml"],
+          "sitemapChildPattern": "product-sitemap",
+          "categories": [
+            {
+              "category": "case",
+              "pathPattern": "^/product/",
+              "discover": false
+            },
+            {
+              "category": "case_fan",
+              "pathPattern": "^/product/",
+              "discover": false
+            },
+            {
+              "category": "cpu_cooler",
+              "pathPattern": "^/product/",
+              "discover": false
+            }
+          ],
+          "nameAliases": ["LIAN LI", "Lian Li"]
+        }
+      }
+    },
+    {
+      "slug": "thermalright",
+      "name": "Thermalright",
+      "websiteUrl": "https://www.thermalright.com",
+      "catalogSync": {
+        "enabled": true,
+        "note": "Page paths carry no category: links only. robots.txt allows product pages; sitemap and page data checked on 2026-12-13.",
+        "config": {
+          "sitemaps": ["https://www.thermalright.com/wp-sitemap.xml"],
+          "sitemapChildPattern": "posts-product",
+          "categories": [
+            {
+              "category": "cpu_cooler",
+              "pathPattern": "^/product/",
+              "discover": false
+            },
+            {
+              "category": "case_fan",
+              "pathPattern": "^/product/",
+              "discover": false
+            }
+          ],
+          "nameAliases": ["Thermalright"]
+        }
+      }
+    },
+    {
+      "slug": "msi",
+      "name": "MSI",
+      "websiteUrl": "https://www.msi.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: the site refuses automated requests (403, 2026-12-13)."
+      }
+    },
+    {
+      "slug": "gigabyte",
+      "name": "Gigabyte",
+      "websiteUrl": "https://www.gigabyte.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: the site refuses automated requests (403, 2026-12-13)."
+      }
+    },
+    {
+      "slug": "montech",
+      "name": "Montech",
+      "websiteUrl": "https://www.montechpc.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: the site refuses automated requests (403, 2026-12-13)."
+      }
+    },
+    {
+      "slug": "noctua",
+      "name": "Noctua",
+      "websiteUrl": "https://noctua.at",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: the site answers 429 (too many requests) to automated requests (2026-12-13)."
+      }
+    },
+    {
+      "slug": "g-skill",
+      "name": "G.Skill",
+      "websiteUrl": "https://www.gskill.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: robots.txt disallows product pages (2026-12-13)."
+      }
+    },
+    {
+      "slug": "amd",
+      "name": "AMD",
+      "websiteUrl": "https://www.amd.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: the site did not answer automated requests (2026-12-13)."
+      }
+    },
+    {
+      "slug": "asrock",
+      "name": "ASRock",
+      "websiteUrl": "https://www.asrock.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: no sitemap (2026-12-13)."
+      }
+    },
+    {
+      "slug": "deepcool",
+      "name": "DeepCool",
+      "websiteUrl": "https://www.deepcool.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: no sitemap (2026-12-13)."
+      }
+    },
+    {
+      "slug": "arctic",
+      "name": "ARCTIC",
+      "websiteUrl": "https://www.arctic.de",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: the sitemap lists no product pages (2026-12-13)."
+      }
+    },
+    {
+      "slug": "crucial",
+      "name": "Crucial",
+      "websiteUrl": "https://www.crucial.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: no sitemap (2026-12-13)."
+      }
+    },
+    {
+      "slug": "sapphire",
+      "name": "Sapphire",
+      "websiteUrl": "https://www.sapphiretech.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: product pages not found (2026-12-13)."
+      }
+    },
+    {
+      "slug": "fractal-design",
+      "name": "Fractal Design",
+      "websiteUrl": "https://www.fractal-design.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: not configured yet."
+      }
+    },
+    {
+      "slug": "intel",
+      "name": "Intel",
+      "websiteUrl": "https://www.intel.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: not configured yet (very large sitemap)."
+      }
+    },
+    {
+      "slug": "kingston",
+      "name": "Kingston",
+      "websiteUrl": "https://www.kingston.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: not configured yet."
+      }
+    },
+    {
+      "slug": "samsung",
+      "name": "Samsung",
+      "websiteUrl": "https://semiconductor.samsung.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: consumer SSD pages are on another site; not configured yet."
+      }
+    },
+    {
+      "slug": "western-digital",
+      "name": "Western Digital",
+      "websiteUrl": "https://www.westerndigital.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: not configured yet."
+      }
+    },
+    {
+      "slug": "seagate",
+      "name": "Seagate",
+      "websiteUrl": "https://www.seagate.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: not configured yet."
+      }
+    },
+    {
+      "slug": "nvidia",
+      "name": "NVIDIA",
+      "websiteUrl": "https://www.nvidia.com",
+      "catalogSync": {
+        "enabled": false,
+        "note": "Off: not configured yet (one page per GPU family)."
+      }
+    }
+  ]
+}

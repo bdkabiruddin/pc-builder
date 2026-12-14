@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DataQualityMeter } from "@/components/catalog/data-quality";
+import { ProductImage } from "@/components/catalog/product-image";
 import { priceKindLabel } from "@/components/catalog/price-tag";
 import { StockBadge } from "@/components/pricing/stock-badge";
 import { ConfidenceBadge, sourceLabel, VerificationBadge } from "@/components/compat/provenance";
@@ -263,18 +264,57 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         </Link>
       </nav>
       <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-sm font-medium text-fg-muted">{product.manufacturer.name}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge>{category.label}</Badge>
-            {product.productLine ? <Badge>{product.productLine}</Badge> : null}
-            {product.lifecycle !== "active" ? (
-              <Badge tone="attention">{product.lifecycle.replace(/_/g, " ")}</Badge>
-            ) : null}
-            {product.releaseDate ? <Badge>Released {product.releaseDate}</Badge> : null}
-            {product.modelNumber ? (
-              <Badge className="font-mono">{product.modelNumber}</Badge>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          {product.imageUrl ? (
+            <figure className="shrink-0">
+              <ProductImage
+                src={product.imageUrl}
+                alt={`${product.manufacturer.name} ${product.name}`}
+                size="lg"
+              />
+              <figcaption className="mt-1 text-xs text-fg-muted">
+                Image:{" "}
+                {product.manufacturerUrl ? (
+                  <a
+                    href={product.manufacturerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:text-fg"
+                  >
+                    {product.manufacturer.name}
+                  </a>
+                ) : (
+                  product.manufacturer.name
+                )}
+              </figcaption>
+            </figure>
+          ) : null}
+          <div>
+            <p className="text-sm font-medium text-fg-muted">{product.manufacturer.name}</p>
+            <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Badge>{category.label}</Badge>
+              {product.productLine ? <Badge>{product.productLine}</Badge> : null}
+              {product.lifecycle !== "active" ? (
+                <Badge tone="attention">{product.lifecycle.replace(/_/g, " ")}</Badge>
+              ) : null}
+              {product.releaseDate ? <Badge>Released {product.releaseDate}</Badge> : null}
+              {product.modelNumber ? (
+                <Badge className="font-mono">{product.modelNumber}</Badge>
+              ) : null}
+            </div>
+            {product.manufacturerUrl ? (
+              <a
+                href={product.manufacturerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline pointer-coarse:min-h-10"
+              >
+                Official product page <ExternalIcon className="size-3.5" />
+                <span className="sr-only">
+                  (opens {product.manufacturer.name}&apos;s site in a new tab)
+                </span>
+              </a>
             ) : null}
           </div>
         </div>
@@ -444,7 +484,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 text-accent hover:underline"
                 >
-                  Manufacturer page <ExternalIcon className="size-3.5" />
+                  Official product page <ExternalIcon className="size-3.5" />
                 </a>
               ) : null}
               {product.documentationUrl ? (

@@ -14,6 +14,7 @@ import { retailerListings } from "../db/schema";
 import { extractOffer, type ExtractedOffer } from "./extract";
 import type { PoliteFetcher } from "./fetcher";
 import { applyExtraction, type ShopContext } from "./listings";
+import { pickBest } from "./pick-best";
 
 /**
  * Finds a shop's page for catalog products: candidate URLs from the sitemap (by URL words), then
@@ -32,12 +33,15 @@ export interface DiscoveryStats {
   errors: number;
 }
 
-interface UrlIndex {
+export interface UrlIndex {
   readonly urls: readonly string[];
   readonly postings: ReadonlyMap<string, readonly number[]>;
 }
 
-export function buildUrlIndex(urls: readonly string[], config: RetailerCollectionConfig): UrlIndex {
+export function buildUrlIndex(
+  urls: readonly string[],
+  config: { readonly excludeUrlPatterns: readonly string[] },
+): UrlIndex {
   const excludes = config.excludeUrlPatterns.map((pattern) => pattern.toLowerCase());
   const kept = urls.filter((url) => {
     const lower = url.toLowerCase();
@@ -71,10 +75,19 @@ export function candidateUrls(
     if (matches.size === 0) return [];
   }
   return [...matches]
-    .map((entry) => ({
-      url: index.urls[entry]!,
-      result: scoreListing(subject, index.urls[entry]!),
-    }))
+    .map((entry) => {
+      const url = index.urls[entry]!;
+      // An address with our exact part number is this product, whatever else it says.
+      const result: MatchResult = containsModelNumber(url, subject.modelNumber)
+        ? {
+            verdict: "strong",
+            score: 100,
+            reasons: ["box part number in the address"],
+            extraWords: 0,
+          }
+        : scoreListing(subject, url);
+      return { url, result };
+    })
     .filter((candidate) => candidate.result.verdict !== "none")
     .sort((a, b) => b.result.score - a.result.score || a.url.length - b.url.length)
     .slice(0, limit);
@@ -84,6 +97,7 @@ function judgePage(
   subject: MatchSubject,
   urlResult: MatchResult,
   page: ExtractedOffer,
+  url: string,
 ): MatchResult {
   const titleResult = page.title ? scoreListing(subject, page.title) : urlResult;
   if (
@@ -92,7 +106,8 @@ function judgePage(
   ) {
     return titleResult;
   }
-  const identifiers = [page.sku, page.mpn, page.title, page.pageText].filter(Boolean).join(" ");
+  // Only the page's own identifiers: page text lists related products' part numbers too.
+  const identifiers = [page.sku, page.mpn, page.title, url].filter(Boolean).join(" ");
   if (containsModelNumber(identifiers, subject.modelNumber)) {
     return { verdict: "strong", score: 100, reasons: ["box part number found on the page"] };
   }
@@ -160,11 +175,14 @@ export async function discoverForShop(
         continue;
       }
       const page = extractOffer(response.body, config.extraction);
-      judged.push({ url: candidate.url, result: judgePage(subject, candidate.result, page), page });
+      judged.push({
+        url: candidate.url,
+        result: judgePage(subject, candidate.result, page, candidate.url),
+        page,
+      });
     }
 
-    const strong = judged.filter((entry) => entry.result.verdict === "strong");
-    const confirmed = strong.length === 1 ? strong[0]! : null;
+    const confirmed = pickBest(judged);
     for (const entry of judged) {
       const status =
         entry === confirmed
